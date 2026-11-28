@@ -21,6 +21,7 @@ public class InsulinManager {
     private static final String TAG = "InsulinManager";
     private static ArrayList<Insulin> profiles;
     private static volatile Insulin basalProfile, bolusProfile;
+    private static Boolean lastUseExponential = null;
 
     @Keep
     class insulinDataWrapper {
@@ -35,20 +36,30 @@ public class InsulinManager {
             if (!checkUniquenessPPN())
                 return null;
             ArrayList<Insulin> ret = new ArrayList<Insulin>();
-            for (insulinData d : profiles) {
+                       for (insulinData d : profiles) {
                 Insulin insulin;
-                switch (d.Curve.type.toLowerCase()) {
-                    case "linear trapezoid":
-                        insulin = new LinearTrapezoidInsulin(d.name, d.displayName, d.PPN, d.concentration, d.Curve.data);
-                        Log.d(TAG, "initialized linear trapezoid insulin " + d.displayName);
-                        break;
-                    case "exponential":
-                        insulin = new ExponentialInsulin(d.name, d.displayName, d.PPN, d.concentration, d.Curve.data);
-                        Log.d(TAG, "initialized exponential insulin " + d.displayName);
-                        break;
-                    default:
-                        Log.d(TAG, "UNKNOWN Curve-Type " + d.Curve.type);
-                        return null;
+                boolean useExp = Boolean.TRUE.equals(ExponentialInsulin.useExponentialModel());
+                String lowerName = d.name.toLowerCase();
+                if (useExp && (lowerName.equals("fiasp") || lowerName.equals("novorapid") || lowerName.equals("humalog"))) {
+                    JsonObject expData = new JsonObject();
+                    expData.addProperty("peak", lowerName.equals("fiasp") ? 55 : 75);
+                    expData.addProperty("duration", lowerName.equals("fiasp") ? 300 : 360);
+                    insulin = new ExponentialInsulin(d.name, d.displayName, d.PPN, d.concentration, expData);
+                    Log.d(TAG, "initialized bi-exponential insulin " + d.displayName);
+                } else {
+                    switch (d.Curve.type.toLowerCase()) {
+                        case "linear trapezoid":
+                            insulin = new LinearTrapezoidInsulin(d.name, d.displayName, d.PPN, d.concentration, d.Curve.data);
+                            Log.d(TAG, "initialized linear trapezoid insulin " + d.displayName);
+                            break;
+                        case "exponential":
+                            insulin = new ExponentialInsulin(d.name, d.displayName, d.PPN, d.concentration, d.Curve.data);
+                            Log.d(TAG, "initialized exponential insulin " + d.displayName);
+                            break;
+                        default:
+                            Log.d(TAG, "UNKNOWN Curve-Type " + d.Curve.type);
+                            return null;
+                    }
                 }
                 ret.add(insulin);
             }
@@ -127,8 +138,10 @@ public class InsulinManager {
         }
     }
 
-    private static void checkInitialized() {
-        if (profiles == null) {
+        private static void checkInitialized() {
+        boolean currentExp = Boolean.TRUE.equals(ExponentialInsulin.useExponentialModel());
+        if (profiles == null || lastUseExponential == null || lastUseExponential != currentExp) {
+            lastUseExponential = currentExp;
             getDefaultInstance();
         }
     }
@@ -169,9 +182,7 @@ public class InsulinManager {
     }
 
     public static ArrayList<Insulin> getAllProfiles() {
-        if (profiles == null) {
-            InsulinManager.getDefaultInstance(); // this entire feature needs a serious rework
-        }
+        checkInitialized();
         return profiles;
     }
 
@@ -197,6 +208,9 @@ public class InsulinManager {
             return null;
         }
         name = name.toLowerCase();
+                if (name.endsWith("-exp")) {
+            name = name.substring(0, name.length() - 4);
+        }
         // TODO consider hashmap maybe? how many could be iterated here?
         for (Insulin i : profiles) {
             if (i.getName().toLowerCase().equals(name))
