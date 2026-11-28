@@ -546,19 +546,6 @@ public class PhoneKeypadInputActivity extends BaseActivity {
         }
         mDialTextView.setText(value + append);
         }
-        String value = getValue(currenttab);
-        if (currenttab.equals("time")) {
-            if (value.contains(".")) {
-                value = value.replace(".", ":");
-            } else if (value.length() >= 3) {
-                value = value.substring(0, value.length() - 2) + ":" + value.substring(value.length() - 2);
-            }
-            if (value.indexOf(':') == 1) {
-                value = "0" + value;
-            }
-        }
-        mDialTextView.setText(value + append);
-
         // show green tick if any treatment tab has data
         boolean showSubmitButton = isNonzeroValueInTab("bloodtest")
                 || isNonzeroValueInTab("carbs")
