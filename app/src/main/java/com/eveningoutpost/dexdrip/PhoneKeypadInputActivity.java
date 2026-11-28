@@ -545,7 +545,7 @@ public class PhoneKeypadInputActivity extends BaseActivity {
             }
         }
         mDialTextView.setText(value + append);
-        }
+
         // show green tick if any treatment tab has data
         boolean showSubmitButton = isNonzeroValueInTab("bloodtest")
                 || isNonzeroValueInTab("carbs")
