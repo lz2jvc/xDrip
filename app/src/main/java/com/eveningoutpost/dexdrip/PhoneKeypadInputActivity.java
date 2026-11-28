@@ -528,13 +528,37 @@ public class PhoneKeypadInputActivity extends BaseActivity {
                 bloodtesttabbutton.setBackgroundColor(onColor);
                 append = " " + bgUnits;
                 break;
-            case "time":
+                        case "time":
                 timetabbutton.setBackgroundColor(onColor);
-                append = " " + getString(R.string.when);
+                append = " " + getString(R.string.when).replace("HHMM", "HH:MM");
                 break;
         }
         String value = getValue(currenttab);
+        if (currenttab.equals("time")) {
+            if (value.contains(".")) {
+                value = value.replace(".", ":");
+            } else if (value.length() >= 3) {
+                value = value.substring(0, value.length() - 2) + ":" + value.substring(value.length() - 2);
+            }
+            if (value.indexOf(':') == 1) {
+                value = "0" + value;
+            }
+        }
         mDialTextView.setText(value + append);
+        }
+        String value = getValue(currenttab);
+        if (currenttab.equals("time")) {
+            if (value.contains(".")) {
+                value = value.replace(".", ":");
+            } else if (value.length() >= 3) {
+                value = value.substring(0, value.length() - 2) + ":" + value.substring(value.length() - 2);
+            }
+            if (value.indexOf(':') == 1) {
+                value = "0" + value;
+            }
+        }
+        mDialTextView.setText(value + append);
+
         // show green tick if any treatment tab has data
         boolean showSubmitButton = isNonzeroValueInTab("bloodtest")
                 || isNonzeroValueInTab("carbs")
