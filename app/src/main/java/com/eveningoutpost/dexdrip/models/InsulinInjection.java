@@ -23,14 +23,13 @@ public class InsulinInjection {
         insulin = (p != null) ? p.getName() : "unknown";
     }
 
-
     public Insulin getProfile() {
-        // populate on demand
-        if (profile == null) {
+        if (insulin != null) {
             profile = InsulinManager.getProfile(insulin);
         }
         return profile;
     }
+    
 
     // This is just a rough way to decide if it is a basal insulin without user needing to set it
     // question as to whether this should be here or call to encapsulated method in Insulin
