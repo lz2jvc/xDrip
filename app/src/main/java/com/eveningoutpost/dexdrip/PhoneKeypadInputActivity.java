@@ -530,7 +530,7 @@ public class PhoneKeypadInputActivity extends BaseActivity {
                 break;
                         case "time":
                 timetabbutton.setBackgroundColor(onColor);
-                append = " " + getString(R.string.when).replace("HHMM", "HH:MM");
+                append = " " + getString(R.string.when).replace("HHMM", "HH.MM");
                 break;
         }
         String value = getValue(currenttab);
