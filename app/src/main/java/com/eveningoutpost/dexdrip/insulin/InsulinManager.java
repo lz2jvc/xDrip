@@ -63,8 +63,6 @@ public class InsulinManager {
                 }
                 ret.add(insulin);
             }
-
-            }
             return ret;
         }
 
