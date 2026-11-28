@@ -212,6 +212,9 @@ public class InsulinManager {
             return null;
         }
         name = name.toLowerCase();
+                if (name.endsWith("-exp")) {
+            name = name.substring(0, name.length() - 4);
+        }
         // TODO consider hashmap maybe? how many could be iterated here?
         for (Insulin i : profiles) {
             if (i.getName().toLowerCase().equals(name))
