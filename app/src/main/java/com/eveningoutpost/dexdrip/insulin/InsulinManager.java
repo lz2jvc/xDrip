@@ -182,9 +182,7 @@ public class InsulinManager {
     }
 
     public static ArrayList<Insulin> getAllProfiles() {
-        if (profiles == null) {
-            InsulinManager.getDefaultInstance(); // this entire feature needs a serious rework
-        }
+        checkInitialized();
         return profiles;
     }
 
