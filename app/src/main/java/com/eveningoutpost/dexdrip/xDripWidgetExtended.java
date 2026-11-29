@@ -146,7 +146,7 @@ public class xDripWidgetExtended extends AppWidgetProvider {
                 || Pref.getBooleanDefaultFalse("use_step_counter")
                 || Pref.getBooleanDefaultFalse("show_step_counter");
         StepCounter lastSteps = StepCounter.last();
-        if (stepsEnabled && lastSteps != null && lastSteps.metric > 0 && JoH.isSameDay(lastSteps.timestamp, JoH.tsl())) {
+                if (stepsEnabled && lastSteps != null && lastSteps.metric > 0 && android.text.format.DateUtils.isToday(lastSteps.timestamp)) {
             views.setTextViewText(R.id.widgetSteps, "🚶 " + lastSteps.metric);
             views.setViewVisibility(R.id.widgetSteps, View.VISIBLE);
         } else {
