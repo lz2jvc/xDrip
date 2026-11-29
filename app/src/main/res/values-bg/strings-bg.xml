@@ -311,7 +311,7 @@
     <string name="alert_volume_profile">Профил на Обем</string>
     <string name="smart_alerting">Умни Аларми</string>
     <string name="dont_alarm_during_phone_calls">Не пускай аларми по време на тел. обаждания</string>
-    <string name="start_snoozed">Започни Snoozе-нато</string>
+    <string name="start_snoozed">Започни отложено</string>
     <string name="adjust_all_by_a_factor">Коригирай всички по множител</string>
     <string name="reset">Ресет</string>
     <string name="pebble_and_android_wear_options">Опции за различни часовници</string>
