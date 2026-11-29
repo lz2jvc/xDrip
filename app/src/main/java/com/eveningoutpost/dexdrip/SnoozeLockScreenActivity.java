@@ -108,14 +108,33 @@ public class SnoozeLockScreenActivity extends Activity {
         wakeUpScreen();
     }
 
-      @Override
+     private final android.content.BroadcastReceiver unlockReceiver = new android.content.BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (Intent.ACTION_USER_PRESENT.equals(intent.getAction())) {
+                openHomeAndFinish();
+            }
+        }
+    };
+
+    private boolean unlockReceiverRegistered = false;
+
+    private void openHomeAndFinish() {
+        startActivity(new Intent(this, Home.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
+        finish();
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
         if (!screenOffOrLocked(this)) {
-            startActivity(new Intent(this, Home.class)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
-            finish();
+            openHomeAndFinish();
             return;
+        }
+        if (!unlockReceiverRegistered) {
+            registerReceiver(unlockReceiver, new android.content.IntentFilter(Intent.ACTION_USER_PRESENT));
+            unlockReceiverRegistered = true;
         }
         showAlertName();
         alertEndWatcher.start();
@@ -124,6 +143,13 @@ public class SnoozeLockScreenActivity extends Activity {
     @Override
     protected void onPause() {
         alertEndWatcher.stop();
+        if (unlockReceiverRegistered) {
+            try {
+                unregisterReceiver(unlockReceiver);
+            } catch (Exception ignored) {
+            }
+            unlockReceiverRegistered = false;
+        }
         super.onPause();
     }
 
