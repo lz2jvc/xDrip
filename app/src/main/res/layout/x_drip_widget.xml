@@ -99,13 +99,24 @@
         android:paddingStart="5dp"
         android:visibility="gone">
 
-        <TextView
+                <TextView
             android:id="@+id/widgetSteps"
-            ...
-        />
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:text=""
+            android:textColor="#ffffff"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/widgetHeartRate"
-            ...
-        />
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:text=""
+            android:textColor="#ffffff"
+            android:textSize="13sp"
+            android:visibility="gone" />
     </LinearLayout>
 </FrameLayout>
