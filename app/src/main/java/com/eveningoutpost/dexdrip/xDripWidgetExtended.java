@@ -141,22 +141,23 @@ public class xDripWidgetExtended extends AppWidgetProvider {
         // Averages use neutral color (white)
         views.setTextColor(R.id.widgetAvg7d, Color.WHITE);
         views.setTextColor(R.id.widgetAvg30d, Color.WHITE);
-                // Steps (shown if enabled and > 0 for today)
-        boolean stepsEnabled = Pref.getBooleanDefaultFalse("use_pebble_health")
-                || Pref.getBooleanDefaultFalse("use_step_counter")
-                || Pref.getBooleanDefaultFalse("show_step_counter");
-        StepCounter lastSteps = StepCounter.last();
-                if (stepsEnabled && lastSteps != null && lastSteps.metric > 0 && android.text.format.DateUtils.isToday(lastSteps.timestamp)) {
-            views.setTextViewText(R.id.widgetSteps, "🚶 " + lastSteps.metric);
+               // Check if activity display is enabled in settings and on Home screen toggle
+        boolean activityEnabled = Pref.getBoolean("use_pebble_health", true)
+                && Pref.getBoolean("show_pebble_movement_line", true);
+
+        // Steps (shown if enabled and daily total > 0)
+        int dailySteps = StepCounter.getDailyTotal();
+        if (activityEnabled && dailySteps > 0) {
+            views.setTextViewText(R.id.widgetSteps, "🚶 " + dailySteps);
             views.setViewVisibility(R.id.widgetSteps, View.VISIBLE);
         } else {
             views.setViewVisibility(R.id.widgetSteps, View.GONE);
         }
 
-        // Heart Rate (shown if recorded within the last 30 minutes)
+        // Heart Rate (shown if enabled and recorded within the last 30 minutes)
         HeartRate lastHr = HeartRate.last();
         long thirtyMinsMs = 30 * 60 * 1000L;
-        if (lastHr != null && lastHr.bpm > 0 && (JoH.tsl() - lastHr.timestamp) < thirtyMinsMs) {
+        if (activityEnabled && lastHr != null && lastHr.bpm > 0 && (JoH.tsl() - lastHr.timestamp) < thirtyMinsMs) {
             views.setTextViewText(R.id.widgetHeartRate, "❤️ " + lastHr.bpm);
             views.setViewVisibility(R.id.widgetHeartRate, View.VISIBLE);
         } else {
