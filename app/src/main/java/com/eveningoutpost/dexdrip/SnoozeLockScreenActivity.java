@@ -108,9 +108,15 @@ public class SnoozeLockScreenActivity extends Activity {
         wakeUpScreen();
     }
 
-    @Override
+      @Override
     protected void onResume() {
         super.onResume();
+        if (!screenOffOrLocked(this)) {
+            startActivity(new Intent(this, Home.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
+            finish();
+            return;
+        }
         showAlertName();
         alertEndWatcher.start();
     }
