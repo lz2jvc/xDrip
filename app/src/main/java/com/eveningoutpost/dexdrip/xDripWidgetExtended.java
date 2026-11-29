@@ -10,7 +10,10 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.widget.RemoteViews;
-
+import android.view.View;
+import com.eveningoutpost.dexdrip.models.HeartRate;
+import com.eveningoutpost.dexdrip.models.StepCounter;
+import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.models.BgReading;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.UserError.Log;
