@@ -141,6 +141,28 @@ public class xDripWidgetExtended extends AppWidgetProvider {
         // Averages use neutral color (white)
         views.setTextColor(R.id.widgetAvg7d, Color.WHITE);
         views.setTextColor(R.id.widgetAvg30d, Color.WHITE);
+                // Steps (shown if enabled and > 0 for today)
+        boolean stepsEnabled = Pref.getBooleanDefaultFalse("use_pebble_health")
+                || Pref.getBooleanDefaultFalse("use_step_counter")
+                || Pref.getBooleanDefaultFalse("show_step_counter");
+        StepCounter lastSteps = StepCounter.last();
+        if (stepsEnabled && lastSteps != null && lastSteps.metric > 0 && JoH.isSameDay(lastSteps.timestamp, JoH.tsl())) {
+            views.setTextViewText(R.id.widgetSteps, "🚶 " + lastSteps.metric);
+            views.setViewVisibility(R.id.widgetSteps, View.VISIBLE);
+        } else {
+            views.setViewVisibility(R.id.widgetSteps, View.GONE);
+        }
+
+        // Heart Rate (shown if recorded within the last 30 minutes)
+        HeartRate lastHr = HeartRate.last();
+        long thirtyMinsMs = 30 * 60 * 1000L;
+        if (lastHr != null && lastHr.bpm > 0 && (JoH.tsl() - lastHr.timestamp) < thirtyMinsMs) {
+            views.setTextViewText(R.id.widgetHeartRate, "❤️ " + lastHr.bpm);
+            views.setViewVisibility(R.id.widgetHeartRate, View.VISIBLE);
+        } else {
+            views.setViewVisibility(R.id.widgetHeartRate, View.GONE);
+        }
+
     }
 
     /**
