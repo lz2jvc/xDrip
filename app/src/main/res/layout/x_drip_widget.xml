@@ -87,4 +87,25 @@
             android:textColor="#ffffff"
             android:textSize="13sp" />
     </LinearLayout>
+
+        <LinearLayout
+        android:id="@+id/widgetActivityLayout"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:orientation="vertical"
+        android:paddingBottom="10dp"
+        android:paddingEnd="8dp"
+        android:paddingStart="5dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/widgetSteps"
+            ...
+        />
+        <TextView
+            android:id="@+id/widgetHeartRate"
+            ...
+        />
+    </LinearLayout>
 </FrameLayout>
