@@ -98,76 +98,118 @@
         </LinearLayout>
     </FrameLayout>
 
-    <!-- Bottom half: averages -->
+      <!-- Bottom half: averages (left) and activity (right) -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:gravity="start"
+        android:orientation="horizontal"
         android:paddingBottom="8dp"
         android:paddingStart="8dp"
+        android:paddingEnd="8dp"
         android:paddingTop="4dp">
 
-        <!-- 7-day average -->
-        <FrameLayout
+        <!-- Left column: 7d and 30d averages -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="start">
+
+            <!-- 7-day average -->
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content">
+
+                <TextView
+                    android:id="@+id/widgetAvg7d"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="18dp"
+                    android:text="--"
+                    android:textColor="#ffffff"
+                    android:textSize="28sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="7d"
+                    android:textColor="#aaaaaa"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:id="@+id/widgetAvg7dTrend"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="68dp"
+                    android:text="→"
+                    android:textColor="#aaaaaa"
+                    android:textSize="24sp" />
+
+            </FrameLayout>
+
+            <!-- 30-day average -->
+            <FrameLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content">
+
+                <TextView
+                    android:id="@+id/widgetAvg30d"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="18dp"
+                    android:text="--"
+                    android:textColor="#ffffff"
+                    android:textSize="28sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="30d"
+                    android:textColor="#aaaaaa"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:id="@+id/widgetAvg30dTrend"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="68dp"
+                    android:text="→"
+                    android:textColor="#aaaaaa"
+                    android:textSize="24sp" />
+
+            </FrameLayout>
+
+        </LinearLayout>
+
+        <!-- Right column: Steps and Heart Rate -->
+        <LinearLayout
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="end"
+            android:layout_gravity="center_vertical">
 
             <TextView
-                android:id="@+id/widgetAvg7d"
+                android:id="@+id/widgetSteps"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="18dp"
-                android:text="--"
+                android:text=""
                 android:textColor="#ffffff"
-                android:textSize="28sp" />
+                android:textSize="20sp"
+                android:visibility="gone" />
 
             <TextView
+                android:id="@+id/widgetHeartRate"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="7d"
-                android:textColor="#aaaaaa"
-                android:textSize="10sp" />
-
-            <TextView
-                android:id="@+id/widgetAvg7dTrend"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="68dp"
-                android:text="→"
-                android:textColor="#aaaaaa"
-                android:textSize="24sp" />
-        </FrameLayout>
-
-        <!-- 30-day average -->
-        <FrameLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content">
-
-            <TextView
-                android:id="@+id/widgetAvg30d"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="18dp"
-                android:text="--"
+                android:layout_marginTop="4dp"
+                android:text=""
                 android:textColor="#ffffff"
-                android:textSize="28sp" />
+                android:textSize="20sp"
+                android:visibility="gone" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="30d"
-                android:textColor="#aaaaaa"
-                android:textSize="10sp" />
+        </LinearLayout>
 
-            <TextView
-                android:id="@+id/widgetAvg30dTrend"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="68dp"
-                android:text="→"
-                android:textColor="#aaaaaa"
-                android:textSize="24sp" />
-        </FrameLayout>
     </LinearLayout>
 </LinearLayout>
