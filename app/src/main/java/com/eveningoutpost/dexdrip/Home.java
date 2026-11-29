@@ -2331,6 +2331,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
     public void toggleStepsVisibility(View v) {
         Pref.setBoolean("show_pebble_movement_line", !Pref.getBoolean("show_pebble_movement_line", true));
         staticRefreshBGCharts();
+        WidgetUpdateService.staticRefreshWidgets();
     }
 
     public void sourceWizardButtonClick(View v) {

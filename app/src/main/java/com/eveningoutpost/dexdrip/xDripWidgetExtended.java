@@ -10,7 +10,10 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.widget.RemoteViews;
-
+import android.view.View;
+import com.eveningoutpost.dexdrip.models.HeartRate;
+import com.eveningoutpost.dexdrip.models.StepCounter;
+import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.models.BgReading;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.UserError.Log;
@@ -138,6 +141,29 @@ public class xDripWidgetExtended extends AppWidgetProvider {
         // Averages use neutral color (white)
         views.setTextColor(R.id.widgetAvg7d, Color.WHITE);
         views.setTextColor(R.id.widgetAvg30d, Color.WHITE);
+               // Check if activity display is enabled in settings and on Home screen toggle
+        boolean activityEnabled = Pref.getBoolean("use_pebble_health", true)
+                && Pref.getBoolean("show_pebble_movement_line", true);
+
+        // Steps (shown if enabled and daily total > 0)
+        int dailySteps = StepCounter.getDailyTotal();
+        if (activityEnabled && dailySteps > 0) {
+            views.setTextViewText(R.id.widgetSteps, "🚶 " + dailySteps);
+            views.setViewVisibility(R.id.widgetSteps, View.VISIBLE);
+        } else {
+            views.setViewVisibility(R.id.widgetSteps, View.GONE);
+        }
+
+        // Heart Rate (shown if enabled and recorded within the last 30 minutes)
+        HeartRate lastHr = HeartRate.last();
+        long thirtyMinsMs = 30 * 60 * 1000L;
+        if (activityEnabled && lastHr != null && lastHr.bpm > 0 && (JoH.tsl() - lastHr.timestamp) < thirtyMinsMs) {
+            views.setTextViewText(R.id.widgetHeartRate, "❤️ " + lastHr.bpm);
+            views.setViewVisibility(R.id.widgetHeartRate, View.VISIBLE);
+        } else {
+            views.setViewVisibility(R.id.widgetHeartRate, View.GONE);
+        }
+
     }
 
     /**
