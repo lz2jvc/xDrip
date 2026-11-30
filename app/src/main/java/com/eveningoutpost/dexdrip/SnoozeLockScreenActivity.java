@@ -139,6 +139,7 @@ public class SnoozeLockScreenActivity extends Activity {
             unlockReceiverRegistered = true;
         }
         showAlertName();
+        wakeUpScreen();
         alertEndWatcher.start();
     }
 
@@ -180,10 +181,13 @@ public class SnoozeLockScreenActivity extends Activity {
             try {
                 final BgReading lastBg = BgReading.last();
                 if (lastBg != null) {
-                    bgText = lastBg.displayValue(this) + " " + lastBg.slopeArrow();
-                    final double highMark = Double.parseDouble(Pref.getString("highValue", "170"));
-                    final double lowMark = Double.parseDouble(Pref.getString("lowValue", "70"));
+                bgText = lastBg.displayValue(this) + " " + lastBg.slopeArrow();
+                    final boolean usingMgDl = "mgdl".equals(Pref.getString("units", "mgdl"));
+                    final double mult = usingMgDl ? 1.0 : Constants.MMOLL_TO_MGDL;
+                    final double highMark = Double.parseDouble(Pref.getString("highValue", "170")) * mult;
+                    final double lowMark = Double.parseDouble(Pref.getString("lowValue", "70")) * mult;
                     if (lastBg.calculated_value >= highMark) {
+
                         bgColor = ColorCache.getCol(ColorCache.X.color_high_bg_values);
                     } else if (lastBg.calculated_value <= lowMark) {
                         bgColor = ColorCache.getCol(ColorCache.X.color_low_bg_values);
@@ -200,9 +204,42 @@ public class SnoozeLockScreenActivity extends Activity {
         }
     }
 
+       private final Runnable dimRunnable = () -> {
+        if (!isFinishing()) {
+            try {
+                WindowManager.LayoutParams dimLp = getWindow().getAttributes();
+                dimLp.screenBrightness = 0.01f;
+                getWindow().setAttributes(dimLp);
+                if (alertName != null) alertName.setAlpha(0.15f);
+                if (alertBg != null) alertBg.setAlpha(0.15f);
+            } catch (Exception e) {
+                //
+            }
+        }
+    };
+
+    @Override
+    public void onUserInteraction() {
+        super.onUserInteraction();
+        wakeUpScreen();
+    }
+
     private void wakeUpScreen() {
         // some devices need an explicit wake-up nudge when in deep sleep (self-releasing)
         JoH.fullWakeLock("lockscreen-alert-screen", 10 * Constants.SECOND_IN_MS);
+        try {
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+            getWindow().setAttributes(lp);
+            if (alertName != null) alertName.setAlpha(1.0f);
+            if (alertBg != null) alertBg.setAlpha(1.0f);
+            if (alertName != null) {
+                alertName.removeCallbacks(dimRunnable);
+                alertName.postDelayed(dimRunnable, 10 * Constants.SECOND_IN_MS);
+            }
+        } catch (Exception e) {
+            //
+        }
     }
 
     // volume buttons snooze the alert (double press); quiet: no toasts on this screen
