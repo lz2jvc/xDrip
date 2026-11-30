@@ -119,8 +119,9 @@ public class SnoozeLockScreenActivity extends Activity {
 
     private boolean unlockReceiverRegistered = false;
 
-    private void openHomeAndFinish() {
-        startActivity(new Intent(this, Home.class)
+      private void openHomeAndFinish() {
+        Class<?> target = ActiveBgAlert.currentlyAlerting() ? SnoozeActivity.class : Home.class;
+        startActivity(new Intent(this, target)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
         finish();
     }
