@@ -181,19 +181,16 @@ public class SnoozeLockScreenActivity extends Activity {
                 final BgReading lastBg = BgReading.last();
                 if (lastBg != null) {
                     bgText = lastBg.displayValue(this) + " " + lastBg.slopeArrow();
-                    if (Pref.getBooleanDefaultFalse("dynamic_lock_screen_color")
-                            || Pref.getBooleanDefaultFalse("color_lock_screen")
-                            || Pref.getBooleanDefaultFalse("use_dynamic_color")) {
-                        final double highMark = Double.parseDouble(Pref.getString("highValue", "170"));
-                        final double lowMark = Double.parseDouble(Pref.getString("lowValue", "70"));
-                        if (lastBg.calculated_value >= highMark) {
-                            bgColor = ColorCache.getCol(ColorCache.X.color_high_bg_values);
-                        } else if (lastBg.calculated_value <= lowMark) {
-                            bgColor = ColorCache.getCol(ColorCache.X.color_low_bg_values);
-                        } else {
-                            bgColor = ColorCache.getCol(ColorCache.X.color_inrange_bg_values);
-                        }
+                    final double highMark = Double.parseDouble(Pref.getString("highValue", "170"));
+                    final double lowMark = Double.parseDouble(Pref.getString("lowValue", "70"));
+                    if (lastBg.calculated_value >= highMark) {
+                        bgColor = ColorCache.getCol(ColorCache.X.color_high_bg_values);
+                    } else if (lastBg.calculated_value <= lowMark) {
+                        bgColor = ColorCache.getCol(ColorCache.X.color_low_bg_values);
+                    } else {
+                        bgColor = ColorCache.getCol(ColorCache.X.color_inrange_bg_values);
                     }
+
                 }
             } catch (Exception e) {
                 //
