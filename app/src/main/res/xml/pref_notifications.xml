@@ -63,7 +63,7 @@
 
             <CheckBoxPreference
                 android:defaultValue="true"
-                android:key="buttons_silence_alert"
+                android:key="buttons_silence_alarms"
                 android:summary="@string/summary_volume_buttons_double_press_snooze"
                 android:title="@string/buttons_silence_alarms" />
 

@@ -10,6 +10,9 @@ import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.WindowManager;
 import android.widget.TextView;
+import android.graphics.Color;
+import com.eveningoutpost.dexdrip.models.BgReading;
+import com.eveningoutpost.dexdrip.utilitymodels.ColorCache;
 
 import com.eveningoutpost.dexdrip.models.ActiveBgAlert;
 import com.eveningoutpost.dexdrip.models.AlertType;
@@ -82,6 +85,7 @@ public class SnoozeLockScreenActivity extends Activity {
     }
 
     private TextView alertName;
+    private TextView alertBg;
 
     // closes this screen as soon as the alert is no longer alerting (snoozed anywhere, or ended)
     private final SnoozeActivity.AlertEndWatcher alertEndWatcher = new SnoozeActivity.AlertEndWatcher(() -> {
@@ -100,10 +104,10 @@ public class SnoozeLockScreenActivity extends Activity {
         }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
                 | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
-                | WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
                 | WindowManager.LayoutParams.FLAG_ALLOW_LOCK_WHILE_SCREEN_ON);
         setContentView(R.layout.activity_alert_lockscreen);
         alertName = findViewById(R.id.alert_lockscreen_name);
+        alertBg = findViewById(R.id.alert_lockscreen_bg);
         showAlertName();
         wakeUpScreen();
     }
@@ -119,9 +123,7 @@ public class SnoozeLockScreenActivity extends Activity {
 
     private boolean unlockReceiverRegistered = false;
 
-    private void openHomeAndFinish() {
-        startActivity(new Intent(this, Home.class)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP));
+         private void openHomeAndFinish() {
         finish();
     }
 
@@ -162,7 +164,6 @@ public class SnoozeLockScreenActivity extends Activity {
         wakeUpScreen();
     }
 
-    // the user's own name for the alerting alert type; blank when there is none (test alert)
     private void showAlertName() {
         String name = "";
         try {
@@ -172,6 +173,31 @@ public class SnoozeLockScreenActivity extends Activity {
             //
         }
         alertName.setText(name);
+
+        if (alertBg != null) {
+            String bgText = "";
+            int bgColor = Color.WHITE;
+            try {
+                final BgReading lastBg = BgReading.last();
+                if (lastBg != null) {
+                    bgText = lastBg.displayValue(this) + " " + lastBg.slopeArrow();
+                    final double highMark = Double.parseDouble(Pref.getString("highValue", "170"));
+                    final double lowMark = Double.parseDouble(Pref.getString("lowValue", "70"));
+                    if (lastBg.calculated_value >= highMark) {
+                        bgColor = ColorCache.getCol(ColorCache.X.color_high_bg_values);
+                    } else if (lastBg.calculated_value <= lowMark) {
+                        bgColor = ColorCache.getCol(ColorCache.X.color_low_bg_values);
+                    } else {
+                        bgColor = ColorCache.getCol(ColorCache.X.color_inrange_bg_values);
+                    }
+
+                }
+            } catch (Exception e) {
+                //
+            }
+            alertBg.setText(bgText);
+            alertBg.setTextColor(bgColor);
+        }
     }
 
     private void wakeUpScreen() {
