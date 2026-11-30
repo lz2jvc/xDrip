@@ -180,10 +180,13 @@ public class SnoozeLockScreenActivity extends Activity {
             try {
                 final BgReading lastBg = BgReading.last();
                 if (lastBg != null) {
-                    bgText = lastBg.displayValue(this) + " " + lastBg.slopeArrow();
-                    final double highMark = Double.parseDouble(Pref.getString("highValue", "170"));
-                    final double lowMark = Double.parseDouble(Pref.getString("lowValue", "70"));
+                bgText = lastBg.displayValue(this) + " " + lastBg.slopeArrow();
+                    final boolean usingMgDl = "mgdl".equals(Pref.getString("units", "mgdl"));
+                    final double mult = usingMgDl ? 1.0 : Constants.MMOLL_TO_MGDL;
+                    final double highMark = Double.parseDouble(Pref.getString("highValue", "170")) * mult;
+                    final double lowMark = Double.parseDouble(Pref.getString("lowValue", "70")) * mult;
                     if (lastBg.calculated_value >= highMark) {
+
                         bgColor = ColorCache.getCol(ColorCache.X.color_high_bg_values);
                     } else if (lastBg.calculated_value <= lowMark) {
                         bgColor = ColorCache.getCol(ColorCache.X.color_low_bg_values);
