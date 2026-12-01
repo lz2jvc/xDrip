@@ -2180,6 +2180,6 @@
     <string name="summary_volume_buttons_double_press_snooze">Натиснете един и същ бутон за силата на звука два пъти в рамките на 1,5 секунди за отлагане. Работи на основния екран, на екраните за отлагане и на екрана за аларма при заключен телефон; за този екран активирайте също Събуждане на екрана или „Игнорирай безшумния режим“ за алармата</string>
     <string name="xdrip_sync_follower">xDrip Sync Последовател</string>
     <string name="new_glucose_data_at">"Нови данни КЗ: "</string>
-    <string name="follower_chime_alert_msg">Сигнал на последователя: ще известява, когато са минали повече от 20 минути от последните данни</string>
+    <string name="follower_chime_alert_msg">Закъснение на данните над 20 мин.</string>
     
 </resources>
