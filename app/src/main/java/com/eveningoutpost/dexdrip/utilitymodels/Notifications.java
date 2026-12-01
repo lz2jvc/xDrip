@@ -835,8 +835,8 @@ public class Notifications extends IntentService {
         notificationDismiss(doubleCalibrationNotificationId);
     }
 
-    private void calibrationNotificationCreate(String title, String content, Intent intent, int notificationId) {
-        NotificationCompat.Builder mBuilder = notificationBuilder(title, content, intent, NotificationChannels.GENERAL_CHANNEL);
+       private void calibrationNotificationCreate(String title, String content, Intent intent, int notificationId) {
+        NotificationCompat.Builder mBuilder = notificationBuilder(title, content, intent, OTHER_ALERTS_CHANNEL);
         mBuilder.setVisibility(Pref.getBooleanDefaultFalse("public_notifications") ? Notification.VISIBILITY_PUBLIC : Notification.VISIBILITY_PRIVATE);
         mBuilder.setVibrate(vibratePattern);
         mBuilder.setLights(0xff00ff00, 300, 1000);
@@ -846,7 +846,15 @@ public class Notifications extends IntentService {
             mBuilder.setSound(Uri.parse(calibration_notification_sound));
         }
 
-
+        if (calibration_override_silent || !isSoundBlockedBySystem(mContext)) {
+            if (calibration_notification_sound != null && !calibration_notification_sound.isEmpty() && !calibration_notification_sound.equals("none")) {
+                try {
+                    soundAlert(calibration_notification_sound);
+                } catch (Exception e) {
+                    Log.e(TAG, "Failed to play calibration sound: " + e);
+                }
+            }
+        }
 
         NotificationManager mNotifyMgr = (NotificationManager) mContext.getSystemService(Context.NOTIFICATION_SERVICE);
         //mNotifyMgr.cancel(notificationId);
