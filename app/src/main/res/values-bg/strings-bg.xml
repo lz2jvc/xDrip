@@ -243,8 +243,8 @@
     <string name="add_calibration">Добавяне калибрация</string>
     <string name="system_status">Системен статус</string>
     <string name="settings">Настройки</string>
-    <string name="calibration_data_table">Таблица калибрациони данни</string>
-    <string name="bg_data_table">КЗ Таблица данни</string>
+    <string name="calibration_data_table">Таблица калибрационни данни</string>
+    <string name="bg_data_table">Таблица с данни за КЗ</string>
     <string name="cannot_calibrate_right_now">Не може да се калибрира в този момент</string>
     <string name="hardware_data_source">Източник на данни</string>
     <string name="enter_ten_character_dexcom_receiver_serial">Въведете 10 символа на Dexcom приемника сериен номер</string>
@@ -502,10 +502,10 @@
     <string name="twenty_four_hour_average_line">24-часова средна линия</string>
     <string name="glucose_target_line">Целева линия за глюкоза</string>
     <string name="annotations_and_dots">Анотации и точки</string>
-    <string name="blood_test_background">История на кръвния тест</string>
-    <string name="blood_test_foreground">Кръвен тест бъдещ план</string>
-    <string name="treatment_background">История на лечението</string>
-    <string name="treatment_foreground">Лечение бъдещ план</string>
+    <string name="blood_test_background">Кръвен тест (външен контур)</string>
+    <string name="blood_test_foreground">Кръвен тест (точка)</string>
+    <string name="treatment_background">Лечение (външен контур)</string>
+    <string name="treatment_foreground">Лечение (точка)</string>
     <string name="backgrounds">Фонове</string>
     <string name="main_chart_background">Основен фон на графиката</string>
     <string name="notification_chart_background">Фон на диаграмата на известията</string>
