@@ -121,9 +121,16 @@ public class StepCounter extends Model {
         }
     }
 
-    public static int getDailyTotal() {
+        public static int getDailyTotal() {
         int accumulator = 0;
-        val list = latestForGraph(5000, JoH.tsl() - Constants.DAY_IN_MS, JoH.tsl()); // TODO since midnight vs 24 hours?
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        cal.set(java.util.Calendar.HOUR_OF_DAY, 0);
+        cal.set(java.util.Calendar.MINUTE, 0);
+        cal.set(java.util.Calendar.SECOND, 0);
+        cal.set(java.util.Calendar.MILLISECOND, 0);
+        long midnight = cal.getTimeInMillis();
+
+        val list = latestForGraph(5000, midnight, JoH.tsl());
         for (val item : list) {
             if (item.isAbsolute()) {
                 accumulator += item.metric;
@@ -131,7 +138,7 @@ public class StepCounter extends Model {
         }
         if (accumulator == 0) {
             val last = last();
-            if (last != null) {
+            if (last != null && android.text.format.DateUtils.isToday(last.timestamp)) {
                 return last.metric;
             } else {
                 return 0;
