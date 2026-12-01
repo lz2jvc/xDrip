@@ -2232,5 +2232,9 @@
     <string name="follower_chime_alert_msg">Follower Chime: will alert whenever it has been more than 20 minutes since last</string>
     <string name="calibration_needed_title">Calibration Needed</string>
     <string name="hours_since_last_calibration">" hours since last calibration"</string>
+    <string name="sensor_is_ready_title">Sensor is ready</string>
+    <string name="calibration_requested_title">Calibration Requested</string>
+    <string name="increase_performance_calibrate_now">Increase performance by calibrating now</string>
+    <string name="unclear_sensor_readings">Unclear Sensor Readings</string>
 
 </resources>
