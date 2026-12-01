@@ -2183,5 +2183,9 @@
     <string name="follower_chime_alert_msg">Закъснение на данните над 20 мин.</string>
     <string name="calibration_needed_title">Нужна е калибрация</string>
     <string name="hours_since_last_calibration">" часа от последната калибрация"</string>
+    <string name="sensor_is_ready_title">Сензорът е готов</string>
+    <string name="calibration_requested_title">Изисква се калибрация</string>
+    <string name="increase_performance_calibrate_now">Подобрете точността с калибрация</string>
+    <string name="unclear_sensor_readings">Неясни показания от сензора</string>
 
 </resources>
