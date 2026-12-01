@@ -12,8 +12,8 @@
     <string name="error_bluetooth_not_supported">Грешка: Bluetooth не се поддържа от това устройство</string>
     <string name="unknown_device">Неразпознато устройство</string>
     <string name="connecting_to_device">Свързване с устройство</string>
-    <string name="title_activity_raw_data_table">Raw Data Таблица</string>
-    <string name="title_activity_calculated_data_table">Calculated Data Таблица</string>
+    <string name="title_activity_raw_data_table">Таблица със сурови данни</string>
+    <string name="title_activity_calculated_data_table">Таблица с изчислени данни</string>
     <string name="title_activity_start_new_sensor">Стартирай нов сензор</string>
     <string name="title_activity_new_sensor_location">Разположение на новия сензор</string>
     <string name="title_activity_stop_sensor">Спри сензора</string>
