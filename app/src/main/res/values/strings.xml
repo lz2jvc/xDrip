@@ -2230,5 +2230,7 @@
     <string name="xdrip_sync_follower">xDrip Sync Follower</string>
     <string name="new_glucose_data_at">New glucose data @</string>
     <string name="follower_chime_alert_msg">Follower Chime: will alert whenever it has been more than 20 minutes since last</string>
+    <string name="calibration_needed_title">Calibration Needed</string>
+    <string name="hours_since_last_calibration">" hours since last calibration"</string>
 
 </resources>
