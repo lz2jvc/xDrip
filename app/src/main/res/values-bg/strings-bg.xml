@@ -2181,5 +2181,7 @@
     <string name="xdrip_sync_follower">xDrip Sync Последовател</string>
     <string name="new_glucose_data_at">"Нови данни КЗ: "</string>
     <string name="follower_chime_alert_msg">Закъснение на данните над 20 мин.</string>
-    
+    <string name="calibration_needed_title">Нужна е калибрация</string>
+    <string name="hours_since_last_calibration">" часа от последната калибрация"</string>
+
 </resources>
