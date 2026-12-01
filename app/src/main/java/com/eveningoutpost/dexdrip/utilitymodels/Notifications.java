@@ -892,8 +892,8 @@ public class Notifications extends IntentService {
             }
             final long calibration_hours = Calibration.msSinceLastCalibration() / (1000 * 60 * 60);
             UserNotification.create(calibration_hours + " hours since last Calibration  (@" + JoH.hourMinuteString() + ")", "calibration_alert", new Date().getTime());
-            String title = "Calibration Needed";
-            String content = calibration_hours + " hours since last calibration";
+            String title = getString(R.string.calibration_needed_title);
+            String content = calibration_hours + getString(R.string.hours_since_last_calibration);
             Intent intent = new Intent(mContext, AddCalibration.class);
             calibrationNotificationCreate(title, content, intent, calibrationNotificationId);
         }
