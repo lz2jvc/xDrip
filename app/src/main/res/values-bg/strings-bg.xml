@@ -114,7 +114,7 @@
     <string name="taskerConfigInstruction">Само натиснете тикчето за потвърждение. Не би трябвало да променяте конфигурационния стринг.</string>
     <string name="taskerConfiguration">Конфигурация на Tasker</string>
     <string name="finish_preferences_activity">Завършете дейността за предпочитания</string>
-    <string name="add_widget">Добави widget</string>
+    <string name="add_widget">Добави уиджет</string>
     <string name="title_activity_alert_list">Списък Известия</string>
     <string name="speaktreatment">Изговори манипулацията</string>
     <string name="title_activity_update">Налична е актуализация</string>
@@ -961,7 +961,7 @@
     <string name="hour_format">%s Час</string>
     <string name="enter_your_transmitter_id_exactly">Въведете ID на вашия трансмитер точно както е отпечатан</string>
     <string name="which_type_of_device">Кой тип устройство?</string>
-    <string name="enable_local_broadcast">Активиране на локален broadcast?</string>
+    <string name="enable_local_broadcast">Активиране на локално излъчване?</string>
     <string name="broadcast_only_to">Broadcast само до?</string>
     <string name="enable_wear_os_sync">Активирай синхронизиране с Android Wear ОС?</string>
     <string name="androidaps">AndroidAPS</string>
