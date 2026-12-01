@@ -566,7 +566,7 @@
     <string name="display_twenty_four_hour_average_line">Показване на 24-часова средна линия</string>
     <string name="predictive_model_inner_workings">Вътрешна работа на прогнозния модел</string>
     <string name="noise_model_inner_workings">Вътрешна работа на шумовия модел</string>
-    <string name="glucose_number_from_filtered">Глюкозно число от Filtered</string>
+    <string name="glucose_number_from_filtered">Стойност на КЗ от филтрирани данни</string>
     <string name="if_the_phone_has_text_to_speech">Ако телефонът има възможности за преобразуване на текст в реч, той ще изговаря всяко ново четене.</string>
     <string name="upload_logs">Качване на логове</string>
     <string name="short_off_text_for_switches">ИЗКЛ.</string>
@@ -982,7 +982,7 @@
     <string name="please_enter_printed_calibration_code">Моля, въведете отпечатания номер на кода за калибриране, 4 цифри, напр. 5678</string>
     <string name="enable_update_checks">Активиране на проверките за актуализация?</string>
     <string name="you_can_easily_roll_back_dialog_msg">С xDrip можете лесно да се върнете към предишни версии, просто като стартирате отново инсталатора на APK за старата версия в папката си за изтегляния, ако новата версия не ви харесва\n\nИскате ли да активирате проверките за актуализация?</string>
-    <string name="hey_fam">Hey Fam...</string>
+    <string name="hey_fam">Здравейте...</string>
     <string name="you_have_update_checks_off">Проверките за актуализации са изключени!\n\nОпитваме се да оправяме проблеми и да добавяме нови функционалности в xDrip с течение на времето.\n\nНа всеки 60 дни това напомняне ще се показва, за да ви помоли да включите проверката за актуализации.</string>
     <string name="update_checking_enabled">Проверката на актуализацията е активирана!</string>
     <string name="cancel_alarm">Отмени Аларма?</string>
