@@ -46,15 +46,22 @@ public class xDripWidgetExtended extends AppWidgetProvider {
     private static double cachedAvg30dPrev = 0;
     private static long cachedAvg30dPrevTime = 0;
 
-    @Override
+        @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
-        final PowerManager.WakeLock wl = JoH.getWakeLock("xdrip-widget-extended-onupdate", 20000);
-        final int N = appWidgetIds.length;
-        for (int i = 0; i < N; i++) {
-            updateAppWidget(context, appWidgetManager, appWidgetIds[i]);
-        }
-        JoH.releaseWakeLock(wl);
+        final PendingResult pendingResult = goAsync();
+        JoH.runOnBgThread(() -> {
+            final PowerManager.WakeLock wl = JoH.getWakeLock("xdrip-widget-extended-onupdate", 20000);
+            try {
+                for (int appWidgetId : appWidgetIds) {
+                    updateAppWidget(context, appWidgetManager, appWidgetId);
+                }
+            } finally {
+                JoH.releaseWakeLock(wl);
+                if (pendingResult != null) pendingResult.finish();
+            }
+        });
     }
+
 
         @Override
     public void onEnabled(Context context) {
