@@ -79,6 +79,7 @@ public class xDripWidgetExtended extends AppWidgetProvider {
     }
 
     private static void updateAppWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId) {
+        if (!JoH.ratelimit("widget-extended-refresh", 2)) return;
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.x_drip_widget_extended);
         Log.d(TAG, "Update extended widget signal received");
      try {
