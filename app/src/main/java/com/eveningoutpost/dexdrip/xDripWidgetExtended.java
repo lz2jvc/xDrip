@@ -96,20 +96,16 @@ public class xDripWidgetExtended extends AppWidgetProvider {
          Log.e(TAG, "Got exception in widget update: " + e);
      }
   }
-    @Override
-    public void onAppWidgetOptionsChanged(Context context,
-                                          AppWidgetManager appWidgetManager,
-                                          int appWidgetId, Bundle newOptions) {
-        // update look after resize
-        int maxWidth = newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH);
-        int maxHeight = newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.x_drip_widget_extended);
-        displayCurrentInfo(appWidgetManager, appWidgetId, context, views, maxWidth, maxHeight);
-        try {
-            appWidgetManager.updateAppWidget(appWidgetId, views);
-        } catch (Exception e) {
-            Log.e(TAG, "Got exception in widget update: " + e);
-        }
+       @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager appWidgetManager, int appWidgetId, Bundle newOptions) {
+        final PendingResult pr = goAsync();
+        JoH.runOnBgThread(() -> {
+            try {
+                RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.x_drip_widget_extended);
+                displayCurrentInfo(appWidgetManager, appWidgetId, context, views, newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH), newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT));
+                appWidgetManager.updateAppWidget(appWidgetId, views);
+            } catch (Exception e) { Log.e(TAG, "Got exception in widget update: " + e); } finally { if (pr != null) pr.finish(); }
+        });
     }
 
     private static void displayCurrentInfo(AppWidgetManager appWidgetManager, int appWidgetId, Context context, RemoteViews views) {
@@ -218,10 +214,15 @@ public class xDripWidgetExtended extends AppWidgetProvider {
      * @param offsetDays Days to skip before starting (e.g., 7 for days 8-14)
      * @return Average glucose in mg/dL, or 0 if insufficient data
      */
-    private static double getAverageDaysOffset(int days, int offsetDays) {
-        long endTime = System.currentTimeMillis() - (offsetDays * 24L * 60L * 60L * 1000L);
-        long startTime = endTime - (days * 24L * 60L * 60L * 1000L);
-        return getAverageForPeriod(startTime, endTime);
+       private static double getAverageDaysOffset(int days, int offsetDays) {
+        long now = System.currentTimeMillis();
+        if (days == 7 && offsetDays == 7 && cachedAvg7dPrevTime > 0 && (now - cachedAvg7dPrevTime) < AVG_7D_CACHE_MS) return cachedAvg7dPrev;
+        if (days == 30 && offsetDays == 30 && cachedAvg30dPrevTime > 0 && (now - cachedAvg30dPrevTime) < AVG_30D_CACHE_MS) return cachedAvg30dPrev;
+        long endTime = now - (offsetDays * 24L * 60L * 60L * 1000L);
+        double avg = getAverageForPeriod(endTime - (days * 24L * 60L * 60L * 1000L), endTime);
+        if (days == 7 && offsetDays == 7) { cachedAvg7dPrev = avg; cachedAvg7dPrevTime = now; }
+        if (days == 30 && offsetDays == 30) { cachedAvg30dPrev = avg; cachedAvg30dPrevTime = now; }
+        return avg;
     }
 
     /**
