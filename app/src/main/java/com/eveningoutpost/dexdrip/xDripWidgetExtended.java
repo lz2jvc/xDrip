@@ -49,7 +49,7 @@ public class xDripWidgetExtended extends AppWidgetProvider {
         @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
         final PendingResult pendingResult = goAsync();
-        JoH.runOnBgThread(() -> {
+        new Thread(() -> {
             final PowerManager.WakeLock wl = JoH.getWakeLock("xdrip-widget-extended-onupdate", 20000);
             try {
                 for (int appWidgetId : appWidgetIds) {
@@ -59,7 +59,7 @@ public class xDripWidgetExtended extends AppWidgetProvider {
                 JoH.releaseWakeLock(wl);
                 if (pendingResult != null) pendingResult.finish();
             }
-        });
+        }).start();
     }
 
 
@@ -100,13 +100,13 @@ public class xDripWidgetExtended extends AppWidgetProvider {
        @Override
     public void onAppWidgetOptionsChanged(Context context, AppWidgetManager appWidgetManager, int appWidgetId, Bundle newOptions) {
         final PendingResult pr = goAsync();
-        JoH.runOnBgThread(() -> {
+        new Thread(() -> {
             try {
                 RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.x_drip_widget_extended);
                 displayCurrentInfo(appWidgetManager, appWidgetId, context, views, newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH), newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT));
                 appWidgetManager.updateAppWidget(appWidgetId, views);
             } catch (Exception e) { Log.e(TAG, "Got exception in widget update: " + e); } finally { if (pr != null) pr.finish(); }
-        });
+        }).start();
     }
 
     private static void displayCurrentInfo(AppWidgetManager appWidgetManager, int appWidgetId, Context context, RemoteViews views) {
