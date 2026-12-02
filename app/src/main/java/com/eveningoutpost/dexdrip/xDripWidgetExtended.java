@@ -41,6 +41,10 @@ public class xDripWidgetExtended extends AppWidgetProvider {
     private static double cachedAvg30d = 0;
     private static long cachedAvg30dTime = 0;
     private static final long AVG_30D_CACHE_MS = 6 * 60 * 60 * 1000L;  // 6 hours
+    private static double cachedAvg7dPrev = 0;
+    private static long cachedAvg7dPrevTime = 0;
+    private static double cachedAvg30dPrev = 0;
+    private static long cachedAvg30dPrevTime = 0;
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
