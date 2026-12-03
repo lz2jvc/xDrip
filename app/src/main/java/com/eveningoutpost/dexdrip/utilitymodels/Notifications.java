@@ -835,8 +835,8 @@ public class Notifications extends IntentService {
         notificationDismiss(doubleCalibrationNotificationId);
     }
 
-    private void calibrationNotificationCreate(String title, String content, Intent intent, int notificationId) {
-        NotificationCompat.Builder mBuilder = notificationBuilder(title, content, intent, NotificationChannels.GENERAL_CHANNEL);
+       private void calibrationNotificationCreate(String title, String content, Intent intent, int notificationId) {
+        NotificationCompat.Builder mBuilder = notificationBuilder(title, content, intent, OTHER_ALERTS_CHANNEL);
         mBuilder.setVisibility(Pref.getBooleanDefaultFalse("public_notifications") ? Notification.VISIBILITY_PUBLIC : Notification.VISIBILITY_PRIVATE);
         mBuilder.setVibrate(vibratePattern);
         mBuilder.setLights(0xff00ff00, 300, 1000);
@@ -846,7 +846,15 @@ public class Notifications extends IntentService {
             mBuilder.setSound(Uri.parse(calibration_notification_sound));
         }
 
-
+        if (calibration_override_silent || !isSoundBlockedBySystem(mContext)) {
+            if (calibration_notification_sound != null && !calibration_notification_sound.isEmpty() && !calibration_notification_sound.equals("none")) {
+                try {
+                    soundAlert(calibration_notification_sound);
+                } catch (Exception e) {
+                    Log.e(TAG, "Failed to play calibration sound: " + e);
+                }
+            }
+        }
 
         NotificationManager mNotifyMgr = (NotificationManager) mContext.getSystemService(Context.NOTIFICATION_SERVICE);
         //mNotifyMgr.cancel(notificationId);
@@ -884,8 +892,8 @@ public class Notifications extends IntentService {
             }
             final long calibration_hours = Calibration.msSinceLastCalibration() / (1000 * 60 * 60);
             UserNotification.create(calibration_hours + " hours since last Calibration  (@" + JoH.hourMinuteString() + ")", "calibration_alert", new Date().getTime());
-            String title = "Calibration Needed";
-            String content = calibration_hours + " hours since last calibration";
+            String title = getString(R.string.calibration_needed_title);
+            String content = calibration_hours + getString(R.string.hours_since_last_calibration);
             Intent intent = new Intent(mContext, AddCalibration.class);
             calibrationNotificationCreate(title, content, intent, calibrationNotificationId);
         }
@@ -896,7 +904,7 @@ public class Notifications extends IntentService {
         if ((userNotification == null) || (userNotification.timestamp <= ((new Date().getTime()) - (60000 * calibration_snooze)))) {
             if (userNotification != null) { userNotification.delete(); }
             UserNotification.create("Double Calibration", "double_calibration_alert", new Date().getTime());
-            String title = "Sensor is ready";
+            String title = getString(R.string.sensor_is_ready_title);
             String content = getString(R.string.sensor_is_ready_please_enter_double_calibration) + "  (@" + JoH.hourMinuteString() + ")";
             Intent intent = new Intent(mContext, DoubleCalibrationActivity.class);
             calibrationNotificationCreate(title, content, intent, calibrationNotificationId);
@@ -908,8 +916,8 @@ public class Notifications extends IntentService {
         if ((userNotification == null) || (userNotification.timestamp <= ((new Date().getTime()) - (60000 * calibration_snooze)))) {
             if (userNotification != null) { userNotification.delete(); }
             UserNotification.create("Extra Calibration Requested", "extra_calibration_alert", new Date().getTime());
-            String title = "Calibration Requested";
-            String content = "Increase performance by calibrating now" + "  (@" + JoH.hourMinuteString() + ")";
+            String title = getString(R.string.calibration_requested_title);
+            String content = getString(R.string.increase_performance_calibrate_now) + " (@" + JoH.hourMinuteString() + ")";
             Intent intent = new Intent(mContext, AddCalibration.class);
             calibrationNotificationCreate(title, content, intent, extraCalibrationNotificationId);
         }
@@ -917,7 +925,7 @@ public class Notifications extends IntentService {
 
     public static void bgUnclearAlert(Context context) {
         long otherAlertReraiseSec = MissedReadingService.getOtherAlertReraiseSec(context, "bg_unclear_readings_alert");
-        OtherAlert(context, "bg_unclear_readings_alert", "Unclear Sensor Readings" + "  (@" + JoH.hourMinuteString() + ")", uncleanAlertNotificationId, NotificationChannels.BG_ALERT_CHANNEL, true, otherAlertReraiseSec);
+        OtherAlert(context, "bg_unclear_readings_alert", context.getString(R.string.unclear_sensor_readings) + " (@" + JoH.hourMinuteString() + ")", uncleanAlertNotificationId, NotificationChannels.BG_ALERT_CHANNEL, true, otherAlertReraiseSec);
     }
 
     public static void bgMissedAlert(Context context) {

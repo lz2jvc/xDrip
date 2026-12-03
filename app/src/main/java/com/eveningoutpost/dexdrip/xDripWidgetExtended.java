@@ -41,15 +41,28 @@ public class xDripWidgetExtended extends AppWidgetProvider {
     private static double cachedAvg30d = 0;
     private static long cachedAvg30dTime = 0;
     private static final long AVG_30D_CACHE_MS = 6 * 60 * 60 * 1000L;  // 6 hours
+    private static double cachedAvg7dPrev = 0;
+    private static long cachedAvg7dPrevTime = 0;
+    private static double cachedAvg30dPrev = 0;
+    private static long cachedAvg30dPrevTime = 0;
 
-    @Override
+      @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
-        final PowerManager.WakeLock wl = JoH.getWakeLock("xdrip-widget-extended-onupdate", 20000);
-        final int N = appWidgetIds.length;
-        for (int i = 0; i < N; i++) {
-            updateAppWidget(context, appWidgetManager, appWidgetIds[i]);
-        }
-        JoH.releaseWakeLock(wl);
+               new Thread(() -> {
+            if (android.os.Looper.myLooper() == null) android.os.Looper.prepare();
+            final PowerManager.WakeLock wl = JoH.getWakeLock("xdrip-widget-extended-onupdate", 20000);
+
+            try {
+              if (android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime() < 15000) {
+              try { Thread.sleep(8000); } catch (InterruptedException ignored) {}
+                }
+                for (int appWidgetId : appWidgetIds) {
+                    updateAppWidget(context, appWidgetManager, appWidgetId);
+                }
+            } finally {
+                JoH.releaseWakeLock(wl);
+            }
+        }).start();
     }
 
         @Override
@@ -85,31 +98,31 @@ public class xDripWidgetExtended extends AppWidgetProvider {
          Log.e(TAG, "Got exception in widget update: " + e);
      }
   }
-    @Override
-    public void onAppWidgetOptionsChanged(Context context,
-                                          AppWidgetManager appWidgetManager,
-                                          int appWidgetId, Bundle newOptions) {
-        // update look after resize
-        int maxWidth = newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH);
-        int maxHeight = newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.x_drip_widget_extended);
-        displayCurrentInfo(appWidgetManager, appWidgetId, context, views, maxWidth, maxHeight);
-        try {
-            appWidgetManager.updateAppWidget(appWidgetId, views);
-        } catch (Exception e) {
-            Log.e(TAG, "Got exception in widget update: " + e);
-        }
+          @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager appWidgetManager, int appWidgetId, Bundle newOptions) {
+               new Thread(() -> {
+            if (android.os.Looper.myLooper() == null) android.os.Looper.prepare();
+            try {
+                RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.x_drip_widget_extended);
+                int maxWidth = newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH);
+                int maxHeight = newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
+                displayCurrentInfo(appWidgetManager, appWidgetId, context, views, maxWidth, maxHeight);
+                appWidgetManager.updateAppWidget(appWidgetId, views);
+            } catch (Exception e) {
+                Log.e(TAG, "Got exception in widget options changed: " + e);
+            }
+        }).start();
     }
-
     private static void displayCurrentInfo(AppWidgetManager appWidgetManager, int appWidgetId, Context context, RemoteViews views) {
         displayCurrentInfo(appWidgetManager, appWidgetId, context, views, -1, -1);
     }
 
     private static void displayCurrentInfo(AppWidgetManager appWidgetManager, int appWidgetId, Context context, RemoteViews views, int maxWidth, int maxHeight) {
         // Update common widget elements (BG, arrow, delta, age, graph, colors)
-        WidgetDisplayHelper.updateCommonWidgetElements(
+                 WidgetDisplayHelper.updateCommonWidgetElements(
                 appWidgetManager, appWidgetId, context, views,
                 R.id.xDripWidgetExtended, maxWidth, maxHeight, DEFAULT_GRAPH_HEIGHT_DP);
+
 
         // Add extended-specific: 7-day and 30-day averages
         BgGraphBuilder bgGraphBuilder = new BgGraphBuilder(context);
@@ -207,10 +220,15 @@ public class xDripWidgetExtended extends AppWidgetProvider {
      * @param offsetDays Days to skip before starting (e.g., 7 for days 8-14)
      * @return Average glucose in mg/dL, or 0 if insufficient data
      */
-    private static double getAverageDaysOffset(int days, int offsetDays) {
-        long endTime = System.currentTimeMillis() - (offsetDays * 24L * 60L * 60L * 1000L);
-        long startTime = endTime - (days * 24L * 60L * 60L * 1000L);
-        return getAverageForPeriod(startTime, endTime);
+       private static double getAverageDaysOffset(int days, int offsetDays) {
+        long now = System.currentTimeMillis();
+        if (days == 7 && offsetDays == 7 && cachedAvg7dPrevTime > 0 && (now - cachedAvg7dPrevTime) < AVG_7D_CACHE_MS) return cachedAvg7dPrev;
+        if (days == 30 && offsetDays == 30 && cachedAvg30dPrevTime > 0 && (now - cachedAvg30dPrevTime) < AVG_30D_CACHE_MS) return cachedAvg30dPrev;
+        long endTime = now - (offsetDays * 24L * 60L * 60L * 1000L);
+        double avg = getAverageForPeriod(endTime - (days * 24L * 60L * 60L * 1000L), endTime);
+        if (days == 7 && offsetDays == 7) { cachedAvg7dPrev = avg; cachedAvg7dPrevTime = now; }
+        if (days == 30 && offsetDays == 30) { cachedAvg30dPrev = avg; cachedAvg30dPrevTime = now; }
+        return avg;
     }
 
     /**

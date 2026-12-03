@@ -460,7 +460,7 @@ public class GcmListenerSvc extends JamListenerSvc {
                             BgReading.bgReadingInsertFromJson(bgr);
                         }
                         if (Pref.getBooleanDefaultFalse("follower_chime") && JoH.pratelimit("bgs-notify", 1200)) {
-                            JoH.showNotification("New glucose data @" + JoH.hourMinuteString(), "Follower Chime: will alert whenever it has been more than 20 minutes since last", null, 60311, true, true, true);
+                        JoH.showNotification(getString(R.string.new_glucose_data_at) + JoH.hourMinuteString(), getString(R.string.follower_chime_alert_msg), null, 60311, true, true, true);
                             UserError.Log.uel(TAG, "Follower Chime");
                         }
                     } else {
