@@ -51,6 +51,9 @@ public class xDripWidgetExtended extends AppWidgetProvider {
         new Thread(() -> {
             final PowerManager.WakeLock wl = JoH.getWakeLock("xdrip-widget-extended-onupdate", 20000);
             try {
+              if (android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime() < 15000) {
+              try { Thread.sleep(8000); } catch (InterruptedException ignored) {}
+                }
                 for (int appWidgetId : appWidgetIds) {
                     updateAppWidget(context, appWidgetManager, appWidgetId);
                 }
