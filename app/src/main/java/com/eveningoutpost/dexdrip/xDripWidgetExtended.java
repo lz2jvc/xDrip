@@ -116,9 +116,9 @@ public class xDripWidgetExtended extends AppWidgetProvider {
 
     private static void displayCurrentInfo(AppWidgetManager appWidgetManager, int appWidgetId, Context context, RemoteViews views, int maxWidth, int maxHeight) {
         // Update common widget elements (BG, arrow, delta, age, graph, colors)
-         WidgetDisplayHelper.updateCommonWidgetElements(
-           appWidgetManager, appWidgetId, context, views,
-           R.id.widgetLinearExtended, maxWidth, maxHeight, DEFAULT_GRAPH_HEIGHT_DP);
+                 WidgetDisplayHelper.updateCommonWidgetElements(
+                appWidgetManager, appWidgetId, context, views,
+                R.id.xDripWidgetExtended, maxWidth, maxHeight, DEFAULT_GRAPH_HEIGHT_DP);
 
 
         // Add extended-specific: 7-day and 30-day averages
