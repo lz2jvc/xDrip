@@ -46,9 +46,8 @@ public class xDripWidgetExtended extends AppWidgetProvider {
     private static double cachedAvg30dPrev = 0;
     private static long cachedAvg30dPrevTime = 0;
 
-        @Override
+      @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
-        final PendingResult pendingResult = goAsync();
         new Thread(() -> {
             final PowerManager.WakeLock wl = JoH.getWakeLock("xdrip-widget-extended-onupdate", 20000);
             try {
@@ -57,11 +56,9 @@ public class xDripWidgetExtended extends AppWidgetProvider {
                 }
             } finally {
                 JoH.releaseWakeLock(wl);
-                if (pendingResult != null) pendingResult.finish();
             }
         }).start();
     }
-
 
         @Override
     public void onEnabled(Context context) {
@@ -97,18 +94,16 @@ public class xDripWidgetExtended extends AppWidgetProvider {
          Log.e(TAG, "Got exception in widget update: " + e);
      }
   }
-       @Override
+         @Override
     public void onAppWidgetOptionsChanged(Context context, AppWidgetManager appWidgetManager, int appWidgetId, Bundle newOptions) {
-        final PendingResult pr = goAsync();
         new Thread(() -> {
             try {
                 RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.x_drip_widget_extended);
                 displayCurrentInfo(appWidgetManager, appWidgetId, context, views, newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH), newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT));
                 appWidgetManager.updateAppWidget(appWidgetId, views);
-            } catch (Exception e) { Log.e(TAG, "Got exception in widget update: " + e); } finally { if (pr != null) pr.finish(); }
+            } catch (Exception e) { Log.e(TAG, "Got exception in widget update: " + e); }
         }).start();
     }
-
     private static void displayCurrentInfo(AppWidgetManager appWidgetManager, int appWidgetId, Context context, RemoteViews views) {
         displayCurrentInfo(appWidgetManager, appWidgetId, context, views, -1, -1);
     }
