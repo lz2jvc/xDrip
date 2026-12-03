@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="https://github.com/lz2jvc/xDrip/blob/master/app/src/main/res/layout/x_drip_widget_extended.xml"
+<LinearLayout xmlns:android="https://github.com"
     android:id="@+id/xDripWidgetExtended"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -11,6 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:minHeight="110dp">
+
         <ImageView
             android:id="@+id/widgetGraph"
             android:layout_width="match_parent"
