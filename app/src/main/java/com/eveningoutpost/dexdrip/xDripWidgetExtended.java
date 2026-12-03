@@ -96,10 +96,18 @@ public class xDripWidgetExtended extends AppWidgetProvider {
          Log.e(TAG, "Got exception in widget update: " + e);
      }
   }
-         @Override
+          @Override
     public void onAppWidgetOptionsChanged(Context context, AppWidgetManager appWidgetManager, int appWidgetId, Bundle newOptions) {
         new Thread(() -> {
-        updateAppWidget(context, appWidgetManager, appWidgetId);
+            try {
+                RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.x_drip_widget_extended);
+                int maxWidth = newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH);
+                int maxHeight = newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
+                displayCurrentInfo(appWidgetManager, appWidgetId, context, views, maxWidth, maxHeight);
+                appWidgetManager.updateAppWidget(appWidgetId, views);
+            } catch (Exception e) {
+                Log.e(TAG, "Got exception in widget options changed: " + e);
+            }
         }).start();
     }
     private static void displayCurrentInfo(AppWidgetManager appWidgetManager, int appWidgetId, Context context, RemoteViews views) {
