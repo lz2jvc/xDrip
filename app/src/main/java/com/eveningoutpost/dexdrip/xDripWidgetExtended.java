@@ -48,8 +48,10 @@ public class xDripWidgetExtended extends AppWidgetProvider {
 
       @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
-        new Thread(() -> {
+               new Thread(() -> {
+            if (android.os.Looper.myLooper() == null) android.os.Looper.prepare();
             final PowerManager.WakeLock wl = JoH.getWakeLock("xdrip-widget-extended-onupdate", 20000);
+
             try {
               if (android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime() < 15000) {
               try { Thread.sleep(8000); } catch (InterruptedException ignored) {}
@@ -98,7 +100,8 @@ public class xDripWidgetExtended extends AppWidgetProvider {
   }
           @Override
     public void onAppWidgetOptionsChanged(Context context, AppWidgetManager appWidgetManager, int appWidgetId, Bundle newOptions) {
-        new Thread(() -> {
+               new Thread(() -> {
+            if (android.os.Looper.myLooper() == null) android.os.Looper.prepare();
             try {
                 RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.x_drip_widget_extended);
                 int maxWidth = newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH);
