@@ -76,7 +76,6 @@ public class xDripWidgetExtended extends AppWidgetProvider {
     }
 
     private static void updateAppWidget(Context context, AppWidgetManager appWidgetManager, int appWidgetId) {
-        if (!JoH.ratelimit("widget-extended-refresh", 2)) return;
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.x_drip_widget_extended);
         Log.d(TAG, "Update extended widget signal received");
      try {
@@ -97,11 +96,7 @@ public class xDripWidgetExtended extends AppWidgetProvider {
          @Override
     public void onAppWidgetOptionsChanged(Context context, AppWidgetManager appWidgetManager, int appWidgetId, Bundle newOptions) {
         new Thread(() -> {
-            try {
-                RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.x_drip_widget_extended);
-                displayCurrentInfo(appWidgetManager, appWidgetId, context, views, newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH), newOptions.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT));
-                appWidgetManager.updateAppWidget(appWidgetId, views);
-            } catch (Exception e) { Log.e(TAG, "Got exception in widget update: " + e); }
+        updateAppWidget(context, appWidgetManager, appWidgetId);
         }).start();
     }
     private static void displayCurrentInfo(AppWidgetManager appWidgetManager, int appWidgetId, Context context, RemoteViews views) {
