@@ -2187,5 +2187,8 @@
     <string name="calibration_requested_title">Изисква се калибрация</string>
     <string name="increase_performance_calibrate_now">Подобрете точността с калибрация</string>
     <string name="unclear_sensor_readings">Неясни показания от сензора</string>
+    <string name="g_per_unit">гр. на ед. инсулин</string>
+    <string name="g_per_hour">гр. на час</string>
+    <string name="per_u">на ед. инсулин</string>
 
 </resources>
