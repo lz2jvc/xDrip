@@ -236,7 +236,7 @@
     <string name="display_customisations">Покажи персонализация</string>
     <string name="insulin_carb_ratios_etc_for_models">Инсулин, Въглехидратно съотношение и др. за модели</string>
     <string name="grams_of_carbohydrate_one_unit_covers">Грамове въглехидрати покриващи 1 единица</string>
-    <string name="linear_model_carbs_absorbed_per_hour">Линеен модел въглих. абсорбирани на час</string>
+    <string name="linear_model_carbs_absorbed_per_hour">Въглехидрати, усвоявани на час</string>
     <string name="carb_absorption_rate">Коефициент на усвояване на въглехидрати</string>
     <string name="calculate_including_glucose_trend">Изчисли отчитайки тренда на глюкозата</string>
     <string name="use_trend_momentum">Използвайте настоящата тенденция</string>
