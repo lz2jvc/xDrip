@@ -34,7 +34,7 @@ public class Profile {
     public static double scale_factor = 18;
     private static double the_carb_ratio = 10; // now defunct
     private static double stored_default_sensitivity = 54; // now defunct
-    private static double stored_default_absorption_rate = 35;
+    private static double stored_default_absorption_rate = 30;
     private static double stored_default_insulin_action_time = 3.0;
     private static double stored_default_carb_delay_minutes = 15;
     private static boolean preferences_loaded = false;

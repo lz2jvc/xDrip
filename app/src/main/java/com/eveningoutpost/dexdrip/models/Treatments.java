@@ -1112,46 +1112,74 @@ tendtime = mytime + maxDurationMs;
             //
         }
 
-        // calculate carb treatments
+               // calculate carb treatments
+        final boolean useExponentialCarbs = ExponentialInsulin.useExponentialModel();
         for (Treatments thisTreatment : theTreatments) {
 
             if (thisTreatment.carbs > 0) {
 
                 mytime = ((long) (thisTreatment.timestamp / stepms)) * stepms; // effects of treatment occur only after it is given / fit to slot time
-                tendtime = mytime + 6 * HOUR_IN_MS;     // 6 hours max look
-
                 long cob_time = (long) (mytime + carb_delay_ms_stepped);
-                double stomachDiff = ((Profile.getCarbAbsorptionRate(cob_time) * stepms) / HOUR_IN_MS); // initial value
-                double newdelayedCarbs = 0;
-                double cob_remain = thisTreatment.carbs;
-                while ((cob_remain > 0) && (stomachDiff > 0) && (cob_time < tendtime)) {
 
+                if (useExponentialCarbs) {
+                    final double absRate = Math.max(Profile.getCarbAbsorptionRate(cob_time), 5.0);
+                    final double linearHours = thisTreatment.carbs / absRate;
+                    final double dcaMins = Math.min(360.0, Math.max(180.0, linearHours * 60.0 * 1.5));
+                    final double carbPeakMins = Math.min(75.0, dcaMins * 0.25);
+                    final ExponentialInsulin carbModel = new ExponentialInsulin(carbPeakMins, dcaMins);
+                    final long cobStartTime = cob_time;
+                    tendtime = cobStartTime + (long) (dcaMins * MINUTE_IN_MS) + stepms;
+
+                    while (cob_time <= tendtime) {
+                        final long minAgo = (cob_time - cobStartTime) / MINUTE_IN_MS;
+                        final double cob_remain = Math.max(0d, thisTreatment.carbs * carbModel.calculateIOB(minAgo));
+                        if (cob_time >= startTime) {
+                            timesliceCarbWriter(timeslices, cob_time, cob_remain);
+                        }
+                        if (cob_remain < 0.05 && minAgo > carbPeakMins) {
+                            break;
+                        }
+                        cob_time += stepms;
+                        counter++;
+                    }
                     if (cob_time >= startTime) {
-                        timesliceCarbWriter(timeslices, cob_time, cob_remain);
+                        timesliceCarbWriter(timeslices, cob_time, 0);
                     }
-                    cob_time += stepms;
+                } else {
+                    tendtime = mytime + 6 * HOUR_IN_MS;     // 6 hours max look
 
-                    stomachDiff = ((Profile.getCarbAbsorptionRate(cob_time) * stepms) / HOUR_IN_MS);
-                    cob_remain -= stomachDiff;
+                    double stomachDiff = ((Profile.getCarbAbsorptionRate(cob_time) * stepms) / HOUR_IN_MS); // initial value
+                    double newdelayedCarbs = 0;
+                    double cob_remain = thisTreatment.carbs;
+                    while ((cob_remain > 0) && (stomachDiff > 0) && (cob_time < tendtime)) {
 
-                    newdelayedCarbs = (timesliceIactivityAtTime(timeslices, cob_time) * Profile.getLiverSensRatio(cob_time) / Profile.getSensitivity(cob_time)) * Profile.getCarbRatio(cob_time);
+                        if (cob_time >= startTime) {
+                            timesliceCarbWriter(timeslices, cob_time, cob_remain);
+                        }
+                        cob_time += stepms;
 
-                    if (newdelayedCarbs > 0) {
-                        final double maximpact = stomachDiff * Profile.maxLiverImpactRatio(cob_time);
-                        if (newdelayedCarbs > maximpact) newdelayedCarbs = maximpact;
-                        cob_remain += newdelayedCarbs; // add back on liverfactor adjustment
+                        stomachDiff = ((Profile.getCarbAbsorptionRate(cob_time) * stepms) / HOUR_IN_MS);
+                        cob_remain -= stomachDiff;
+
+                        newdelayedCarbs = (timesliceIactivityAtTime(timeslices, cob_time) * Profile.getLiverSensRatio(cob_time) / Profile.getSensitivity(cob_time)) * Profile.getCarbRatio(cob_time);
+
+                        if (newdelayedCarbs > 0) {
+                            final double maximpact = stomachDiff * Profile.maxLiverImpactRatio(cob_time);
+                            if (newdelayedCarbs > maximpact) newdelayedCarbs = maximpact;
+                            cob_remain += newdelayedCarbs; // add back on liverfactor adjustment
+                        }
+
+                        counter++;
+
                     }
-
-                    counter++;
-
-                }
-                // end record if not present
-                if (cob_time >= startTime) {
-                    timesliceCarbWriter(timeslices, cob_time, 0);
+                    // end record if not present
+                    if (cob_time >= startTime) {
+                        timesliceCarbWriter(timeslices, cob_time, 0);
+                    }
                 }
             }
         }
-
+        
         // evaluate carb impact
         Iob lastiob = null;
         for (Map.Entry<Long, Iob> entry : timeslices.entrySet()) {

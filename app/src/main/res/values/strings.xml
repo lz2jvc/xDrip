@@ -254,7 +254,7 @@
     <string name="display_customisations">Display customizations</string>
     <string name="insulin_carb_ratios_etc_for_models">Insulin, Carb ratios etc. for models</string>
     <string name="grams_of_carbohydrate_one_unit_covers">Grams of Carbohydrate 1 Unit covers</string>
-    <string name="linear_model_carbs_absorbed_per_hour">Linear model carbs absorbed per hour</string>
+    <string name="linear_model_carbs_absorbed_per_hour">Carbs absorbed per hour</string>
     <string name="carb_absorption_rate">Carb Absorption rate</string>
     <string name="calculate_including_glucose_trend">Calculate including glucose trend</string>
     <string name="use_trend_momentum">Use trend momentum</string>
@@ -2236,5 +2236,8 @@
     <string name="calibration_requested_title">Calibration Requested</string>
     <string name="increase_performance_calibrate_now">Increase performance by calibrating now</string>
     <string name="unclear_sensor_readings">Unclear Sensor Readings</string>
+    <string name="g_per_unit">g per Unit</string>
+    <string name="g_per_hour">g per hour</string>
+    <string name="per_u">per U</string>
 
 </resources>

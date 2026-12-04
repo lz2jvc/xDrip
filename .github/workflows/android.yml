@@ -33,16 +33,17 @@ jobs:
           RAW_APK=$(find app/build/outputs/apk -name "*.apk" | head -n 1)
           BUILD_TOOLS=$(find $ANDROID_HOME/build-tools -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
           zip -d "$RAW_APK" "META-INF/*.SF" "META-INF/*.RSA" "META-INF/*.DSA" "META-INF/MANIFEST.MF" || true
-          "$BUILD_TOOLS/zipalign" -f -p 4 "$RAW_APK" app/build/outputs/apk/xDrip2-signed.apk
-          "$BUILD_TOOLS/apksigner" sign --ks xdrip2.keystore --ks-pass pass:android --ks-key-alias androiddebugkey --key-pass pass:android app/build/outputs/apk/xDrip2-signed.apk
-          "$BUILD_TOOLS/apksigner" verify --print-certs app/build/outputs/apk/xDrip2-signed.apk | grep "SHA-256"
+               APK_NAME="xDrip2-$(date +'%Y.%m.%d')-$(git rev-parse --short HEAD).apk"
+          "$BUILD_TOOLS/zipalign" -f -p 4 "$RAW_APK" "app/build/outputs/apk/$APK_NAME"
+          "$BUILD_TOOLS/apksigner" sign --ks xdrip2.keystore --ks-pass pass:android --ks-key-alias androiddebugkey --key-pass pass:android "app/build/outputs/apk/$APK_NAME"
+          "$BUILD_TOOLS/apksigner" verify --print-certs "app/build/outputs/apk/$APK_NAME" | grep "SHA-256"
       - name: Get Current Date
         id: date
         run: echo "today=$(date +'%Y.%m.%d')" >> $GITHUB_OUTPUT
       - uses: actions/upload-artifact@v4
         with:
           name: xDrip2-APK
-          path: app/build/outputs/apk/xDrip2-signed.apk
+          path: app/build/outputs/apk/xDrip2-*.apk
       - name: Create GitHub Release
         if: ${{ inputs.publish_release == true }}
         uses: softprops/action-gh-release@v2
@@ -50,5 +51,5 @@ jobs:
           tag_name: ${{ steps.date.outputs.today }}-b${{ github.run_number }}
           name: xDrip 2 (${{ steps.date.outputs.today }})
           body: ${{ inputs.release_notes }}
-          files: app/build/outputs/apk/xDrip2-signed.apk
+          files: app/build/outputs/apk/xDrip2-*.apk
           make_latest: true

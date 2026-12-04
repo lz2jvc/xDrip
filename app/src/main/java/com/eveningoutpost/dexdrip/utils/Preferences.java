@@ -890,19 +890,17 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
         }
     };
 
-
-
-    private static String format_carb_ratio(String oldValue, String newValue) {
-        return oldValue.replaceAll(" \\(.*\\)$", "") + "  (" + newValue + "g per Unit)";
+      private static String format_carb_ratio(String oldValue, String newValue) {
+        return oldValue.replaceAll(" \\(.*\\)$", "") + " (" + newValue + " " + gs(R.string.g_per_unit) + ")";
     }
 
     private static String format_carb_absorption_rate(String oldValue, String newValue) {
-        return oldValue.replaceAll(" \\(.*\\)$", "") + "  (" + newValue + "g per hour)";
+        return oldValue.replaceAll(" \\(.*\\)$", "") + " (" + newValue + " " + gs(R.string.g_per_hour) + ")";
     }
 
     private static String format_insulin_sensitivity(String oldValue, String newValue) {
         try {
-            return oldValue.replaceAll("  \\(.*\\)$", "") + "  (" + newValue + " " + static_units + " per U)";
+            return oldValue.replaceAll(" \\(.*\\)$", "") + " (" + newValue + " " + static_units + " " + gs(R.string.per_u) + ")";
         } catch (Exception e) {
             return "ERROR - Invalid number";
         }
