@@ -254,7 +254,7 @@
     <string name="display_customisations">Display customizations</string>
     <string name="insulin_carb_ratios_etc_for_models">Insulin, Carb ratios etc. for models</string>
     <string name="grams_of_carbohydrate_one_unit_covers">Grams of Carbohydrate 1 Unit covers</string>
-    <string name="linear_model_carbs_absorbed_per_hour">Linear model carbs absorbed per hour</string>
+    <string name="linear_model_carbs_absorbed_per_hour">Carbs absorbed per hour</string>
     <string name="carb_absorption_rate">Carb Absorption rate</string>
     <string name="calculate_including_glucose_trend">Calculate including glucose trend</string>
     <string name="use_trend_momentum">Use trend momentum</string>
