@@ -1131,8 +1131,8 @@ tendtime = mytime + maxDurationMs;
                     tendtime = cobStartTime + (long) (dcaMins * MINUTE_IN_MS) + stepms;
 
                     while (cob_time <= tendtime) {
-                        final double minAgo = (cob_time - cobStartTime) / (double) MINUTE_IN_MS;
-                        final double cob_remain = Math.max(0, thisTreatment.carbs * carbModel.calculateIOB(minAgo));
+                        final long minAgo = (cob_time - cobStartTime) / MINUTE_IN_MS;
+                        final double cob_remain = Math.max(0d, thisTreatment.carbs * carbModel.calculateIOB(minAgo));
                         if (cob_time >= startTime) {
                             timesliceCarbWriter(timeslices, cob_time, cob_remain);
                         }
