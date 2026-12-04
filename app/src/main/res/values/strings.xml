@@ -2236,5 +2236,8 @@
     <string name="calibration_requested_title">Calibration Requested</string>
     <string name="increase_performance_calibrate_now">Increase performance by calibrating now</string>
     <string name="unclear_sensor_readings">Unclear Sensor Readings</string>
+    <string name="g_per_unit">g per Unit</string>
+    <string name="g_per_hour">g per hour</string>
+    <string name="per_u">per U</string>
 
 </resources>
