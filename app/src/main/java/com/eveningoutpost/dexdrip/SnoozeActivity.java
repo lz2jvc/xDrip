@@ -4,11 +4,13 @@ import java.text.DateFormat;
 import java.util.Date;
 
 import android.app.Dialog;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import androidx.appcompat.app.AlertDialog;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.preference.PreferenceManager;
 
@@ -493,23 +495,24 @@ public class SnoozeActivity extends ActivityWithMenu {
                 snoozeValue.setValue(getSnoozeLocation(60));
 
                 b1.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        long minutes;
-                        if (snoozeValue.getValue() == snoozeValue.getMaxValue()) {
-                            minutes = infiniteSnoozeValueInMinutes;
-                        } else {
-                            minutes = SnoozeActivity.getTimeFromSnoozeValue(snoozeValue.getValue());
-                        }
-
-                        snoozeForType(minutes, snoozeType, prefs);
-
-                        d.dismiss();
-                        //also make sure the text in the Activity is changed
-                        displayStatus();
-                        showDisableEnableButtons();
+                @Override
+                public void onClick(View v) {
+                    long minutes;
+                    if (snoozeValue.getValue() == snoozeValue.getMaxValue()) {
+                        minutes = infiniteSnoozeValueInMinutes;
+                        new AlertDialog.Builder(SnoozeActivity.this)
+                                .setTitle(R.string.not_recommended)
+                                .setMessage(R.string.confirm_indefinite_snooze_message)
+                                .setPositiveButton(android.R.string.yes, (dialog, which) -> applySnooze(d, minutes, snoozeType))
+                                .setNegativeButton(android.R.string.no, null)
+                                .show();
+                    } else {
+                        minutes = SnoozeActivity.getTimeFromSnoozeValue(snoozeValue.getValue());
+                        applySnooze(d, minutes, snoozeType);
                     }
-                });
+                }
+            });
+
                 b2.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -523,6 +526,14 @@ public class SnoozeActivity extends ActivityWithMenu {
         });
 
     }
+        private void applySnooze(Dialog d, long minutes, SnoozeType snoozeType) {
+        snoozeForType(minutes, snoozeType, prefs);
+        d.dismiss();
+        // also make sure the text in the Activity is changed
+        displayStatus();
+        showDisableEnableButtons();
+    }
+
     public static void recheckAlerts() {
         Notifications.start();
         JoH.startService(MissedReadingService.class); // TODO this should be rate limited or similar as it is polled in various locations leading to excessive cpu

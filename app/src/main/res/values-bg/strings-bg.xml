@@ -2190,5 +2190,7 @@
     <string name="g_per_unit">гр. на ед. инсулин</string>
     <string name="g_per_hour">гр. на час</string>
     <string name="per_u">на ед. инсулин</string>
+    <string name="not_recommended">Не се препоръчва</string>
+    <string name="confirm_indefinite_snooze_message">Тези аларми ще останат изключени, докато не ги включите ръчно.\n\nСигурни ли сте?</string>
 
 </resources>

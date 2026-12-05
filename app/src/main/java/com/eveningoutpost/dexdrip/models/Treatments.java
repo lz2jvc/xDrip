@@ -1121,10 +1121,19 @@ tendtime = mytime + maxDurationMs;
                 mytime = ((long) (thisTreatment.timestamp / stepms)) * stepms; // effects of treatment occur only after it is given / fit to slot time
                 long cob_time = (long) (mytime + carb_delay_ms_stepped);
 
-                if (useExponentialCarbs) {
+                               if (useExponentialCarbs) {
+                    // Fill timeslices during carb_delay with 100% of carbs (absorption is 0) so COB displays immediately
+                    long delayTime = mytime;
+                    while (delayTime < cob_time) {
+                        if (delayTime >= startTime) {
+                            timesliceCarbWriter(timeslices, delayTime, thisTreatment.carbs);
+                        }
+                        delayTime += stepms;
+                    }
+
                     final double absRate = Math.max(Profile.getCarbAbsorptionRate(cob_time), 5.0);
                     final double linearHours = thisTreatment.carbs / absRate;
-                    final double dcaMins = Math.min(360.0, Math.max(180.0, linearHours * 60.0 * 1.5));
+                    final double dcaMins = Math.min(360.0, Math.max(120.0, linearHours * 60.0 * 1.5));
                     final double carbPeakMins = Math.min(75.0, dcaMins * 0.25);
                     final ExponentialInsulin carbModel = new ExponentialInsulin(carbPeakMins, dcaMins);
                     final long cobStartTime = cob_time;
