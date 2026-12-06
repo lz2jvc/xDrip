@@ -822,7 +822,7 @@
                     android:targetPackage="@string/local_target_package" />
             </Preference>
             <EditTextPreference
-                android:defaultValue="35"
+                android:defaultValue="30"
                 android:key="profile_carb_absorption_default"
                 android:summary="@string/linear_model_carbs_absorbed_per_hour"
                 android:title="@string/carb_absorption_rate" />
