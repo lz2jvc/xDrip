@@ -205,7 +205,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
     private final static String TAG = "jamorham " + Home.class.getSimpleName();
     private final static boolean d = false;
     private static final int MAX_INSULIN_PROFILES = 3;
-    public final int maxInsulinProfiles = MultipleInsulins.isEnabled() ? MAX_INSULIN_PROFILES : 0;
+    public final int maxInsulinProfiles = MAX_INSULIN_PROFILES;
     public final static String START_SPEECH_RECOGNITION = "START_APP_SPEECH_RECOGNITION";
     public final static String START_TEXT_RECOGNITION = "START_APP_TEXT_RECOGNITION";
     public final static String CREATE_TREATMENT_NOTE = "CREATE_TREATMENT_NOTE";
