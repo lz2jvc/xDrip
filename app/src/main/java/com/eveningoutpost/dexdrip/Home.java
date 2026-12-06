@@ -949,7 +949,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                 final Treatments exists = Treatments.byTimestamp(time);
                 if (exists == null) {
                     ArrayList<InsulinInjection> injections = new ArrayList<InsulinInjection>();
-                    for (int i = 0; i < maxInsulinProfiles; i++)
+                    for (int i = 0; i < (MultipleInsulins.isEnabled() ? MAX_INSULIN_PROFILES : 0); i++)
                         if (insulinset[i] && thisinsulinprofile[i] != null) {
                             InsulinInjection injection = new InsulinInjection(thisinsulinprofile[i], thisinsulinnumber[i]);
                             injections.add(injection);
@@ -1663,7 +1663,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                     if (insulin != null) {
                         UserError.Log.d("TREATMENTS", "Processing for: " + insulin.getName());
                         int number = 0;
-                        for (number = 0; number < maxInsulinProfiles; number++)
+                        for (number = 0; number < (MultipleInsulins.isEnabled() ? MAX_INSULIN_PROFILES : 0); number++)
                             if ((thisinsulinprofile[number] == null) || (thisinsulinprofile[number] == insulin)) {
                                 thisinsulinprofile[number] = insulin;
                                 break;
