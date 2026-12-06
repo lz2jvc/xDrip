@@ -973,7 +973,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         } else {
             WatchUpdaterService.sendWearToast(gs(R.string.treatment_processed), Toast.LENGTH_LONG);
             ArrayList<InsulinInjection> injections = new ArrayList<InsulinInjection>();
-            for (int i = 0; i < maxInsulinProfiles; i++)
+            for (int i = 0; i < (MultipleInsulins.isEnabled() ? MAX_INSULIN_PROFILES : 0); i++)
                 if (insulinset[i] && thisinsulinprofile[i] != null) {
                     InsulinInjection injection = new InsulinInjection(thisinsulinprofile[i], thisinsulinnumber[i]);
                     injections.add(injection);
