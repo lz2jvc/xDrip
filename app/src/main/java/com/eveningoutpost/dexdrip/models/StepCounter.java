@@ -8,11 +8,12 @@ import com.activeandroid.annotation.Table;
 import com.activeandroid.query.Delete;
 import com.activeandroid.query.Select;
 import com.activeandroid.util.SQLiteUtils;
-import com.eveningoutpost.dexdrip.utilitymodels.Constants;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.annotations.Expose;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -121,24 +122,19 @@ public class StepCounter extends Model {
         }
     }
 
-        public static int getDailyTotal() {
+    public static int getDailyTotal() {
+        final long startOfToday = startOfToday();
         int accumulator = 0;
-        java.util.Calendar cal = java.util.Calendar.getInstance();
-        cal.set(java.util.Calendar.HOUR_OF_DAY, 0);
-        cal.set(java.util.Calendar.MINUTE, 0);
-        cal.set(java.util.Calendar.SECOND, 0);
-        cal.set(java.util.Calendar.MILLISECOND, 0);
-        long midnight = cal.getTimeInMillis();
-
-        val list = latestForGraph(5000, midnight, JoH.tsl());
+        val list = latestForGraph(5000, startOfToday, JoH.tsl());
         for (val item : list) {
             if (item.isAbsolute()) {
                 accumulator += item.metric;
             }
         }
         if (accumulator == 0) {
+            // Only a record from today counts; right after midnight the last one is still yesterday's.
             val last = last();
-            if (last != null && android.text.format.DateUtils.isToday(last.timestamp)) {
+            if (last != null && last.timestamp >= startOfToday) {
                 return last.metric;
             } else {
                 return 0;
@@ -146,6 +142,11 @@ public class StepCounter extends Model {
         } else {
             return accumulator; // total from absolutes
         }
+    }
+
+    // Local midnight, so that the daily total matches the day shown by the step sources.
+    static long startOfToday() {
+        return LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli();
     }
 
     public static List<StepCounter> latestForGraph(int number, double startTime) {
@@ -225,6 +226,5 @@ public class StepCounter extends Model {
         patched = true;
     }
 }
-
 
 
