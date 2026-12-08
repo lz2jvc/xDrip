@@ -464,6 +464,7 @@ public class PhoneKeypadInputActivity extends BaseActivity {
 
         final int offColor = Color.DKGRAY;
         final int onColor = Color.RED;
+        final int basalColor = Color.parseColor("#2E7D32");
 
         insulintabbutton.setBackgroundColor(offColor);
         carbstabbutton.setBackgroundColor(offColor);
@@ -514,11 +515,11 @@ public class PhoneKeypadInputActivity extends BaseActivity {
                     multibutton = currenttab.split("-")[1];
                 switch (multibutton) {
                     case "1":
-                        multiButton1.setBackgroundColor(onColor);
+                        multiButton1.setBackgroundColor(insulinProfile1 != null && insulinProfile1.isBasal() ? basalColor : onColor);
                         insulinprofile = insulinProfile1.getName();
                         break;
                     case "2":
-                        multiButton2.setBackgroundColor(onColor);
+                        multiButton2.setBackgroundColor(insulinProfile2 != null && insulinProfile2.isBasal() ? basalColor : onColor);
                         if (insulinProfile2 == null)
                         {
                             currenttab = "insulin-1";
@@ -527,7 +528,7 @@ public class PhoneKeypadInputActivity extends BaseActivity {
                             insulinprofile = insulinProfile2.getName();
                         break;
                     case "3":
-                        multiButton3.setBackgroundColor(onColor);
+                        multiButton3.setBackgroundColor(insulinProfile3 != null && insulinProfile3.isBasal() ? basalColor : onColor);
                         if (insulinProfile3 == null)
                         {
                             currenttab = "insulin-2";
