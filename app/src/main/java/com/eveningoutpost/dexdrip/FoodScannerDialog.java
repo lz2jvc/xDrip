@@ -101,7 +101,7 @@ public class FoodScannerDialog {
 
     public void startAiPhotoScan() {
         String key = PersistentStore.getString(PREF_GEMINI_KEY);
-        if (key == null || !key.startsWith("AIza")) {
+        if (key == null || (!key.startsWith("AIza") && !key.startsWith("AQ."))) {
             String clipKey = tryReadKeyFromClipboard();
             if (clipKey != null) {
                 PersistentStore.setString(PREF_GEMINI_KEY, clipKey);
@@ -122,9 +122,9 @@ public class FoodScannerDialog {
                 CharSequence text = cm.getPrimaryClip().getItemAt(0).getText();
                 if (text != null) {
                     String s = text.toString().trim();
-                    int idx = s.indexOf("AIza");
+                    int idx = s.indexOf("AIza") >= 0 ? s.indexOf("AIza") : s.indexOf("AQ.");
                     if (idx >= 0) {
-                        String clean = s.substring(idx, Math.min(idx + 39, s.length())).trim();
+                        String clean = s.substring(idx, Math.min(idx + 100, s.length())).trim();
                         if (clean.length() >= 30) return clean;
                     }
 
@@ -170,9 +170,9 @@ public class FoodScannerDialog {
                 .setView(layout)
                 .setPositiveButton(R.string.food_save_btn, (d, w) -> {
                 String entered = keyInput.getText().toString().trim();
-                    int idx = entered.indexOf("AIza");
+                    int idx = entered.indexOf("AIza") >= 0 ? entered.indexOf("AIza") : entered.indexOf("AQ.");
                     if (idx >= 0) {
-                        String cleanKey = entered.substring(idx, Math.min(idx + 39, entered.length())).trim();
+                        String cleanKey = entered.substring(idx, Math.min(idx + 100, entered.length())).trim();
                         PersistentStore.setString(PREF_GEMINI_KEY, cleanKey);
                         launchCamera();
                     } else {
