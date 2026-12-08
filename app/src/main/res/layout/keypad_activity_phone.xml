@@ -323,11 +323,15 @@
         android:gravity="center"
         android:orientation="horizontal"
         android:visibility="gone">
-               <Button
+       
+                <Button
             android:id="@+id/btnScanBarcode"
             style="@style/KeypadButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="38dp"
+            android:minHeight="0dp"
+            android:paddingTop="0dp"
+            android:paddingBottom="0dp"
             android:layout_weight="1"
             android:backgroundTint="#1E88E5"
             android:text="@string/food_btn_barcode"
@@ -339,7 +343,10 @@
             android:id="@+id/btnScanAiPhoto"
             style="@style/KeypadButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="38dp"
+            android:minHeight="0dp"
+            android:paddingTop="0dp"
+            android:paddingBottom="0dp"
             android:layout_weight="1"
             android:backgroundTint="#43A047"
             android:text="@string/food_btn_ai_photo"
@@ -351,13 +358,17 @@
             android:id="@+id/btnScanFavorites"
             style="@style/KeypadButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="38dp"
+            android:minHeight="0dp"
+            android:paddingTop="0dp"
+            android:paddingBottom="0dp"
             android:layout_weight="1"
             android:backgroundTint="#FB8C00"
             android:text="@string/food_btn_favorites"
             android:textColor="#FFFFFF"
             android:textSize="10sp"
             android:textStyle="bold" />
+
        
     </LinearLayout>
 
