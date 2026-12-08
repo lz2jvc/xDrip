@@ -172,7 +172,7 @@ public class FoodScannerDialog {
                 String entered = keyInput.getText().toString().trim();
                     int idx = entered.indexOf("AIza");
                     if (idx >= 0) {
-                        String cleanKey = entered.substring(idx).split("\\s+")[0];
+                        String cleanKey = entered.substring(idx, Math.min(idx + 39, entered.length())).trim();
                         PersistentStore.setString(PREF_GEMINI_KEY, cleanKey);
                         launchCamera();
                     } else {
