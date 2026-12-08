@@ -470,7 +470,7 @@ public class PhoneKeypadInputActivity extends BaseActivity {
         carbstabbutton.setBackgroundColor(offColor);
         timetabbutton.setBackgroundColor(offColor);
         bloodtesttabbutton.setBackgroundColor(offColor);
-        insulinTypesSection.setVisibility(multipleInsulins ? View.VISIBLE : View.GONE);
+        insulinTypesSection.setVisibility(multipleInsulins && !"carbs".equals(currenttab.split("-")[0]) ? View.VISIBLE : View.GONE);
         if (carbsScannerSection != null) {
          carbsScannerSection.setVisibility("carbs".equals(currenttab.split("-")[0]) ? View.VISIBLE : View.GONE);
         }
