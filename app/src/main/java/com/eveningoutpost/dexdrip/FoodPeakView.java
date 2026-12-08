@@ -96,13 +96,13 @@ public class FoodPeakView extends View {
         String speedLabel;
         if (peakMinutes < 55) {
             mainColor = Color.parseColor("#FF5252"); // Червено - бърз пик
-            getContext().getString(R.string.food_peak_fast, (int) peakMinutes);
+            speedLabel = getContext().getString(R.string.food_peak_fast, (int) peakMinutes);
         } else if (peakMinutes < 95) {
             mainColor = Color.parseColor("#FFB74D"); // Оранжево - среден пик
-            getContext().getString(R.string.food_peak_medium, (int) peakMinutes);
+            speedLabel = getContext().getString(R.string.food_peak_medium, (int) peakMinutes);
         } else {
             mainColor = Color.parseColor("#4CAF50"); // Зелено - бавен/плавен пик
-            getContext().getString(R.string.food_peak_slow, (int) peakMinutes);
+            speedLabel = getContext().getString(R.string.food_peak_slow, (int) peakMinutes);
         }
 
         curvePaint.setColor(mainColor);
