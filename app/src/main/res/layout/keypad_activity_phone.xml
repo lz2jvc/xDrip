@@ -323,36 +323,30 @@
         android:gravity="center"
         android:orientation="horizontal"
         android:visibility="gone">
-        <Button
+               <Button
             android:id="@+id/btnScanBarcode"
             style="@style/KeypadButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:backgroundTint="#1E88E5"
-            android:maxLines="1"
-            android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="8sp"
-            android:autoSizeMaxTextSize="11sp"
             android:text="@string/food_btn_barcode"
             android:textColor="#FFFFFF"
-            android:textSize="11sp"
+            android:textSize="10sp"
             android:textStyle="bold" />
-                <Button
+
+        <Button
             android:id="@+id/btnScanAiPhoto"
             style="@style/KeypadButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:backgroundTint="#43A047"
-            android:maxLines="1"
-            android:autoSizeTextType="uniform"  
-            android:autoSizeMinTextSize="8sp"
-            android:autoSizeMaxTextSize="11sp"
             android:text="@string/food_btn_ai_photo"
             android:textColor="#FFFFFF"
-            android:textSize="11sp"
+            android:textSize="10sp"
             android:textStyle="bold" />
+
         <Button
             android:id="@+id/btnScanFavorites"
             style="@style/KeypadButton"
@@ -360,14 +354,11 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:backgroundTint="#FB8C00"
-            android:maxLines="1"
-            android:autoSizeTextType="uniform"
-            android:autoSizeMinTextSize="8sp"
-            android:autoSizeMaxTextSize="11sp"
             android:text="@string/food_btn_favorites"
             android:textColor="#FFFFFF"
-            android:textSize="11sp"
+            android:textSize="10sp"
             android:textStyle="bold" />
+       
     </LinearLayout>
 
 </LinearLayout>
