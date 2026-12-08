@@ -515,11 +515,11 @@ public class PhoneKeypadInputActivity extends BaseActivity {
                     multibutton = currenttab.split("-")[1];
                 switch (multibutton) {
                     case "1":
-                        multiButton1.setBackgroundColor(insulinProfile1 != null && insulinProfile1.getMaxEffectMinutes() > 360 ? basalColor : onColor);
+                        multiButton1.setBackgroundColor(insulinProfile1 != null && insulinProfile1.getMaxEffect() > 21600000L ? basalColor : onColor);
                         insulinprofile = insulinProfile1.getName();
                         break;
                     case "2":
-                        multiButton2.setBackgroundColor(insulinProfile2 != null && insulinProfile2.getMaxEffectMinutes() > 360 ? basalColor : onColor);
+                        multiButton2.setBackgroundColor(insulinProfile2 != null && insulinProfile2.getMaxEffect() > 21600000L ? basalColor : onColor);
                         if (insulinProfile2 == null)
                         {
                             currenttab = "insulin-1";
@@ -528,7 +528,7 @@ public class PhoneKeypadInputActivity extends BaseActivity {
                             insulinprofile = insulinProfile2.getName();
                         break;
                     case "3":
-                        multiButton3.setBackgroundColor(insulinProfile3 != null && insulinProfile3.getMaxEffectMinutes() > 360 ? basalColor : onColor);
+                        multiButton3.setBackgroundColor(insulinProfile3 != null && insulinProfile3.getMaxEffect() > 21600000L ? basalColor : onColor);
                         if (insulinProfile3 == null)
                         {
                             currenttab = "insulin-2";
