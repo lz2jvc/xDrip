@@ -70,7 +70,7 @@ public class FoodPeakView extends View {
 
         // Хоризонтална основа и вертикални маркери през 1 час (0ч, 1ч, 2ч, 3ч, 4ч)
         canvas.drawLine(padLeft, padTop + chartH, padLeft + chartW, padTop + chartH, gridPaint);
-        String[] labels = {"0м", "1ч", "2ч", "3ч", "4ч"};
+        String[] labels = {"0h", "1h", "2h", "3h", "4h"};
         for (int i = 0; i <= 4; i++) {
             float x = padLeft + (chartW * i / 4f);
             canvas.drawLine(x, padTop, x, padTop + chartH, gridPaint);
@@ -79,7 +79,7 @@ public class FoodPeakView extends View {
         }
 
         if (carbs <= 0 && protein <= 0 && fat <= 0) {
-            String empty = "Въведете или сканирайте храна за прогноза на пика";
+            String empty = getContext().getString(R.string.food_peak_empty);
             float ew = textPaint.measureText(empty);
             canvas.drawText(empty, (w - ew) / 2f, padTop + chartH / 2f, textPaint);
             return;
@@ -96,13 +96,13 @@ public class FoodPeakView extends View {
         String speedLabel;
         if (peakMinutes < 55) {
             mainColor = Color.parseColor("#FF5252"); // Червено - бърз пик
-            speedLabel = "БЪРЗ ПИК (~" + (int) peakMinutes + " мин)";
+            getContext().getString(R.string.food_peak_fast, (int) peakMinutes)
         } else if (peakMinutes < 95) {
             mainColor = Color.parseColor("#FFB74D"); // Оранжево - среден пик
-            speedLabel = "СРЕДЕН ПИК (~" + (int) peakMinutes + " мин)";
+            getContext().getString(R.string.food_peak_medium, (int) peakMinutes)
         } else {
             mainColor = Color.parseColor("#4CAF50"); // Зелено - бавен/плавен пик
-            speedLabel = "БАВЕН ПИК (~" + (int) peakMinutes + " мин)";
+            getContext().getString(R.string.food_peak_slow, (int) peakMinutes)
         }
 
         curvePaint.setColor(mainColor);
