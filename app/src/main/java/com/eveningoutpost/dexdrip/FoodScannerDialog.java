@@ -252,7 +252,7 @@ public class FoodScannerDialog {
                     activity.runOnUiThread(() -> showResultPreview(finalName, 100, c, p, f));
                 }
             } catch (Exception e) {
-                activity.runOnUiThread(() -> Toast.makeText(activity, "R.string.food_net_error", Toast.LENGTH_SHORT).show());
+                activity.runOnUiThread(() -> Toast.makeText(activity, R.string.food_net_error, Toast.LENGTH_SHORT).show());
             }
         }).start();
     }
@@ -422,7 +422,7 @@ public class FoodScannerDialog {
             arr.put(item);
             PersistentStore.setString(PREF_FAVORITES, arr.toString());
             Toast.makeText(activity, R.string.food_fav_saved, Toast.LENGTH_SHORT).show();
-        } catch (Exception e) { Toast.makeText(activity, "R.string.food_net_error", Toast.LENGTH_SHORT).show(); }
+        } catch (Exception e) { Toast.makeText(activity, R.string.food_net_error, Toast.LENGTH_SHORT).show(); }
     }
 
     public void showFavoritesDialog() {
@@ -449,7 +449,7 @@ public class FoodScannerDialog {
                 row.addView(selectBtn); row.addView(delBtn); list.addView(row);
             }
             favDialog.show();
-        } catch (Exception e) { Toast.makeText(activity, "R.string.food_net_error", Toast.LENGTH_SHORT).show(); }
+        } catch (Exception e) { Toast.makeText(activity, R.string.food_net_error, Toast.LENGTH_SHORT).show(); }
     }
 }
 
