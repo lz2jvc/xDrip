@@ -122,9 +122,12 @@ public class FoodScannerDialog {
                 CharSequence text = cm.getPrimaryClip().getItemAt(0).getText();
                 if (text != null) {
                     String s = text.toString().trim();
-                    if (s.contains("AIza") && s.length() >= 30 && s.length() <= 60) {
-                        return s;
+                    int idx = s.indexOf("AIza");
+                    if (idx >= 0) {
+                        String clean = s.substring(idx).split("\\s+")[0];
+                        if (clean.length() >= 30) return clean;
                     }
+
                 }
             }
         } catch (Exception ignored) {
