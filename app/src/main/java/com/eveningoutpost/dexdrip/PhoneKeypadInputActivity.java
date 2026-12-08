@@ -3,6 +3,7 @@ package com.eveningoutpost.dexdrip;
 import static com.eveningoutpost.dexdrip.Home.startHomeWithExtra;
 
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
@@ -592,5 +593,12 @@ public class PhoneKeypadInputActivity extends BaseActivity {
     protected void onPause() {
         PersistentStore.setString(LAST_TAB_STORE, currenttab);
         super.onPause();
+    }
+        @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (foodScannerDialog != null && foodScannerDialog.handleActivityResult(requestCode, resultCode, data)) {
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 }
