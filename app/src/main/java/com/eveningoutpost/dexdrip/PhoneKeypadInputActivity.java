@@ -55,6 +55,8 @@ public class PhoneKeypadInputActivity extends BaseActivity {
     private Insulin insulinProfile2 = null;
     private Insulin insulinProfile3 = null;
     private LinearLayout insulinTypesSection = null;
+    private LinearLayout carbsScannerSection = null;
+    private FoodScannerDialog foodScannerDialog = null;
 
     private final boolean multipleInsulins = MultipleInsulins.isEnabled();
 
@@ -94,6 +96,17 @@ public class PhoneKeypadInputActivity extends BaseActivity {
         starButton = (Button) findViewById(R.id.star_button);
         backSpaceButton = (Button) findViewById(R.id.backspace_button);
         insulinTypesSection = (LinearLayout) findViewById(R.id.insulinTypesSection);
+        carbsScannerSection = (LinearLayout) findViewById(R.id.carbsScannerSection);
+        foodScannerDialog = new FoodScannerDialog(this, (carbsGrams, foodSummary) -> {
+            String formatted = String.format(java.util.Locale.US, "%.1f", carbsGrams).replace(".0", "");
+            values.put("carbs", formatted);
+            currenttab = "carbs";
+            updateTab();
+        });
+        findViewById(R.id.btnScanBarcode).setOnClickListener(v -> foodScannerDialog.startBarcodeScan());
+        findViewById(R.id.btnScanAiPhoto).setOnClickListener(v -> foodScannerDialog.startAiPhotoScan());
+        findViewById(R.id.btnScanFavorites).setOnClickListener(v -> foodScannerDialog.showFavoritesDialog());
+
         multiButton1 = (Button) findViewById(R.id.multi_button1);
         multiButton2 = (Button) findViewById(R.id.multi_button2);
         multiButton3 = (Button) findViewById(R.id.multi_button3);
@@ -456,6 +469,10 @@ public class PhoneKeypadInputActivity extends BaseActivity {
         timetabbutton.setBackgroundColor(offColor);
         bloodtesttabbutton.setBackgroundColor(offColor);
         insulinTypesSection.setVisibility(multipleInsulins ? View.VISIBLE : View.GONE);
+        if (carbsScannerSection != null) {
+         carbsScannerSection.setVisibility("carbs".equals(currenttab.split("-")[0]) ? View.VISIBLE : View.GONE);
+        }
+
         multiButton1.setBackgroundColor(offColor);
         multiButton2.setBackgroundColor(offColor);
         multiButton3.setBackgroundColor(offColor);
