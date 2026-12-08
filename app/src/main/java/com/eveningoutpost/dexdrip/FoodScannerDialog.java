@@ -87,32 +87,34 @@ public class FoodScannerDialog {
     private void promptManualBarcode() {
         EditText input = new EditText(activity);
         input.setInputType(InputType.TYPE_CLASS_NUMBER);
-        input.setHint("Въведете цифрите от баркода");
+        input.setHint(R.string.food_barcode_prompt_hint);
         new AlertDialog.Builder(activity)
-                .setTitle("Баркод търсене")
+                .setTitle(R.string.food_barcode_prompt_title)
                 .setView(input)
-                .setPositiveButton("Търси", (d, w) -> {
+                .setPositiveButton(R.string.food_search_btn, (d, w) -> {
                     String code = input.getText().toString().trim();
                     if (!code.isEmpty()) fetchBarcodeFromOpenFoodFacts(code);
                 })
-                .setNegativeButton("Отказ", null)
+                .setNegativeButton(R.string.food_cancel_btn, null)
                 .show();
     }
 
     public void startAiPhotoScan() {
         String key = PersistentStore.getString(PREF_GEMINI_KEY);
         if (key == null || !key.startsWith("AIza")) {
-            // Първо проверяваме клипборда за вече копиран ключ
             String clipKey = tryReadKeyFromClipboard();
             if (clipKey != null) {
                 PersistentStore.setString(PREF_GEMINI_KEY, clipKey);
-                Toast.makeText(activity, "AI ключът е засечен и запазен автоматично!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, R.string.food_key_auto_saved, Toast.LENGTH_SHORT).show();
                 launchCamera();
                 return;
             }
             showApiKeySetupDialog();
         } else {
             launchCamera();
+        }
+    }
+
         }
     }
 
@@ -133,13 +135,13 @@ public class FoodScannerDialog {
         return null;
     }
 
-    private void showApiKeySetupDialog() {
+       private void showApiKeySetupDialog() {
         LinearLayout layout = new LinearLayout(activity);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(40, 30, 40, 20);
 
         TextView info = new TextView(activity);
-        info.setText("За разпознаване на храна от снимка е нужен безплатен Google AI ключ (вади се за 30 сек. без банкова карта).\n\n1. Натиснете „Вземи безплатен ключ“.\n2. Копирайте ключа (Copy) и се върнете тук – той ще се постави автоматично!");
+        info.setText(R.string.food_key_dialog_info);
         info.setTextSize(14f);
         layout.addView(info);
 
@@ -149,49 +151,48 @@ public class FoodScannerDialog {
         layout.addView(keyInput);
 
         Button getKeyBtn = new Button(activity);
-        getKeyBtn.setText("1. ВЗЕМИ БЕЗПЛАТЕН КЛЮЧ");
+        getKeyBtn.setText(R.string.food_key_get_btn);
         getKeyBtn.setOnClickListener(v -> {
             try {
-                Intent browser = new Intent(Intent.ACTION_VIEW, Uri.parse("https://aistudio.google.com/apikey"));
-                activity.startActivity(browser);
+                activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://google.com")));
             } catch (Exception e) {
-                Toast.makeText(activity, "Отворете https://google.com в браузъра", Toast.LENGTH_LONG).show();
+                Toast.makeText(activity, "https://google.com", Toast.LENGTH_LONG).show();
             }
         });
         layout.addView(getKeyBtn);
 
         Button pasteBtn = new Button(activity);
-        pasteBtn.setText("2. ПОСТАВИ ОТ КЛИПБОРДА И СТАРТИРАЙ");
+        pasteBtn.setText(R.string.food_key_paste_btn);
         layout.addView(pasteBtn);
 
         AlertDialog keyDialog = new AlertDialog.Builder(activity)
-                .setTitle("Настройка на AI камера")
+                .setTitle(R.string.food_key_dialog_title)
                 .setView(layout)
-                .setPositiveButton("Запази", (d, w) -> {
+                .setPositiveButton(R.string.food_save_btn, (d, w) -> {
                     String entered = keyInput.getText().toString().trim();
                     if (entered.startsWith("AIza")) {
                         PersistentStore.setString(PREF_GEMINI_KEY, entered);
                         launchCamera();
                     } else {
-                        Toast.makeText(activity, "Невалиден ключ (трябва да започва с AIza)", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, R.string.food_key_invalid, Toast.LENGTH_SHORT).show();
                     }
                 })
-                .setNegativeButton("Отказ", null)
+                .setNegativeButton(R.string.food_cancel_btn, null)
                 .create();
 
         pasteBtn.setOnClickListener(v -> {
+            keyInput.requestFocus();
             String clip = tryReadKeyFromClipboard();
             if (clip != null) {
                 keyInput.setText(clip);
                 PersistentStore.setString(PREF_GEMINI_KEY, clip);
                 keyDialog.dismiss();
-                Toast.makeText(activity, "Ключът е запазен успешно!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, R.string.food_key_auto_saved, Toast.LENGTH_SHORT).show();
                 launchCamera();
             } else {
-                Toast.makeText(activity, "В клипборда няма копиран ключ AIza...", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, R.string.food_key_clip_empty, Toast.LENGTH_SHORT).show();
             }
         });
-
         keyDialog.show();
     }
 
@@ -200,7 +201,7 @@ public class FoodScannerDialog {
             Intent camIntent = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
             activity.startActivityForResult(camIntent, REQ_FOOD_PHOTO);
         } catch (Exception e) {
-            Toast.makeText(activity, "Грешка при отваряне на камерата", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, R.string.food_cam_error, Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -226,7 +227,7 @@ public class FoodScannerDialog {
     }
 
     private void fetchBarcodeFromOpenFoodFacts(String barcode) {
-        Toast.makeText(activity, "Търсене на баркод " + barcode + "...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity, "activity.getString(R.string.food_barcode_searching, barcode", Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             try {
                 String url = "https://world.openfoodfacts.org/api/v2/product/" + barcode + ".json";
@@ -235,12 +236,14 @@ public class FoodScannerDialog {
                     if (resp.body() == null) throw new Exception("Празен отговор");
                     JSONObject root = new JSONObject(resp.body().string());
                     if (root.optInt("status", 0) != 1) {
-                        activity.runOnUiThread(() -> Toast.makeText(activity, "Продуктът не е намерен в базата", Toast.LENGTH_LONG).show());
+                        activity.runOnUiThread(() -> Toast.makeText(activity,R.string.food_barcode_not_found, Toast.LENGTH_LONG).show());
                         return;
                     }
                     JSONObject prod = root.getJSONObject("product");
-                    String name = prod.optString("product_name_bg", prod.optString("product_name", "Продукт " + barcode));
-                    if (name.isEmpty()) name = "Продукт " + barcode;
+                   String langKey = "bg".equals(Locale.getDefault().getLanguage()) ? "product_name_bg" : "product_name";
+                   String name = prod.optString(langKey, prod.optString("product_name", ""));
+                   if (name.isEmpty()) name = activity.getString(R.string.food_default_name) + " " + barcode;
+
                     JSONObject nutr = prod.optJSONObject("nutriments");
                     double c = nutr != null ? nutr.optDouble("carbohydrates_100g", 0) : 0;
                     double p = nutr != null ? nutr.optDouble("proteins_100g", 0) : 0;
