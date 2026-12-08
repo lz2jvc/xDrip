@@ -227,7 +227,7 @@ public class FoodScannerDialog {
     }
 
     private void fetchBarcodeFromOpenFoodFacts(String barcode) {
-    Toast.makeText(activity, activity.getString(R.string.food_barcode_searching, barcode), Toast.LENGTH_SHORT).show();
+    Toast.makeText(activity, activity.getString(activity.getString(R.string.food_barcode_searching, barcode)), Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             try {
                 String url = "https://world.openfoodfacts.org/api/v2/product/" + barcode + ".json";
