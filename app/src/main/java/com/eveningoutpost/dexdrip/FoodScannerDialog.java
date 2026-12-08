@@ -124,7 +124,7 @@ public class FoodScannerDialog {
                     String s = text.toString().trim();
                     int idx = s.indexOf("AIza");
                     if (idx >= 0) {
-                        String clean = s.substring(idx).split("\\s+")[0];
+                        String clean = s.substring(idx, Math.min(idx + 39, s.length())).trim();
                         if (clean.length() >= 30) return clean;
                     }
 
