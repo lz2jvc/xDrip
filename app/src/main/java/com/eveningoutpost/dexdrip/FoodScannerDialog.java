@@ -403,8 +403,8 @@ public class FoodScannerDialog {
     private void refreshPreview() {
         double factor = portionGrams / 100.0;
         double c = carbsPer100 * factor, p = protPer100 * factor, f = fatPer100 * factor;
-        portionView.setText(String.format(Locale.US, "Порция: %.0f г", portionGrams));
-        macrosView.setText(String.format(Locale.US, "Въглехидрати: %.1f г | Белтъчини: %.1f г | Мазнини: %.1f г", c, p, f));
+        portionView.setText(activity.getString(R.string.food_portion_fmt, portionGrams));
+        macrosView.setText(activity.getString(R.string.food_macros_fmt, c, p, f));
         peakView.setMacros(c, p, f);
     }
 
@@ -417,7 +417,7 @@ public class FoodScannerDialog {
             item.put("c100", carbsPer100); item.put("p100", protPer100); item.put("f100", fatPer100);
             arr.put(item);
             PersistentStore.setString(PREF_FAVORITES, arr.toString());
-            Toast.makeText(activity, "Запазено в Любими!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, R.string.food_fav_saved, Toast.LENGTH_SHORT).show();
         } catch (Exception e) { Toast.makeText(activity, "Грешка при запис", Toast.LENGTH_SHORT).show(); }
     }
 
@@ -425,12 +425,12 @@ public class FoodScannerDialog {
         try {
             String raw = PersistentStore.getString(PREF_FAVORITES);
             JSONArray arr = (raw == null || raw.isEmpty()) ? new JSONArray() : new JSONArray(raw);
-            if (arr.length() == 0) { Toast.makeText(activity, "Списъкът Любими е празен.", Toast.LENGTH_LONG).show(); return; }
+            if (arr.length() == 0) { Toast.makeText(activity, R.string.food_fav_empty, Toast.LENGTH_LONG).show(); return; }
             ScrollView scroll = new ScrollView(activity);
             LinearLayout list = new LinearLayout(activity);
             list.setOrientation(LinearLayout.VERTICAL); list.setPadding(24, 20, 24, 20);
             scroll.addView(list);
-            AlertDialog favDialog = new AlertDialog.Builder(activity).setTitle("Любими храни").setView(scroll).setNegativeButton("Затвори", null).create();
+            AlertDialog favDialog = new AlertDialog.Builder(activity).setTitle(R.string.food_fav_title).setView(scroll).setNegativeButton(R.string.food_close_btn, null).create();
             for (int i = 0; i < arr.length(); i++) {
                 final int idx = i; JSONObject obj = arr.getJSONObject(i);
                 String n = obj.optString("name", "Храна"); double port = obj.optDouble("portion", 100);
