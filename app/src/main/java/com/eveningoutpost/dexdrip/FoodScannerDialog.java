@@ -258,7 +258,7 @@ public class FoodScannerDialog {
     }
 
     private void analyzePhotoWithGemini(Bitmap bitmap) {
-        Toast.makeText(activity, "R.string.food_ai_analyzing", Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity, R.string.food_ai_analyzing, Toast.LENGTH_SHORT).show();
         String apiKey = PersistentStore.getString(PREF_GEMINI_KEY);
         new Thread(() -> {
             try {
@@ -293,7 +293,7 @@ public class FoodScannerDialog {
                             .getString("text").replace("```json", "").replace("```", "").trim();
 
                     JSONObject res = new JSONObject(text);
-                    String name = res.optString("name", "activity.getString(R.string.food_default_name)");
+                    String name = res.optString("name", activity.getString(R.string.food_default_name));
                     double portion = res.optDouble("portion_g", 100);
                     double c100 = res.optDouble("carbs_100g", 0);
                     double p100 = res.optDouble("protein_100g", 0);
@@ -302,7 +302,7 @@ public class FoodScannerDialog {
                     activity.runOnUiThread(() -> showResultPreview(name, portion, c100, p100, f100));
                 }
             } catch (Exception e) {
-                activity.runOnUiThread(() -> Toast.makeText(activity, "R.string.food_ai_error", Toast.LENGTH_LONG).show());
+                activity.runOnUiThread(() -> Toast.makeText(activity, R.string.food_ai_error, Toast.LENGTH_LONG).show());
             }
         }).start();
     }
@@ -437,7 +437,7 @@ public class FoodScannerDialog {
             AlertDialog favDialog = new AlertDialog.Builder(activity).setTitle(R.string.food_fav_title).setView(scroll).setNegativeButton(R.string.food_close_btn, null).create();
             for (int i = 0; i < arr.length(); i++) {
                 final int idx = i; JSONObject obj = arr.getJSONObject(i);
-                String n = obj.optString("name", "activity.getString(R.string.food_default_name)"); double port = obj.optDouble("portion", 100);
+                String n = obj.optString("name", activity.getString(R.string.food_default_name)); double port = obj.optDouble("portion", 100);
                 double c100 = obj.optDouble("c100", 0), p100 = obj.optDouble("p100", 0), f100 = obj.optDouble("f100", 0);
                 LinearLayout row = new LinearLayout(activity); row.setOrientation(LinearLayout.HORIZONTAL);
                 Button selectBtn = new Button(activity);
