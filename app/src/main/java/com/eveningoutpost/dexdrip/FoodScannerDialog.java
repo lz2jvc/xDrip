@@ -362,18 +362,42 @@ public class FoodScannerDialog {
         peakView.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 300));
         root.addView(peakView);
 
-        Button favBtn = new Button(activity);
-        favBtn.setText("★ Запази в Любими (без снимка)");
+                Button favBtn = new Button(activity);
+        favBtn.setText(activity.getString(R.string.food_save_fav_btn));
         favBtn.setOnClickListener(v -> saveToFavorites());
         root.addView(favBtn);
 
+        LinearLayout actionRow = new LinearLayout(activity);
+        actionRow.setOrientation(LinearLayout.HORIZONTAL);
+        actionRow.setPadding(0, 16, 0, 0);
+
+        Button cancelBtn = new Button(activity);
+        cancelBtn.setText(activity.getString(R.string.food_cancel_btn));
+        cancelBtn.setBackgroundColor(Color.parseColor("#424242"));
+        cancelBtn.setTextColor(Color.WHITE);
+        LinearLayout.LayoutParams btnLp1 = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        btnLp1.setMargins(0, 0, 10, 0);
+        cancelBtn.setLayoutParams(btnLp1);
+
+        Button confirmBtn = new Button(activity);
+        confirmBtn.setText(activity.getString(R.string.food_fill_xdrip_btn));
+        confirmBtn.setBackgroundColor(Color.parseColor("#2E7D32"));
+        confirmBtn.setTextColor(Color.WHITE);
+        LinearLayout.LayoutParams btnLp2 = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        btnLp2.setMargins(10, 0, 0, 0);
+        confirmBtn.setLayoutParams(btnLp2);
+
+        actionRow.addView(cancelBtn);
+        actionRow.addView(confirmBtn);
+        root.addView(actionRow);
+
         refreshPreview();
-        currentDialog = new AlertDialog.Builder(activity)
-                .setView(root)
-                .setPositiveButton("ПОПЪЛНИ В xDRIP", (d, w) -> {
-                    if (listener != null) listener.onCarbsSelected((carbsPer100 * portionGrams) / 100.0, foodName);
-                })
-                .setNegativeButton("Отказ", null).create();
+        currentDialog = new AlertDialog.Builder(activity).setView(root).create();
+        cancelBtn.setOnClickListener(v -> currentDialog.dismiss());
+        confirmBtn.setOnClickListener(v -> {
+            if (listener != null) listener.onCarbsSelected((carbsPer100 * portionGrams) / 100.0, foodName);
+            currentDialog.dismiss();
+        });
         currentDialog.show();
     }
     private void refreshPreview() {
