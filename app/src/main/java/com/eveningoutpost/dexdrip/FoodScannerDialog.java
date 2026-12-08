@@ -166,13 +166,16 @@ public class FoodScannerDialog {
                 .setTitle(R.string.food_key_dialog_title)
                 .setView(layout)
                 .setPositiveButton(R.string.food_save_btn, (d, w) -> {
-                    String entered = keyInput.getText().toString().trim();
-                    if (entered.startsWith("AIza")) {
-                        PersistentStore.setString(PREF_GEMINI_KEY, entered);
+                String entered = keyInput.getText().toString().trim();
+                    int idx = entered.indexOf("AIza");
+                    if (idx >= 0) {
+                        String cleanKey = entered.substring(idx).split("\\s+")[0];
+                        PersistentStore.setString(PREF_GEMINI_KEY, cleanKey);
                         launchCamera();
                     } else {
                         Toast.makeText(activity, R.string.food_key_invalid, Toast.LENGTH_SHORT).show();
                     }
+
                 })
                 .setNegativeButton(R.string.food_cancel_btn, null)
                 .create();
