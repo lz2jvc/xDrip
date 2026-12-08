@@ -152,7 +152,7 @@ public class FoodScannerDialog {
         getKeyBtn.setText("1. ВЗЕМИ БЕЗПЛАТЕН КЛЮЧ");
         getKeyBtn.setOnClickListener(v -> {
             try {
-                Intent browser = new Intent(Intent.ACTION_VIEW, Uri.parse("https://google.com"));
+                Intent browser = new Intent(Intent.ACTION_VIEW, Uri.parse("https://aistudio.google.com/apikey"));
                 activity.startActivity(browser);
             } catch (Exception e) {
                 Toast.makeText(activity, "Отворете https://google.com в браузъра", Toast.LENGTH_LONG).show();
@@ -229,7 +229,7 @@ public class FoodScannerDialog {
         Toast.makeText(activity, "Търсене на баркод " + barcode + "...", Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             try {
-                String url = "https://openfoodfacts.org" + barcode + ".json";
+                String url = "https://world.openfoodfacts.org/api/v2/product/" + barcode + ".json";
                 Request req = new Request.Builder().url(url).header("User-Agent", "xDrip-FoodScanner/1.0").build();
                 try (Response resp = OkHttpWrapper.getClient().newCall(req).execute()) {
                     if (resp.body() == null) throw new Exception("Празен отговор");
@@ -277,7 +277,7 @@ public class FoodScannerDialog {
 
                 JSONObject bodyJson = new JSONObject();
                 bodyJson.put("contents", new JSONArray().put(new JSONObject().put("parts", parts)));
-                String url = "https://googleapis.com" + apiKey;
+                String url = "https://generativelanguage.googleapis.com" + "/v1beta/models/gemini-2.0-flash:generateContent?key=" + apiKey;
                 RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), bodyJson.toString());
                 Request req = new Request.Builder().url(url).post(body).build();
 
