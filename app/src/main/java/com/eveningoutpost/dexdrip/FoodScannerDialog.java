@@ -56,7 +56,7 @@ public class FoodScannerDialog {
     private TextView portionView;
     private FoodPeakView peakView;
 
-    private String foodName = "Храна";
+    private String foodName = "";
     private double carbsPer100 = 0;
     private double protPer100 = 0;
     private double fatPer100 = 0;
@@ -154,9 +154,9 @@ public class FoodScannerDialog {
         getKeyBtn.setText(R.string.food_key_get_btn);
         getKeyBtn.setOnClickListener(v -> {
             try {
-                activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://google.com")));
+                activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://aistudio.google.com/apikey")));
             } catch (Exception e) {
-                Toast.makeText(activity, "https://google.com", Toast.LENGTH_LONG).show();
+                Toast.makeText(activity, "https://aistudio.google.com/apikey", Toast.LENGTH_LONG).show();
             }
         });
         layout.addView(getKeyBtn);
