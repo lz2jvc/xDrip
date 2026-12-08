@@ -241,3 +241,187 @@ public class FoodScannerDialog {
                     JSONObject prod = root.getJSONObject("product");
                     String name = prod.optString("product_name_bg", prod.optString("product_name", "Продукт " + barcode));
                     if (name.isEmpty()) name = "Продукт " + barcode;
+                    JSONObject nutr = prod.optJSONObject("nutriments");
+                    double c = nutr != null ? nutr.optDouble("carbohydrates_100g", 0) : 0;
+                    double p = nutr != null ? nutr.optDouble("proteins_100g", 0) : 0;
+                    double f = nutr != null ? nutr.optDouble("fat_100g", 0) : 0;
+
+                    final String finalName = name;
+                    activity.runOnUiThread(() -> showResultPreview(finalName, 100, c, p, f));
+                }
+            } catch (Exception e) {
+                activity.runOnUiThread(() -> Toast.makeText(activity, "Грешка при връзка с базата", Toast.LENGTH_SHORT).show());
+            }
+        }).start();
+    }
+
+    private void analyzePhotoWithGemini(Bitmap bitmap) {
+        Toast.makeText(activity, "Анализиране на храната...", Toast.LENGTH_SHORT).show();
+        String apiKey = PersistentStore.getString(PREF_GEMINI_KEY);
+        new Thread(() -> {
+            try {
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                bitmap.compress(Bitmap.CompressFormat.JPEG, 80, baos);
+                String b64 = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
+                bitmap.recycle();
+
+                String prompt = "Разпознай храната на снимката и оцени грамажа на порцията и стойностите на 100г. Върни САМО JSON: {\"name\":\"име на български\",\"portion_g\":150,\"carbs_100g\":25.0,\"protein_100g\":8.0,\"fat_100g\":5.0}";
+
+                JSONObject inlineData = new JSONObject();
+                inlineData.put("mime_type", "image/jpeg");
+                inlineData.put("data", b64);
+
+                JSONArray parts = new JSONArray();
+                parts.put(new JSONObject().put("text", prompt));
+                parts.put(new JSONObject().put("inline_data", inlineData));
+
+                JSONObject bodyJson = new JSONObject();
+                bodyJson.put("contents", new JSONArray().put(new JSONObject().put("parts", parts)));
+                String url = "https://googleapis.com" + apiKey;
+                RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), bodyJson.toString());
+                Request req = new Request.Builder().url(url).post(body).build();
+
+                try (Response resp = OkHttpWrapper.getClient().newCall(req).execute()) {
+                    if (!resp.isSuccessful() || resp.body() == null) throw new Exception("HTTP " + resp.code());
+                    JSONObject root = new JSONObject(resp.body().string());
+                    String text = root.getJSONArray("candidates").getJSONObject(0)
+                            .getJSONObject("content").getJSONArray("parts").getJSONObject(0)
+                            .getString("text").replace("```json", "").replace("```", "").trim();
+
+                    JSONObject res = new JSONObject(text);
+                    String name = res.optString("name", "Разпозната храна");
+                    double portion = res.optDouble("portion_g", 100);
+                    double c100 = res.optDouble("carbs_100g", 0);
+                    double p100 = res.optDouble("protein_100g", 0);
+                    double f100 = res.optDouble("fat_100g", 0);
+
+                    activity.runOnUiThread(() -> showResultPreview(name, portion, c100, p100, f100));
+                }
+            } catch (Exception e) {
+                activity.runOnUiThread(() -> Toast.makeText(activity, "Неуспешен AI анализ. Проверете ключа.", Toast.LENGTH_LONG).show());
+            }
+        }).start();
+    }
+
+    public void showResultPreview(String name, double portion, double c100, double p100, double f100) {
+        this.foodName = name;
+        this.portionGrams = Math.max(5, portion);
+        this.carbsPer100 = Math.max(0, c100);
+        this.protPer100 = Math.max(0, p100);
+        this.fatPer100 = Math.max(0, f100);
+
+        LinearLayout root = new LinearLayout(activity);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(36, 28, 36, 20);
+        root.setBackgroundColor(Color.parseColor("#1E1E1E"));
+        titleView = new TextView(activity);
+        titleView.setText(foodName);
+        titleView.setTextColor(Color.WHITE);
+        titleView.setTextSize(19f);
+        titleView.setTypeface(null, Typeface.BOLD);
+        root.addView(titleView);
+
+        LinearLayout portionRow = new LinearLayout(activity);
+        portionRow.setOrientation(LinearLayout.HORIZONTAL);
+        portionRow.setGravity(Gravity.CENTER);
+        portionRow.setPadding(0, 16, 0, 16);
+
+        Button minusBtn = new Button(activity);
+        minusBtn.setText("-10 г");
+        minusBtn.setOnClickListener(v -> {
+            portionGrams = Math.max(5, portionGrams - 10);
+            refreshPreview();
+        });
+
+        portionView = new TextView(activity);
+        portionView.setTextColor(Color.YELLOW);
+        portionView.setTextSize(18f);
+        portionView.setTypeface(null, Typeface.BOLD);
+        portionView.setPadding(24, 0, 24, 0);
+
+        Button plusBtn = new Button(activity);
+        plusBtn.setText("+10 г");
+        plusBtn.setOnClickListener(v -> {
+            portionGrams += 10;
+            refreshPreview();
+        });
+
+        portionRow.addView(minusBtn);
+        portionRow.addView(portionView);
+        portionRow.addView(plusBtn);
+        root.addView(portionRow);
+
+        macrosView = new TextView(activity);
+        macrosView.setTextColor(Color.WHITE);
+        macrosView.setTextSize(16f);
+        macrosView.setGravity(Gravity.CENTER);
+        macrosView.setPadding(0, 4, 0, 16);
+        root.addView(macrosView);
+
+        peakView = new FoodPeakView(activity);
+        peakView.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 300));
+        root.addView(peakView);
+
+        Button favBtn = new Button(activity);
+        favBtn.setText("★ Запази в Любими (без снимка)");
+        favBtn.setOnClickListener(v -> saveToFavorites());
+        root.addView(favBtn);
+
+        refreshPreview();
+        currentDialog = new AlertDialog.Builder(activity)
+                .setView(root)
+                .setPositiveButton("ПОПЪЛНИ В xDRIP", (d, w) -> {
+                    if (listener != null) listener.onCarbsSelected((carbsPer100 * portionGrams) / 100.0, foodName);
+                })
+                .setNegativeButton("Отказ", null).create();
+        currentDialog.show();
+    }
+    private void refreshPreview() {
+        double factor = portionGrams / 100.0;
+        double c = carbsPer100 * factor, p = protPer100 * factor, f = fatPer100 * factor;
+        portionView.setText(String.format(Locale.US, "Порция: %.0f г", portionGrams));
+        macrosView.setText(String.format(Locale.US, "Въглехидрати: %.1f г | Белтъчини: %.1f г | Мазнини: %.1f г", c, p, f));
+        peakView.setMacros(c, p, f);
+    }
+
+    private void saveToFavorites() {
+        try {
+            String raw = PersistentStore.getString(PREF_FAVORITES);
+            JSONArray arr = (raw == null || raw.isEmpty()) ? new JSONArray() : new JSONArray(raw);
+            JSONObject item = new JSONObject();
+            item.put("name", foodName); item.put("portion", portionGrams);
+            item.put("c100", carbsPer100); item.put("p100", protPer100); item.put("f100", fatPer100);
+            arr.put(item);
+            PersistentStore.setString(PREF_FAVORITES, arr.toString());
+            Toast.makeText(activity, "Запазено в Любими!", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) { Toast.makeText(activity, "Грешка при запис", Toast.LENGTH_SHORT).show(); }
+    }
+
+    public void showFavoritesDialog() {
+        try {
+            String raw = PersistentStore.getString(PREF_FAVORITES);
+            JSONArray arr = (raw == null || raw.isEmpty()) ? new JSONArray() : new JSONArray(raw);
+            if (arr.length() == 0) { Toast.makeText(activity, "Списъкът Любими е празен.", Toast.LENGTH_LONG).show(); return; }
+            ScrollView scroll = new ScrollView(activity);
+            LinearLayout list = new LinearLayout(activity);
+            list.setOrientation(LinearLayout.VERTICAL); list.setPadding(24, 20, 24, 20);
+            scroll.addView(list);
+            AlertDialog favDialog = new AlertDialog.Builder(activity).setTitle("Любими храни").setView(scroll).setNegativeButton("Затвори", null).create();
+            for (int i = 0; i < arr.length(); i++) {
+                final int idx = i; JSONObject obj = arr.getJSONObject(i);
+                String n = obj.optString("name", "Храна"); double port = obj.optDouble("portion", 100);
+                double c100 = obj.optDouble("c100", 0), p100 = obj.optDouble("p100", 0), f100 = obj.optDouble("f100", 0);
+                LinearLayout row = new LinearLayout(activity); row.setOrientation(LinearLayout.HORIZONTAL);
+                Button selectBtn = new Button(activity);
+                selectBtn.setText(String.format(Locale.US, "%s (%.0f г = %.1f г въгл.)", n, port, (c100 * port) / 100.0));
+                selectBtn.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+                selectBtn.setOnClickListener(v -> { favDialog.dismiss(); showResultPreview(n, port, c100, p100, f100); });
+                Button delBtn = new Button(activity); delBtn.setText("✕");
+                delBtn.setOnClickListener(v -> { arr.remove(idx); PersistentStore.setString(PREF_FAVORITES, arr.toString()); favDialog.dismiss(); showFavoritesDialog(); });
+                row.addView(selectBtn); row.addView(delBtn); list.addView(row);
+            }
+            favDialog.show();
+        } catch (Exception e) { Toast.makeText(activity, "Грешка при зареждане", Toast.LENGTH_SHORT).show(); }
+    }
+}
+
