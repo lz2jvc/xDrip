@@ -232,7 +232,7 @@ public class FoodScannerDialog {
                 String url = "https://world.openfoodfacts.org/api/v2/product/" + barcode + ".json";
                 Request req = new Request.Builder().url(url).header("User-Agent", "xDrip-FoodScanner/1.0").build();
                 try (Response resp = OkHttpWrapper.getClient().newCall(req).execute()) {
-                    if (resp.body() == null) throw new Exception("Празен отговор");
+                    if (resp.body() == null) throw new Exception("Empty response");
                     JSONObject root = new JSONObject(resp.body().string());
                     if (root.optInt("status", 0) != 1) {
                         activity.runOnUiThread(() -> Toast.makeText(activity,R.string.food_barcode_not_found, Toast.LENGTH_LONG).show());
@@ -252,13 +252,13 @@ public class FoodScannerDialog {
                     activity.runOnUiThread(() -> showResultPreview(finalName, 100, c, p, f));
                 }
             } catch (Exception e) {
-                activity.runOnUiThread(() -> Toast.makeText(activity, "Грешка при връзка с базата", Toast.LENGTH_SHORT).show());
+                activity.runOnUiThread(() -> Toast.makeText(activity, "R.string.food_net_error", Toast.LENGTH_SHORT).show());
             }
         }).start();
     }
 
     private void analyzePhotoWithGemini(Bitmap bitmap) {
-        Toast.makeText(activity, "Анализиране на храната...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity, "R.string.food_ai_analyzing", Toast.LENGTH_SHORT).show();
         String apiKey = PersistentStore.getString(PREF_GEMINI_KEY);
         new Thread(() -> {
             try {
@@ -267,7 +267,9 @@ public class FoodScannerDialog {
                 String b64 = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
                 bitmap.recycle();
 
-                String prompt = "Разпознай храната на снимката и оцени грамажа на порцията и стойностите на 100г. Върни САМО JSON: {\"name\":\"име на български\",\"portion_g\":150,\"carbs_100g\":25.0,\"protein_100g\":8.0,\"fat_100g\":5.0}";
+                String lang = Locale.getDefault().getDisplayLanguage(Locale.ENGLISH);
+                String prompt = "Identify the food in the photo and estimate portion weight in grams and macros per 100g. Reply ONLY with JSON (food name in " + lang + "): {\"name\":\"food name\",\"portion_g\":150,\"carbs_100g\":25.0,\"protein_100g\":8.0,\"fat_100g\":5.0}";
+
 
                 JSONObject inlineData = new JSONObject();
                 inlineData.put("mime_type", "image/jpeg");
@@ -291,7 +293,7 @@ public class FoodScannerDialog {
                             .getString("text").replace("```json", "").replace("```", "").trim();
 
                     JSONObject res = new JSONObject(text);
-                    String name = res.optString("name", "Разпозната храна");
+                    String name = res.optString("name", "activity.getString(R.string.food_default_name)");
                     double portion = res.optDouble("portion_g", 100);
                     double c100 = res.optDouble("carbs_100g", 0);
                     double p100 = res.optDouble("protein_100g", 0);
@@ -300,7 +302,7 @@ public class FoodScannerDialog {
                     activity.runOnUiThread(() -> showResultPreview(name, portion, c100, p100, f100));
                 }
             } catch (Exception e) {
-                activity.runOnUiThread(() -> Toast.makeText(activity, "Неуспешен AI анализ. Проверете ключа.", Toast.LENGTH_LONG).show());
+                activity.runOnUiThread(() -> Toast.makeText(activity, "R.string.food_ai_error", Toast.LENGTH_LONG).show());
             }
         }).start();
     }
@@ -329,7 +331,7 @@ public class FoodScannerDialog {
         portionRow.setPadding(0, 16, 0, 16);
 
         Button minusBtn = new Button(activity);
-        minusBtn.setText("-10 г");
+        minusBtn.setText("-10 g");
         minusBtn.setOnClickListener(v -> {
             portionGrams = Math.max(5, portionGrams - 10);
             refreshPreview();
@@ -342,7 +344,7 @@ public class FoodScannerDialog {
         portionView.setPadding(24, 0, 24, 0);
 
         Button plusBtn = new Button(activity);
-        plusBtn.setText("+10 г");
+        plusBtn.setText("+10 g");
         plusBtn.setOnClickListener(v -> {
             portionGrams += 10;
             refreshPreview();
@@ -420,7 +422,7 @@ public class FoodScannerDialog {
             arr.put(item);
             PersistentStore.setString(PREF_FAVORITES, arr.toString());
             Toast.makeText(activity, R.string.food_fav_saved, Toast.LENGTH_SHORT).show();
-        } catch (Exception e) { Toast.makeText(activity, "Грешка при запис", Toast.LENGTH_SHORT).show(); }
+        } catch (Exception e) { Toast.makeText(activity, "R.string.food_net_error", Toast.LENGTH_SHORT).show(); }
     }
 
     public void showFavoritesDialog() {
@@ -435,11 +437,11 @@ public class FoodScannerDialog {
             AlertDialog favDialog = new AlertDialog.Builder(activity).setTitle(R.string.food_fav_title).setView(scroll).setNegativeButton(R.string.food_close_btn, null).create();
             for (int i = 0; i < arr.length(); i++) {
                 final int idx = i; JSONObject obj = arr.getJSONObject(i);
-                String n = obj.optString("name", "Храна"); double port = obj.optDouble("portion", 100);
+                String n = obj.optString("name", "activity.getString(R.string.food_default_name)"); double port = obj.optDouble("portion", 100);
                 double c100 = obj.optDouble("c100", 0), p100 = obj.optDouble("p100", 0), f100 = obj.optDouble("f100", 0);
                 LinearLayout row = new LinearLayout(activity); row.setOrientation(LinearLayout.HORIZONTAL);
                 Button selectBtn = new Button(activity);
-                selectBtn.setText(String.format(Locale.US, "%s (%.0f г = %.1f г въгл.)", n, port, (c100 * port) / 100.0));
+                selectBtn.setText(String.format(Locale.US, "%s (%.0f g = %.1f g)", n, port, (c100 * port) / 100.0));
                 selectBtn.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
                 selectBtn.setOnClickListener(v -> { favDialog.dismiss(); showResultPreview(n, port, c100, p100, f100); });
                 Button delBtn = new Button(activity); delBtn.setText("✕");
@@ -447,7 +449,7 @@ public class FoodScannerDialog {
                 row.addView(selectBtn); row.addView(delBtn); list.addView(row);
             }
             favDialog.show();
-        } catch (Exception e) { Toast.makeText(activity, "Грешка при зареждане", Toast.LENGTH_SHORT).show(); }
+        } catch (Exception e) { Toast.makeText(activity, "R.string.food_net_error", Toast.LENGTH_SHORT).show(); }
     }
 }
 
