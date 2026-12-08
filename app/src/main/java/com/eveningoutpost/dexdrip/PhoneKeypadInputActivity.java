@@ -464,7 +464,7 @@ public class PhoneKeypadInputActivity extends BaseActivity {
 
         final int offColor = Color.DKGRAY;
         final int onColor = Color.RED;
-        final int basalColor = Color.parseColor("#2E7D32");
+        final int basalColor = Color.parseColor("#43A047");
 
         insulintabbutton.setBackgroundColor(offColor);
         carbstabbutton.setBackgroundColor(offColor);
