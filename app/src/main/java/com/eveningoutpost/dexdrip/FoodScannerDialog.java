@@ -113,8 +113,6 @@ public class FoodScannerDialog {
         } else {
             launchCamera();
         }
-
-      }
   }
 
     private String tryReadKeyFromClipboard() {
