@@ -135,7 +135,7 @@ public class FoodScannerDialog {
         return null;
     }
 
-       private void showApiKeySetupDialog() {
+       public void showApiKeySetupDialog() {
         LinearLayout layout = new LinearLayout(activity);
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(40, 30, 40, 20);
@@ -335,7 +335,7 @@ public class FoodScannerDialog {
                     activity.runOnUiThread(() -> showResultPreview(name, portion, c100, p100, f100));
                 }
             } catch (Exception e) {
-                activity.runOnUiThread(() -> { PersistentStore.setString("food_scanner_gemini_model", ""); Toast.makeText(activity, R.string.food_ai_error, Toast.LENGTH_LONG).show(); });
+                activity.runOnUiThread(() -> { PersistentStore.setString("food_scanner_gemini_model", ""); Toast.makeText(activity, activity.getString(R.string.food_ai_error) + " (" + e.getMessage() + ")", Toast.LENGTH_LONG).show(); });
             }
         }).start();
     }
