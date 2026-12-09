@@ -285,7 +285,7 @@ public class FoodScannerDialog {
 
                 JSONObject bodyJson = new JSONObject();
                 bodyJson.put("contents", new JSONArray().put(new JSONObject().put("parts", parts)));
-                String url = "https://generativelanguage.googleapis.com" + "/v1beta/models/gemini-3.6-flash:generateContent?key=" + apiKey;
+                String url = "https://generativelanguage.googleapis.com" + "/v1beta/models/gemini-3.8-flash:generateContent?key=" + apiKey;
                 RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), bodyJson.toString());
                 Request req = new Request.Builder().url(url).post(body).build();
 
