@@ -260,6 +260,35 @@ public class FoodScannerDialog {
             }
         }).start();
     }
+        private String fetchBestFlashModel(String apiKey) {
+        String cached = PersistentStore.getString("food_scanner_gemini_model");
+        if (cached != null && !cached.isEmpty()) return cached;
+        try {
+            String url = "https://generativelanguage.googleapis." + "com/v1beta/models?key=" + apiKey;
+            Request req = new Request.Builder().url(url).get().build();
+            try (Response resp = OkHttpWrapper.getClient().newCall(req).execute()) {
+                if (resp.isSuccessful() && resp.body() != null) {
+                    JSONObject root = new JSONObject(resp.body().string());
+                    JSONArray models = root.getJSONArray("models");
+                    String best = null;
+                    for (int i = 0; i < models.length(); i++) {
+                        JSONObject m = models.getJSONObject(i);
+                        String name = m.optString("name", "").replace("models/", "");
+                        String methods = m.optString("supportedGenerationMethods", "");
+                        if (name.contains("flash") && !name.contains("8b") && methods.contains("generateContent")) {
+                            best = name;
+                        }
+                    }
+                    if (best != null) {
+                        PersistentStore.setString("food_scanner_gemini_model", best);
+                        return best;
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return "gemini-3.8-flash";
+    }
 
     private void analyzePhotoWithGemini(Bitmap bitmap) {
         Toast.makeText(activity, R.string.food_ai_analyzing, Toast.LENGTH_SHORT).show();
@@ -285,7 +314,7 @@ public class FoodScannerDialog {
 
                 JSONObject bodyJson = new JSONObject();
                 bodyJson.put("contents", new JSONArray().put(new JSONObject().put("parts", parts)));
-                String url = "https://generativelanguage.googleapis.com" + "/v1beta/models/gemini-3.8-flash:generateContent?key=" + apiKey;
+                String url = "https://generativelanguage.googleapis.com" + "/v1beta/models/" + fetchBestFlashModel(apiKey) + ":generateContent?key=" + apiKey;
                 RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), bodyJson.toString());
                 Request req = new Request.Builder().url(url).post(body).build();
 
@@ -306,7 +335,7 @@ public class FoodScannerDialog {
                     activity.runOnUiThread(() -> showResultPreview(name, portion, c100, p100, f100));
                 }
             } catch (Exception e) {
-                activity.runOnUiThread(() -> Toast.makeText(activity, R.string.food_ai_error, Toast.LENGTH_LONG).show());
+                activity.runOnUiThread(() -> { PersistentStore.setString("food_scanner_gemini_model", ""); Toast.makeText(activity, R.string.food_ai_error, Toast.LENGTH_LONG).show(); });
             }
         }).start();
     }
