@@ -37,7 +37,7 @@ public class FoodPeakView extends View {
         gridPaint.setStrokeWidth(2f);
 
         textPaint.setColor(Color.parseColor("#CCFFFFFF"));
-        textPaint.setTextSize(26f);
+        textPaint.setTextSize(30f);
 
         curvePaint.setStyle(Paint.Style.STROKE);
         curvePaint.setStrokeWidth(6f);
@@ -62,8 +62,8 @@ public class FoodPeakView extends View {
 
         float padLeft = 24f;
         float padRight = 24f;
-        float padTop = 36f;
-        float padBottom = 42f;
+        float padTop = 46f;
+        float padBottom = 46f;
 
         float chartW = w - padLeft - padRight;
         float chartH = h - padTop - padBottom;
@@ -118,12 +118,13 @@ public class FoodPeakView extends View {
         curvePaint.setColor(mainColor);
         markerPaint.setColor(mainColor);
 
-        // Надпис за очаквания пик горе вляво
-        Paint labelPaint = new Paint(textPaint);
-        labelPaint.setColor(mainColor);
-        labelPaint.setFakeBoldText(true);
-        canvas.drawText(speedLabel, padLeft, 26f, labelPaint);
-
+       // Надпис за очаквания пик горе вляво
+       Paint labelPaint = new Paint(textPaint);
+       labelPaint.setColor(mainColor);
+       labelPaint.setTextSize(36f);
+       labelPaint.setFakeBoldText(true);
+       canvas.drawText(speedLabel, padLeft, 34f, labelPaint);
+        
         // Гаусова/асиметрична крива за 240 минути (4 часа)
         Path curvePath = new Path();
         Path fillPath = new Path();
