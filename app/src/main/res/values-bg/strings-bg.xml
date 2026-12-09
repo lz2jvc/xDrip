@@ -2205,7 +2205,7 @@
     <string name="food_save_btn">Запази</string>
     <string name="food_fill_xdrip_btn">ПОПЪЛНИ В xDRIP</string>
     <string name="food_save_fav_btn">★ Запази в Любими (без снимка)</string>
-    <string name="food_fav_title">Любими храни (само текст/цифри)</string>
+    <string name="food_fav_title">Любими храни</string>
     <string name="food_fav_empty">Списъкът Любими е празен. Сканирайте храна и натиснете ★ Запази.</string>
     <string name="food_fav_saved">Запазено в Любими!</string>
     <string name="food_key_auto_saved">AI ключът е засечен и запазен автоматично!</string>
