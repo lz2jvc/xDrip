@@ -318,7 +318,7 @@ public class FoodScannerDialog {
                 RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), bodyJson.toString());
                 Request req = new Request.Builder().url(url).post(body).build();
 
-                               okhttp3.OkHttpClient c = OkHttpWrapper.getClient().newBuilder().readTimeout(25, java.util.concurrent.TimeUnit.SECONDS).connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS).build();
+                               okhttp3.OkHttpClient c = OkHttpWrapper.getClient().newBuilder().callTimeout(30, java.util.concurrent.TimeUnit.SECONDS).readTimeout(25, java.util.concurrent.TimeUnit.SECONDS).connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS).build();
                 Response resp = c.newCall(req).execute();
                 if (resp.code() == 503) { resp.close(); Thread.sleep(2000); resp = c.newCall(req).execute(); }
                 try (Response r2 = resp) {
