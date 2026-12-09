@@ -329,9 +329,9 @@
             style="@style/KeypadButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:minHeight="0dp"
-            android:paddingTop="0dp"
-            android:paddingBottom="0dp"
+            
+            
+            
             android:layout_weight="1"
             android:backgroundTint="#1E88E5"
             android:text="@string/food_btn_barcode"
@@ -344,9 +344,9 @@
             style="@style/KeypadButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:minHeight="0dp"
-            android:paddingTop="0dp"
-            android:paddingBottom="0dp"
+            
+            
+            
             android:layout_weight="1"
             android:backgroundTint="#43A047"
             android:text="@string/food_btn_ai_photo"
@@ -359,9 +359,9 @@
             style="@style/KeypadButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:minHeight="0dp"
-            android:paddingTop="0dp"
-            android:paddingBottom="0dp"
+            
+            
+            
             android:layout_weight="1"
             android:backgroundTint="#FB8C00"
             android:text="@string/food_btn_favorites"
