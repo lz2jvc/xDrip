@@ -275,7 +275,7 @@ public class FoodScannerDialog {
                         JSONObject m = models.getJSONObject(i);
                         String name = m.optString("name", "").replace("models/", "");
                         String methods = m.optString("supportedGenerationMethods", "");
-                        if (name.matches("gemini-[0-9.]+-flash") && methods.contains("generateContent")) {
+                        if (name.matches("gemini-[0-9.]+-flash-lite") && methods.contains("generateContent")) {
                             best = name;
                         }
                     }
@@ -287,7 +287,7 @@ public class FoodScannerDialog {
             }
         } catch (Exception ignored) {
         }
-        return "gemini-2.5-flash";
+        return "gemini-2.5-flash-lite";
     }
 
     private void analyzePhotoWithGemini(Bitmap bitmap) {
