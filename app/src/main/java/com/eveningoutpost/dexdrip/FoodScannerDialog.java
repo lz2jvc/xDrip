@@ -474,7 +474,7 @@ public class FoodScannerDialog {
                 double c100 = obj.optDouble("c100", 0), p100 = obj.optDouble("p100", 0), f100 = obj.optDouble("f100", 0);
                 LinearLayout row = new LinearLayout(activity); row.setOrientation(LinearLayout.HORIZONTAL);
                 Button selectBtn = new Button(activity);
-                selectBtn.setText(String.format(Locale.US, "%s (%.0f g = %.1f g)", n, port, (c100 * port) / 100.0));
+                String suffix = "bg".equals(Locale.getDefault().getLanguage()) ? "г = %.1f г ВХ" : "g = %.1f g carbs"; selectBtn.setText(String.format(Locale.US, "%s (%.0f " + suffix + ")", n, port, (c100 * port) / 100.0));
                 selectBtn.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
                 selectBtn.setOnClickListener(v -> { favDialog.dismiss(); showResultPreview(n, port, c100, p100, f100); });
                 Button delBtn = new Button(activity); delBtn.setText("✕");
