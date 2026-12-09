@@ -235,9 +235,9 @@ public class FoodScannerDialog {
             try {
                 String url = "https://world.openfoodfacts.org/api/v2/product/" + barcode + ".json";
                 Request req = new Request.Builder().url(url).header("User-Agent", "xDrip-FoodScanner/1.0").build();
-                try (Response resp = OkHttpWrapper.getClient().newCall(req).execute()) {
+                okhttp3.OkHttpClient c = OkHttpWrapper.getClient().newBuilder().readTimeout(25, java.util.concurrent.TimeUnit.SECONDS).connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS).build(); Response resp = c.newCall(req).execute(); if (resp.code() == 503) { resp.close(); Thread.sleep(2000); resp = c.newCall(req).execute(); } try (Response r2 = resp) {
                     if (resp.body() == null) throw new Exception("Empty response");
-                    JSONObject root = new JSONObject(resp.body().string());
+                    JSONObject root = new JSONObject(r2.body().string());
                     if (root.optInt("status", 0) != 1) {
                         activity.runOnUiThread(() -> Toast.makeText(activity,R.string.food_barcode_not_found, Toast.LENGTH_LONG).show());
                         return;
@@ -291,7 +291,7 @@ public class FoodScannerDialog {
     }
 
     private void analyzePhotoWithGemini(Bitmap bitmap) {
-        Toast.makeText(activity, R.string.food_ai_analyzing, Toast.LENGTH_SHORT).show();
+        activity.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); android.app.ProgressDialog pd = new android.app.ProgressDialog(activity); pd.setMessage(activity.getString(R.string.food_ai_analyzing)); pd.setCancelable(false); pd.show();
         String apiKey = PersistentStore.getString(PREF_GEMINI_KEY);
         new Thread(() -> {
             try {
@@ -319,8 +319,8 @@ public class FoodScannerDialog {
                 Request req = new Request.Builder().url(url).post(body).build();
 
                 try (Response resp = OkHttpWrapper.getClient().newCall(req).execute()) {
-                    if (!resp.isSuccessful() || resp.body() == null) throw new Exception("HTTP " + resp.code());
-                    JSONObject root = new JSONObject(resp.body().string());
+                    if (!r2.isSuccessful() || r2.body() == null) throw new Exception("HTTP " + r2.code());
+                    JSONObject root = new JSONObject(r2.body().string());
                     String text = root.getJSONArray("candidates").getJSONObject(0)
                             .getJSONObject("content").getJSONArray("parts").getJSONObject(0)
                             .getString("text").replace("```json", "").replace("```", "").trim();
@@ -332,10 +332,10 @@ public class FoodScannerDialog {
                     double p100 = res.optDouble("protein_100g", 0);
                     double f100 = res.optDouble("fat_100g", 0);
 
-                    activity.runOnUiThread(() -> showResultPreview(name, portion, c100, p100, f100));
+                    activity.runOnUiThread(() -> { pd.dismiss(); activity.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); showResultPreview(name, portion, c100, p100, f100); });
                 }
             } catch (Exception e) {
-                activity.runOnUiThread(() -> { PersistentStore.setString("food_scanner_gemini_model", ""); Toast.makeText(activity, activity.getString(R.string.food_ai_error) + " (" + e.getMessage() + ")", Toast.LENGTH_LONG).show(); });
+                activity.runOnUiThread(() -> { pd.dismiss(); activity.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); PersistentStore.setString("food_scanner_gemini_model", ""); Toast.makeText(activity, activity.getString(R.string.food_ai_error) + " (" + e.getMessage() + ")", Toast.LENGTH_LONG).show(); });
             }
         }).start();
     }
