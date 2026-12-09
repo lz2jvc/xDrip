@@ -313,7 +313,7 @@ public class FoodScannerDialog {
                 parts.put(new JSONObject().put("inline_data", inlineData));
 
                 JSONObject bodyJson = new JSONObject();
-                bodyJson.put("contents", new JSONArray().put(new JSONObject().put("parts", parts))); bodyJson.put("generationConfig", new JSONObject().put("thinkingConfig", new JSONObject().put("thinkingBudget",
+                bodyJson.put("contents", new JSONArray().put(new JSONObject().put("parts", parts))); bodyJson.put("generationConfig", new JSONObject().put("thinkingConfig", new JSONObject().put("thinkingBudget", 0)));
                 String url = "https://generativelanguage.googleapis.com" + "/v1beta/models/" + fetchBestFlashModel(apiKey) + ":generateContent?key=" + apiKey;
                 RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), bodyJson.toString());
                 Request req = new Request.Builder().url(url).post(body).build();
