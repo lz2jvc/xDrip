@@ -2241,5 +2241,40 @@
     <string name="g_per_unit">g per Unit</string>
     <string name="g_per_hour">g per hour</string>
     <string name="per_u">per U</string>
+    <!-- Food Scanner & Peak Prediction -->
+    <string name="food_btn_barcode">BARCODE</string>
+    <string name="food_btn_ai_photo">PHOTO (AI)</string>
+    <string name="food_btn_favorites">FAVORITES</string>
+    <string name="food_default_name">Food</string>
+    <string name="food_barcode_prompt_title">Barcode Lookup</string>
+    <string name="food_barcode_prompt_hint">Enter barcode digits</string>
+    <string name="food_search_btn">Search</string>
+    <string name="food_cancel_btn">Cancel</string>
+    <string name="food_close_btn">Close</string>
+    <string name="food_save_btn">Save</string>
+    <string name="food_fill_xdrip_btn">FILL IN xDRIP</string>
+    <string name="food_save_fav_btn">★ Save to Favorites (no photo)</string>
+    <string name="food_fav_title">Favorite Foods</string>
+    <string name="food_fav_empty">Favorites list is empty. Scan food and tap ★ Save.</string>
+    <string name="food_fav_saved">Saved to Favorites!</string>
+    <string name="food_key_auto_saved">AI key detected and saved automatically!</string>
+    <string name="food_key_dialog_title">AI Camera Setup</string>
+    <string name="food_key_dialog_info">A free Google AI key is required for food photo recognition (takes 30 sec, no bank card).\n\n1. Tap "Get Free Key".\n2. Copy the key (Copy) and return here – it will paste automatically!</string>
+    <string name="food_key_get_btn">1. GET FREE KEY</string>
+    <string name="food_key_paste_btn">2. PASTE FROM CLIPBOARD &amp; START</string>
+    <string name="food_key_invalid">Invalid key (must start with AIza)</string>
+    <string name="food_key_clip_empty">No AIza... key found in clipboard</string>
+    <string name="food_cam_error">Error opening camera</string>
+    <string name="food_barcode_searching">Searching barcode %s...</string>
+    <string name="food_barcode_not_found">Product not found in database</string>
+    <string name="food_net_error">Error connecting to database</string>
+    <string name="food_ai_analyzing">Analyzing food...</string>
+    <string name="food_ai_error">AI analysis failed. Check internet or API key.</string>
+    <string name="food_portion_fmt">Portion: %.0f g</string>
+    <string name="food_macros_fmt">Carbs: %.1f g   |   Protein: %.1f g   |   Fat: %.1f g</string>
+    <string name="food_peak_empty">Enter or scan food for peak prediction</string>
+    <string name="food_peak_fast">FAST PEAK (~%d min)</string>
+    <string name="food_peak_medium">MEDIUM PEAK (~%d min)</string>
+    <string name="food_peak_slow">SLOW PEAK (~%d min)</string>
 
 </resources>

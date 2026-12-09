@@ -2192,5 +2192,40 @@
     <string name="per_u">на ед. инсулин</string>
     <string name="not_recommended">Не се препоръчва</string>
     <string name="confirm_indefinite_snooze_message">Тези аларми ще останат изключени, докато не ги включите ръчно.\n\nСигурни ли сте?</string>
+    <!-- Скенер за храна и прогноза за пика -->
+    <string name="food_btn_barcode">БАРКОД</string>
+    <string name="food_btn_ai_photo">СНИМКА (AI)</string>
+    <string name="food_btn_favorites">ЛЮБИМИ</string>
+    <string name="food_default_name">Храна</string>
+    <string name="food_barcode_prompt_title">Баркод търсене</string>
+    <string name="food_barcode_prompt_hint">Въведете цифрите от баркода</string>
+    <string name="food_search_btn">Търси</string>
+    <string name="food_cancel_btn">Отказ</string>
+    <string name="food_close_btn">Затвори</string>
+    <string name="food_save_btn">Запази</string>
+    <string name="food_fill_xdrip_btn">ПОПЪЛНИ В xDRIP</string>
+    <string name="food_save_fav_btn">★ Запази в Любими (без снимка)</string>
+    <string name="food_fav_title">Любими храни</string>
+    <string name="food_fav_empty">Списъкът Любими е празен. Сканирайте храна и натиснете ★ Запази.</string>
+    <string name="food_fav_saved">Запазено в Любими!</string>
+    <string name="food_key_auto_saved">AI ключът е засечен и запазен автоматично!</string>
+    <string name="food_key_dialog_title">Настройка на AI камера</string>
+    <string name="food_key_dialog_info">За разпознаване на храна от снимка е нужен безплатен Google AI ключ (вади се за 30 сек. без банкова карта).\n\n1. Натиснете „Вземи безплатен ключ“.\n2. Копирайте ключа (Copy) и се върнете тук – той ще се постави автоматично!</string>
+    <string name="food_key_get_btn">1. ВЗЕМИ БЕЗПЛАТЕН КЛЮЧ</string>
+    <string name="food_key_paste_btn">2. ПОСТАВИ ОТ КЛИПБОРДА И СТАРТИРАЙ</string>
+    <string name="food_key_invalid">Невалиден ключ (трябва да започва с AIza)</string>
+    <string name="food_key_clip_empty">В клипборда няма копиран ключ AIza...</string>
+    <string name="food_cam_error">Грешка при отваряне на камерата</string>
+    <string name="food_barcode_searching">Търсене на баркод %s...</string>
+    <string name="food_barcode_not_found">Продуктът не е намерен в базата</string>
+    <string name="food_net_error">Грешка при връзка с базата</string>
+    <string name="food_ai_analyzing">Анализиране на храната...</string>
+    <string name="food_ai_error">Неуспешен AI анализ. Проверете интернета или ключа.</string>
+    <string name="food_portion_fmt">Порция: %.0f г</string>
+    <string name="food_macros_fmt">Въглехидрати: %.1f г   |   Белтъчини: %.1f г   |   Мазнини: %.1f г</string>
+    <string name="food_peak_empty">Въведете или сканирайте храна за прогноза на пика</string>
+    <string name="food_peak_fast">БЪРЗ ПИК (~%d мин)</string>
+    <string name="food_peak_medium">СРЕДЕН ПИК (~%d мин)</string>
+    <string name="food_peak_slow">БАВЕН ПИК (~%d мин)</string>
 
 </resources>

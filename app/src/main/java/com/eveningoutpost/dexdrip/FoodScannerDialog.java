@@ -1,0 +1,491 @@
+package com.eveningoutpost.dexdrip;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.net.Uri;
+import android.text.InputType;
+import android.util.Base64;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import com.eveningoutpost.dexdrip.utilitymodels.OkHttpWrapper;
+import com.eveningoutpost.dexdrip.utilitymodels.PersistentStore;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.util.Locale;
+
+import okhttp3.MediaType;
+import okhttp3.Request;
+import okhttp3.RequestBody;
+import okhttp3.Response;
+
+public class FoodScannerDialog {
+
+    public interface OnCarbsSelectedListener {
+        void onCarbsSelected(double carbsGrams, String foodSummary);
+    }
+
+    public static final int REQ_BARCODE_SCAN = 49311;
+    public static final int REQ_FOOD_PHOTO = 49312;
+
+    private static final String PREF_GEMINI_KEY = "food_scanner_gemini_api_key";
+    private static final String PREF_FAVORITES = "food_scanner_favorites_json";
+
+    private final Activity activity;
+    private final OnCarbsSelectedListener listener;
+
+    private AlertDialog currentDialog;
+    private TextView titleView;
+    private TextView macrosView;
+    private TextView portionView;
+    private FoodPeakView peakView;
+
+    private String foodName = "";
+    private double carbsPer100 = 0;
+    private double protPer100 = 0;
+    private double fatPer100 = 0;
+    private double portionGrams = 100;
+
+    public FoodScannerDialog(Activity activity, OnCarbsSelectedListener listener) {
+        this.activity = activity;
+        this.listener = listener;
+    }
+
+    public void startBarcodeScan() {
+        try {
+            Intent intent = new Intent("com.google.zxing.client.android.SCAN");
+            intent.putExtra("SCAN_MODE", "PRODUCT_MODE");
+            activity.startActivityForResult(intent, REQ_BARCODE_SCAN);
+        } catch (Exception e) {
+            // Ако външният ZXing не е наличен, отваряме вградения скенер или ръчно въвеждане на баркод
+            try {
+                Class<?> captureClass = Class.forName("com.journeyapps.barcodescanner.CaptureActivity");
+                Intent intent = new Intent(activity, captureClass);
+                activity.startActivityForResult(intent, REQ_BARCODE_SCAN);
+            } catch (Exception ex) {
+                promptManualBarcode();
+            }
+        }
+    }
+
+    private void promptManualBarcode() {
+        EditText input = new EditText(activity);
+        input.setInputType(InputType.TYPE_CLASS_NUMBER);
+        input.setHint(R.string.food_barcode_prompt_hint);
+        new AlertDialog.Builder(activity)
+                .setTitle(R.string.food_barcode_prompt_title)
+                .setView(input)
+                .setPositiveButton(R.string.food_search_btn, (d, w) -> {
+                    String code = input.getText().toString().trim();
+                    if (!code.isEmpty()) fetchBarcodeFromOpenFoodFacts(code);
+                })
+                .setNegativeButton(R.string.food_cancel_btn, null)
+                .show();
+    }
+
+    public void startAiPhotoScan() {
+        String key = PersistentStore.getString(PREF_GEMINI_KEY);
+        if (key == null || (!key.startsWith("AIza") && !key.startsWith("AQ."))) {
+            String clipKey = tryReadKeyFromClipboard();
+            if (clipKey != null) {
+                PersistentStore.setString(PREF_GEMINI_KEY, clipKey);
+                Toast.makeText(activity, R.string.food_key_auto_saved, Toast.LENGTH_SHORT).show();
+                launchCamera();
+                return;
+            }
+            showApiKeySetupDialog();
+        } else {
+            launchCamera();
+        }
+  }
+
+    private String tryReadKeyFromClipboard() {
+        try {
+            ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null && cm.hasPrimaryClip() && cm.getPrimaryClip() != null && cm.getPrimaryClip().getItemCount() > 0) {
+                CharSequence text = cm.getPrimaryClip().getItemAt(0).getText();
+                if (text != null) {
+                    String s = text.toString().trim();
+                    int idx = s.indexOf("AIza") >= 0 ? s.indexOf("AIza") : s.indexOf("AQ.");
+                    if (idx >= 0) {
+                        String clean = s.substring(idx, Math.min(idx + 100, s.length())).trim();
+                        if (clean.length() >= 30) return clean;
+                    }
+
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
+    }
+
+       public void showApiKeySetupDialog() {
+        LinearLayout layout = new LinearLayout(activity);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(40, 30, 40, 20);
+
+        TextView info = new TextView(activity);
+        info.setText(R.string.food_key_dialog_info);
+        info.setTextSize(14f);
+        layout.addView(info);
+
+        EditText keyInput = new EditText(activity);
+        keyInput.setHint("AIza...");
+        keyInput.setSingleLine(true);
+        layout.addView(keyInput);
+
+        Button getKeyBtn = new Button(activity);
+        getKeyBtn.setText(R.string.food_key_get_btn);
+        getKeyBtn.setOnClickListener(v -> {
+            try {
+                activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://aistudio.google.com/apikey")));
+            } catch (Exception e) {
+                Toast.makeText(activity, "https://aistudio.google.com/apikey", Toast.LENGTH_LONG).show();
+            }
+        });
+        layout.addView(getKeyBtn);
+
+        Button pasteBtn = new Button(activity);
+        pasteBtn.setText(R.string.food_key_paste_btn);
+        layout.addView(pasteBtn);
+
+        AlertDialog keyDialog = new AlertDialog.Builder(activity)
+                .setTitle(R.string.food_key_dialog_title)
+                .setView(layout)
+                .setPositiveButton(R.string.food_save_btn, (d, w) -> {
+                String entered = keyInput.getText().toString().trim();
+                    int idx = entered.indexOf("AIza") >= 0 ? entered.indexOf("AIza") : entered.indexOf("AQ.");
+                    if (idx >= 0) {
+                        String cleanKey = entered.substring(idx, Math.min(idx + 100, entered.length())).trim();
+                        PersistentStore.setString(PREF_GEMINI_KEY, cleanKey);
+                        launchCamera();
+                    } else {
+                        Toast.makeText(activity, R.string.food_key_invalid, Toast.LENGTH_SHORT).show();
+                    }
+
+                })
+                .setNegativeButton(R.string.food_cancel_btn, null)
+                .create();
+
+        pasteBtn.setOnClickListener(v -> {
+            keyInput.requestFocus();
+            String clip = tryReadKeyFromClipboard();
+            if (clip != null) {
+                keyInput.setText(clip);
+                PersistentStore.setString(PREF_GEMINI_KEY, clip);
+                keyDialog.dismiss();
+                Toast.makeText(activity, R.string.food_key_auto_saved, Toast.LENGTH_SHORT).show();
+                launchCamera();
+            } else {
+                Toast.makeText(activity, R.string.food_key_clip_empty, Toast.LENGTH_SHORT).show();
+            }
+        });
+        keyDialog.show();
+    }
+
+    private void launchCamera() {
+        try {
+            Intent camIntent = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
+            activity.startActivityForResult(camIntent, REQ_FOOD_PHOTO);
+        } catch (Exception e) {
+            Toast.makeText(activity, R.string.food_cam_error, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    public boolean handleActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQ_BARCODE_SCAN) {
+            if (resultCode == Activity.RESULT_OK && data != null) {
+                String barcode = data.getStringExtra("SCAN_RESULT");
+                if (barcode != null && !barcode.isEmpty()) {
+                    fetchBarcodeFromOpenFoodFacts(barcode);
+                }
+            }
+            return true;
+        } else if (requestCode == REQ_FOOD_PHOTO) {
+            if (resultCode == Activity.RESULT_OK && data != null && data.getExtras() != null) {
+                Bitmap photo = (Bitmap) data.getExtras().get("data");
+                if (photo != null) {
+                    analyzePhotoWithGemini(photo);
+                }
+            }
+            return true;
+        }
+        return false;
+    }
+
+    private void fetchBarcodeFromOpenFoodFacts(String barcode) {
+    Toast.makeText(activity, activity.getString(R.string.food_barcode_searching, barcode), Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            try {
+                String url = "https://world.openfoodfacts.org/api/v2/product/" + barcode + ".json";
+                Request req = new Request.Builder().url(url).header("User-Agent", "xDrip-FoodScanner/1.0").build();
+                               try (Response resp = OkHttpWrapper.getClient().newCall(req).execute()) {
+                    if (resp.body() == null) throw new Exception("Empty response");
+                    JSONObject root = new JSONObject(resp.body().string());
+                    if (root.optInt("status", 0) != 1) {
+                        activity.runOnUiThread(() -> Toast.makeText(activity,R.string.food_barcode_not_found, Toast.LENGTH_LONG).show());
+                        return;
+                    }
+                    JSONObject prod = root.getJSONObject("product");
+                   String langKey = "bg".equals(Locale.getDefault().getLanguage()) ? "product_name_bg" : "product_name";
+                   String name = prod.optString(langKey, prod.optString("product_name", ""));
+                   if (name.isEmpty()) name = activity.getString(R.string.food_default_name) + " " + barcode;
+
+                    JSONObject nutr = prod.optJSONObject("nutriments");
+                    double c = nutr != null ? nutr.optDouble("carbohydrates_100g", 0) : 0;
+                    double p = nutr != null ? nutr.optDouble("proteins_100g", 0) : 0;
+                    double f = nutr != null ? nutr.optDouble("fat_100g", 0) : 0;
+
+                    final String finalName = name;
+                    activity.runOnUiThread(() -> showResultPreview(finalName, 100, c, p, f));
+                }
+            } catch (Exception e) {
+                activity.runOnUiThread(() -> Toast.makeText(activity, R.string.food_net_error, Toast.LENGTH_SHORT).show());
+            }
+        }).start();
+    }
+        private String fetchBestFlashModel(String apiKey) {
+        String cached = PersistentStore.getString("food_scanner_gemini_model");
+        if (cached != null && !cached.isEmpty()) return cached;
+        try {
+            String url = "https://generativelanguage.googleapis." + "com/v1beta/models?key=" + apiKey;
+            Request req = new Request.Builder().url(url).get().build();
+            try (Response resp = OkHttpWrapper.getClient().newCall(req).execute()) {
+                if (resp.isSuccessful() && resp.body() != null) {
+                    JSONObject root = new JSONObject(resp.body().string());
+                    JSONArray models = root.getJSONArray("models");
+                    String best = null;
+                    for (int i = 0; i < models.length(); i++) {
+                        JSONObject m = models.getJSONObject(i);
+                        String name = m.optString("name", "").replace("models/", "");
+                        String methods = m.optString("supportedGenerationMethods", "");
+                        if (name.matches("gemini-[0-9.]+-flash-lite") && methods.contains("generateContent")) {
+                            best = name;
+                        }
+                    }
+                    if (best != null) {
+                        PersistentStore.setString("food_scanner_gemini_model", best);
+                        return best;
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return "gemini-2.5-flash-lite";
+    }
+
+    private void analyzePhotoWithGemini(Bitmap bitmap) {
+        activity.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); android.app.ProgressDialog pd = new android.app.ProgressDialog(activity); pd.setMessage(activity.getString(R.string.food_ai_analyzing)); pd.setCancelable(false); pd.show();
+        String apiKey = PersistentStore.getString(PREF_GEMINI_KEY);
+        new Thread(() -> {
+            try {
+                ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                bitmap.compress(Bitmap.CompressFormat.JPEG, 80, baos);
+                String b64 = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP);
+                bitmap.recycle();
+
+                String lang = Locale.getDefault().getDisplayLanguage(Locale.ENGLISH);
+                String prompt = "Identify the food in the photo and estimate portion weight in grams and macros per 100g. Reply ONLY with JSON (food name in " + lang + "): {\"name\":\"food name\",\"portion_g\":150,\"carbs_100g\":25.0,\"protein_100g\":8.0,\"fat_100g\":5.0}";
+
+
+                JSONObject inlineData = new JSONObject();
+                inlineData.put("mime_type", "image/jpeg");
+                inlineData.put("data", b64);
+
+                JSONArray parts = new JSONArray();
+                parts.put(new JSONObject().put("text", prompt));
+                parts.put(new JSONObject().put("inline_data", inlineData));
+
+                JSONObject bodyJson = new JSONObject();
+                bodyJson.put("contents", new JSONArray().put(new JSONObject().put("parts", parts))); 
+                String url = "https://generativelanguage.googleapis.com" + "/v1beta/models/" + fetchBestFlashModel(apiKey) + ":generateContent?key=" + apiKey;
+                RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), bodyJson.toString());
+                Request req = new Request.Builder().url(url).post(body).build();
+
+                               okhttp3.OkHttpClient c = OkHttpWrapper.getClient().newBuilder().callTimeout(30, java.util.concurrent.TimeUnit.SECONDS).readTimeout(25, java.util.concurrent.TimeUnit.SECONDS).connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS).build();
+                Response resp = c.newCall(req).execute();
+                if (resp.code() == 503) { resp.close(); Thread.sleep(2000); resp = c.newCall(req).execute(); }
+                try (Response r2 = resp) {
+                    if (!r2.isSuccessful() || r2.body() == null) throw new Exception("HTTP " + r2.code());
+                    JSONObject root = new JSONObject(r2.body().string());
+                    String text = root.getJSONArray("candidates").getJSONObject(0)
+                            .getJSONObject("content").getJSONArray("parts").getJSONObject(0)
+                            .getString("text").replace("```json", "").replace("```", "").trim();
+
+                    JSONObject res = new JSONObject(text);
+                    String name = res.optString("name", activity.getString(R.string.food_default_name));
+                    double portion = res.optDouble("portion_g", 100);
+                    double c100 = res.optDouble("carbs_100g", 0);
+                    double p100 = res.optDouble("protein_100g", 0);
+                    double f100 = res.optDouble("fat_100g", 0);
+
+                    activity.runOnUiThread(() -> { pd.dismiss(); activity.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); showResultPreview(name, portion, c100, p100, f100); });
+                }
+            } catch (Exception e) {
+                activity.runOnUiThread(() -> { pd.dismiss(); activity.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); PersistentStore.setString("food_scanner_gemini_model", ""); Toast.makeText(activity, activity.getString(R.string.food_ai_error) + " (" + e.getMessage() + ")", Toast.LENGTH_LONG).show(); });
+            }
+        }).start();
+    }
+
+    public void showResultPreview(String name, double portion, double c100, double p100, double f100) {
+        this.foodName = name;
+        this.portionGrams = Math.max(5, portion);
+        this.carbsPer100 = Math.max(0, c100);
+        this.protPer100 = Math.max(0, p100);
+        this.fatPer100 = Math.max(0, f100);
+
+        LinearLayout root = new LinearLayout(activity);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(36, 28, 36, 20);
+        root.setBackgroundColor(Color.parseColor("#1E1E1E"));
+        titleView = new TextView(activity);
+        titleView.setText(foodName);
+        titleView.setTextColor(Color.WHITE);
+        titleView.setTextSize(19f);
+        titleView.setTypeface(null, Typeface.BOLD);
+        root.addView(titleView);
+
+        LinearLayout portionRow = new LinearLayout(activity);
+        portionRow.setOrientation(LinearLayout.HORIZONTAL);
+        portionRow.setGravity(Gravity.CENTER);
+        portionRow.setPadding(0, 16, 0, 16);
+
+        Button minusBtn = new Button(activity);
+        minusBtn.setText("-10 g");
+        minusBtn.setOnClickListener(v -> {
+            portionGrams = Math.max(5, portionGrams - 10);
+            refreshPreview();
+        });
+
+        portionView = new TextView(activity);
+        portionView.setTextColor(Color.YELLOW);
+        portionView.setTextSize(18f);
+        portionView.setTypeface(null, Typeface.BOLD);
+        portionView.setPadding(24, 0, 24, 0);
+
+        Button plusBtn = new Button(activity);
+        plusBtn.setText("+10 g");
+        plusBtn.setOnClickListener(v -> {
+            portionGrams += 10;
+            refreshPreview();
+        });
+
+        portionRow.addView(minusBtn);
+        portionRow.addView(portionView);
+        portionRow.addView(plusBtn);
+        root.addView(portionRow);
+
+        macrosView = new TextView(activity);
+        macrosView.setTextColor(Color.WHITE);
+        macrosView.setTextSize(16f);
+        macrosView.setGravity(Gravity.CENTER);
+        macrosView.setPadding(0, 4, 0, 16);
+        root.addView(macrosView);
+
+        peakView = new FoodPeakView(activity);
+        peakView.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 300));
+        root.addView(peakView);
+
+                Button favBtn = new Button(activity);
+        favBtn.setText(activity.getString(R.string.food_save_fav_btn));
+        favBtn.setOnClickListener(v -> saveToFavorites());
+        root.addView(favBtn);
+
+        LinearLayout actionRow = new LinearLayout(activity);
+        actionRow.setOrientation(LinearLayout.HORIZONTAL);
+        actionRow.setPadding(0, 16, 0, 0);
+
+        Button cancelBtn = new Button(activity);
+        cancelBtn.setText(activity.getString(R.string.food_cancel_btn));
+        cancelBtn.setBackgroundColor(Color.parseColor("#424242"));
+        cancelBtn.setTextColor(Color.WHITE);
+        LinearLayout.LayoutParams btnLp1 = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        btnLp1.setMargins(0, 0, 10, 0);
+        cancelBtn.setLayoutParams(btnLp1);
+
+        Button confirmBtn = new Button(activity);
+        confirmBtn.setText(activity.getString(R.string.food_fill_xdrip_btn));
+        confirmBtn.setBackgroundColor(Color.parseColor("#2E7D32"));
+        confirmBtn.setTextColor(Color.WHITE);
+        LinearLayout.LayoutParams btnLp2 = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        btnLp2.setMargins(10, 0, 0, 0);
+        confirmBtn.setLayoutParams(btnLp2);
+
+        actionRow.addView(cancelBtn);
+        actionRow.addView(confirmBtn);
+        root.addView(actionRow);
+
+        refreshPreview();
+        currentDialog = new AlertDialog.Builder(activity).setView(root).create();
+        cancelBtn.setOnClickListener(v -> currentDialog.dismiss());
+        confirmBtn.setOnClickListener(v -> {
+            if (listener != null) listener.onCarbsSelected((carbsPer100 * portionGrams) / 100.0, foodName);
+            currentDialog.dismiss();
+        });
+        currentDialog.show();
+    }
+    private void refreshPreview() {
+        double factor = portionGrams / 100.0;
+        double c = carbsPer100 * factor, p = protPer100 * factor, f = fatPer100 * factor;
+        portionView.setText(activity.getString(R.string.food_portion_fmt, portionGrams));
+        macrosView.setText(activity.getString(R.string.food_macros_fmt, c, p, f));
+        peakView.setMacros(c, p, f);
+    }
+
+    private void saveToFavorites() {
+        try {
+            String raw = PersistentStore.getString(PREF_FAVORITES);
+            JSONArray arr = (raw == null || raw.isEmpty()) ? new JSONArray() : new JSONArray(raw);
+            JSONObject item = new JSONObject();
+            item.put("name", foodName); item.put("portion", portionGrams);
+            item.put("c100", carbsPer100); item.put("p100", protPer100); item.put("f100", fatPer100);
+            java.util.List<JSONObject> list = new java.util.ArrayList<>(); for (int i = 0; i < arr.length(); i++) list.add(arr.getJSONObject(i)); list.add(item); java.text.Collator col = java.text.Collator.getInstance(); col.setStrength(java.text.Collator.PRIMARY); java.util.Collections.sort(list, (a, b) -> col.compare(a.optString("name", ""), b.optString("name", ""))); arr = new JSONArray(list);
+            PersistentStore.setString(PREF_FAVORITES, arr.toString());
+            Toast.makeText(activity, R.string.food_fav_saved, Toast.LENGTH_SHORT).show();
+        } catch (Exception e) { Toast.makeText(activity, R.string.food_net_error, Toast.LENGTH_SHORT).show(); }
+    }
+
+    public void showFavoritesDialog() {
+        try {
+            String raw = PersistentStore.getString(PREF_FAVORITES);
+            JSONArray arr = (raw == null || raw.isEmpty()) ? new JSONArray() : new JSONArray(raw);
+            if (arr.length() == 0) { Toast.makeText(activity, R.string.food_fav_empty, Toast.LENGTH_LONG).show(); return; }
+            ScrollView scroll = new ScrollView(activity);
+            LinearLayout list = new LinearLayout(activity);
+            list.setOrientation(LinearLayout.VERTICAL); list.setPadding(24, 20, 24, 20);
+            scroll.addView(list);
+            AlertDialog favDialog = new AlertDialog.Builder(activity).setTitle(R.string.food_fav_title).setView(scroll).setNegativeButton(R.string.food_close_btn, null).create();
+            for (int i = 0; i < arr.length(); i++) {
+                final int idx = i; JSONObject obj = arr.getJSONObject(i);
+                String n = obj.optString("name", activity.getString(R.string.food_default_name)); double port = obj.optDouble("portion", 100);
+                double c100 = obj.optDouble("c100", 0), p100 = obj.optDouble("p100", 0), f100 = obj.optDouble("f100", 0);
+                LinearLayout row = new LinearLayout(activity); row.setOrientation(LinearLayout.HORIZONTAL);
+                Button selectBtn = new Button(activity);
+                String suffix = "bg".equals(Locale.getDefault().getLanguage()) ? "гр. = %.1f гр. въгл." : "g = %.1f g carbs"; selectBtn.setText(String.format(Locale.US, "%s (%.0f " + suffix + ")", n, port, (c100 * port) / 100.0));
+                selectBtn.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+                selectBtn.setOnClickListener(v -> { favDialog.dismiss(); showResultPreview(n, port, c100, p100, f100); });
+                Button delBtn = new Button(activity); delBtn.setText("✕");
+                delBtn.setOnClickListener(v -> { arr.remove(idx); PersistentStore.setString(PREF_FAVORITES, arr.toString()); favDialog.dismiss(); showFavoritesDialog(); });
+                row.addView(selectBtn); row.addView(delBtn); list.addView(row);
+            }
+            favDialog.show();
+        } catch (Exception e) { Toast.makeText(activity, R.string.food_net_error, Toast.LENGTH_SHORT).show(); }
+    }
+}
+

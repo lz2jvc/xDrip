@@ -3,6 +3,7 @@ package com.eveningoutpost.dexdrip;
 import static com.eveningoutpost.dexdrip.Home.startHomeWithExtra;
 
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
@@ -55,6 +56,8 @@ public class PhoneKeypadInputActivity extends BaseActivity {
     private Insulin insulinProfile2 = null;
     private Insulin insulinProfile3 = null;
     private LinearLayout insulinTypesSection = null;
+    private LinearLayout carbsScannerSection = null;
+    private FoodScannerDialog foodScannerDialog = null;
 
     private final boolean multipleInsulins = MultipleInsulins.isEnabled();
 
@@ -94,6 +97,17 @@ public class PhoneKeypadInputActivity extends BaseActivity {
         starButton = (Button) findViewById(R.id.star_button);
         backSpaceButton = (Button) findViewById(R.id.backspace_button);
         insulinTypesSection = (LinearLayout) findViewById(R.id.insulinTypesSection);
+        carbsScannerSection = (LinearLayout) findViewById(R.id.carbsScannerSection);
+        foodScannerDialog = new FoodScannerDialog(this, (carbsGrams, foodSummary) -> {
+            String formatted = String.format(java.util.Locale.US, "%.1f", carbsGrams).replace(".0", "");
+            values.put("carbs", formatted);
+            currenttab = "carbs";
+            updateTab();
+        });
+        findViewById(R.id.btnScanBarcode).setOnClickListener(v -> foodScannerDialog.startBarcodeScan());
+        findViewById(R.id.btnScanAiPhoto).setOnClickListener(v -> foodScannerDialog.startAiPhotoScan()); findViewById(R.id.btnScanAiPhoto).setOnLongClickListener(v -> { foodScannerDialog.showApiKeySetupDialog(); return true; });
+        findViewById(R.id.btnScanFavorites).setOnClickListener(v -> foodScannerDialog.showFavoritesDialog());
+
         multiButton1 = (Button) findViewById(R.id.multi_button1);
         multiButton2 = (Button) findViewById(R.id.multi_button2);
         multiButton3 = (Button) findViewById(R.id.multi_button3);
@@ -450,12 +464,17 @@ public class PhoneKeypadInputActivity extends BaseActivity {
 
         final int offColor = Color.DKGRAY;
         final int onColor = Color.RED;
+        final int basalColor = Color.parseColor("#43A047");
 
         insulintabbutton.setBackgroundColor(offColor);
         carbstabbutton.setBackgroundColor(offColor);
         timetabbutton.setBackgroundColor(offColor);
         bloodtesttabbutton.setBackgroundColor(offColor);
-        insulinTypesSection.setVisibility(multipleInsulins ? View.VISIBLE : View.GONE);
+        insulinTypesSection.setVisibility(multipleInsulins && !"carbs".equals(currenttab.split("-")[0]) ? View.VISIBLE : View.GONE);
+        if (carbsScannerSection != null) {
+         carbsScannerSection.setVisibility("carbs".equals(currenttab.split("-")[0]) ? View.VISIBLE : View.GONE);
+        }
+
         multiButton1.setBackgroundColor(offColor);
         multiButton2.setBackgroundColor(offColor);
         multiButton3.setBackgroundColor(offColor);
@@ -496,11 +515,11 @@ public class PhoneKeypadInputActivity extends BaseActivity {
                     multibutton = currenttab.split("-")[1];
                 switch (multibutton) {
                     case "1":
-                        multiButton1.setBackgroundColor(onColor);
+                        multiButton1.setBackgroundColor(insulinProfile1 != null && insulinProfile1.getMaxEffect() > 360 ? basalColor : onColor);
                         insulinprofile = insulinProfile1.getName();
                         break;
                     case "2":
-                        multiButton2.setBackgroundColor(onColor);
+                        multiButton2.setBackgroundColor(insulinProfile2 != null && insulinProfile2.getMaxEffect() > 360 ? basalColor : onColor);
                         if (insulinProfile2 == null)
                         {
                             currenttab = "insulin-1";
@@ -509,7 +528,7 @@ public class PhoneKeypadInputActivity extends BaseActivity {
                             insulinprofile = insulinProfile2.getName();
                         break;
                     case "3":
-                        multiButton3.setBackgroundColor(onColor);
+                        multiButton3.setBackgroundColor(insulinProfile3 != null && insulinProfile3.getMaxEffect() > 360 ? basalColor : onColor);
                         if (insulinProfile3 == null)
                         {
                             currenttab = "insulin-2";
@@ -575,5 +594,12 @@ public class PhoneKeypadInputActivity extends BaseActivity {
     protected void onPause() {
         PersistentStore.setString(LAST_TAB_STORE, currenttab);
         super.onPause();
+    }
+        @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (foodScannerDialog != null && foodScannerDialog.handleActivityResult(requestCode, resultCode, data)) {
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 }
