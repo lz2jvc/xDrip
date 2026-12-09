@@ -105,7 +105,7 @@ public class PhoneKeypadInputActivity extends BaseActivity {
             updateTab();
         });
         findViewById(R.id.btnScanBarcode).setOnClickListener(v -> foodScannerDialog.startBarcodeScan());
-        findViewById(R.id.btnScanAiPhoto).setOnClickListener(v -> foodScannerDialog.startAiPhotoScan());
+        findViewById(R.id.btnScanAiPhoto).setOnClickListener(v -> foodScannerDialog.startAiPhotoScan()); findViewById(R.id.btnScanAiPhoto).setOnLongClickListener(v -> { foodScannerDialog.showApiKeySetupDialog(); return true; });
         findViewById(R.id.btnScanFavorites).setOnClickListener(v -> foodScannerDialog.showFavoritesDialog());
 
         multiButton1 = (Button) findViewById(R.id.multi_button1);
