@@ -313,7 +313,7 @@ public class FoodScannerDialog {
                 parts.put(new JSONObject().put("inline_data", inlineData));
 
                 JSONObject bodyJson = new JSONObject();
-                bodyJson.put("contents", new JSONArray().put(new JSONObject().put("parts", parts)));
+                bodyJson.put("contents", new JSONArray().put(new JSONObject().put("parts", parts))); bodyJson.put("generationConfig", new JSONObject().put("thinkingConfig", new JSONObject().put("thinkingBudget",
                 String url = "https://generativelanguage.googleapis.com" + "/v1beta/models/" + fetchBestFlashModel(apiKey) + ":generateContent?key=" + apiKey;
                 RequestBody body = RequestBody.create(MediaType.parse("application/json; charset=utf-8"), bodyJson.toString());
                 Request req = new Request.Builder().url(url).post(body).build();
@@ -452,7 +452,7 @@ public class FoodScannerDialog {
             JSONObject item = new JSONObject();
             item.put("name", foodName); item.put("portion", portionGrams);
             item.put("c100", carbsPer100); item.put("p100", protPer100); item.put("f100", fatPer100);
-            arr.put(item);
+            java.util.List<JSONObject> list = new java.util.ArrayList<>(); for (int i = 0; i < arr.length(); i++) list.add(arr.getJSONObject(i)); list.add(item); java.text.Collator col = java.text.Collator.getInstance(); col.setStrength(java.text.Collator.PRIMARY); java.util.Collections.sort(list, (a, b) -> col.compare(a.optString("name", ""), b.optString("name", ""))); arr = new JSONArray(list);
             PersistentStore.setString(PREF_FAVORITES, arr.toString());
             Toast.makeText(activity, R.string.food_fav_saved, Toast.LENGTH_SHORT).show();
         } catch (Exception e) { Toast.makeText(activity, R.string.food_net_error, Toast.LENGTH_SHORT).show(); }
