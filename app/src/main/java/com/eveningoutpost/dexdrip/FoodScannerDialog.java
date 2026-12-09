@@ -235,9 +235,9 @@ public class FoodScannerDialog {
             try {
                 String url = "https://world.openfoodfacts.org/api/v2/product/" + barcode + ".json";
                 Request req = new Request.Builder().url(url).header("User-Agent", "xDrip-FoodScanner/1.0").build();
-                try (Response resp = OkHttpWrapper.getClient().newCall(req).execute()) { if (resp.body() == null) throw new Exception("Empty response");
+                               try (Response resp = OkHttpWrapper.getClient().newCall(req).execute()) {
                     if (resp.body() == null) throw new Exception("Empty response");
-                    JSONObject root = new JSONObject(r2.body().string());
+                    JSONObject root = new JSONObject(resp.body().string());
                     if (root.optInt("status", 0) != 1) {
                         activity.runOnUiThread(() -> Toast.makeText(activity,R.string.food_barcode_not_found, Toast.LENGTH_LONG).show());
                         return;
