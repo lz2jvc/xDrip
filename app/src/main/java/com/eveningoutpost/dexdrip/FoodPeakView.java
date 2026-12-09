@@ -136,7 +136,7 @@ public class FoodPeakView extends View {
         double[] vals = new double[steps + 1];
         for (int i = 0; i <= steps; i++) {
             double t = (maxMinutes * i) / steps;
-            double sigma = (t < peakMinutes) ? (spread * 1.25) : (spread * 1.15);
+            double sigma = (t < peakMinutes) ? (spread * 0.65) : (spread * 1.15);
             double diff = t - peakMinutes;
             double v = Math.exp(-(diff * diff) / (2.0 * sigma * sigma));
             // Плавно зануляване в началото
