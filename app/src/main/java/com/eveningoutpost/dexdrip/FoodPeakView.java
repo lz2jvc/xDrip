@@ -37,7 +37,7 @@ public class FoodPeakView extends View {
         gridPaint.setStrokeWidth(2f);
 
         textPaint.setColor(Color.parseColor("#CCFFFFFF"));
-        textPaint.setTextSize(26f);
+        textPaint.setTextSize(30f);
 
         curvePaint.setStyle(Paint.Style.STROKE);
         curvePaint.setStrokeWidth(6f);
@@ -62,34 +62,44 @@ public class FoodPeakView extends View {
 
         float padLeft = 24f;
         float padRight = 24f;
-        float padTop = 36f;
-        float padBottom = 42f;
+        float padTop = 46f;
+        float padBottom = 46f;
 
         float chartW = w - padLeft - padRight;
         float chartH = h - padTop - padBottom;
 
-        // Хоризонтална основа и вертикални маркери през 1 час (0ч, 1ч, 2ч, 3ч, 4ч)
-        canvas.drawLine(padLeft, padTop + chartH, padLeft + chartW, padTop + chartH, gridPaint);
-        String[] labels = {"0h", "1h", "2h", "3h", "4h"};
-        for (int i = 0; i <= 4; i++) {
-            float x = padLeft + (chartW * i / 4f);
-            canvas.drawLine(x, padTop, x, padTop + chartH, gridPaint);
-            float tw = textPaint.measureText(labels[i]);
-            canvas.drawText(labels[i], x - tw / 2f, h - 10f, textPaint);
-        }
+               canvas.drawLine(padLeft, padTop + chartH, padLeft + chartW, padTop + chartH, gridPaint);
 
         if (carbs <= 0 && protein <= 0 && fat <= 0) {
+            for (int i = 0; i <= 4; i++) {
+                float x = padLeft + (chartW * i / 4f);
+                canvas.drawLine(x, padTop, x, padTop + chartH, gridPaint);
+                String lbl = i + "h";
+                canvas.drawText(lbl, x - textPaint.measureText(lbl) / 2f, h - 10f, textPaint);
+            }
             String empty = getContext().getString(R.string.food_peak_empty);
-            float ew = textPaint.measureText(empty);
-            canvas.drawText(empty, (w - ew) / 2f, padTop + chartH / 2f, textPaint);
+            canvas.drawText(empty, (w - textPaint.measureText(empty)) / 2f, padTop + chartH / 2f, textPaint);
             return;
         }
 
-        // Изчисляване на времето на пика (в минути) и остротата според мазнините и белтъчините
-        // Бързи въглехидрати: пик около 30-40 мин; с мазнини/белтъчини: разтяга се до 90-180 мин
-        double slowFactor = (fat * 1.6) + (protein * 0.7);
+        double slowFactor = (fat * 1.5) + (protein * 0.65);
         double peakMinutes = 35.0 + Math.min(135.0, slowFactor * 2.2);
-        double spread = 25.0 + Math.min(85.0, slowFactor * 1.4);
+        double spread = 24.0 + Math.min(62.0, slowFactor * 0.9);
+
+        double endMinutes = peakMinutes + (2.35 * spread * 1.15);
+        int maxHours = (endMinutes <= 240.0) ? 4 : Math.min(10, (int) Math.ceil(endMinutes / 60.0));
+        double maxMinutes = maxHours * 60.0;
+
+        boolean hideOdd = (chartW / maxHours) < (textPaint.measureText("10h") + 14f);
+        for (int i = 0; i <= maxHours; i++) {
+            float x = padLeft + (chartW * i / (float) maxHours);
+            canvas.drawLine(x, padTop, x, padTop + chartH, gridPaint);
+            if (!hideOdd || i % 2 == 0) {
+                String lbl = i + "h";
+                canvas.drawText(lbl, x - textPaint.measureText(lbl) / 2f, h - 10f, textPaint);
+            }
+        }
+
 
         // Определяне на цвят според скоростта на пика
         int mainColor;
@@ -108,12 +118,13 @@ public class FoodPeakView extends View {
         curvePaint.setColor(mainColor);
         markerPaint.setColor(mainColor);
 
-        // Надпис за очаквания пик горе вляво
-        Paint labelPaint = new Paint(textPaint);
-        labelPaint.setColor(mainColor);
-        labelPaint.setFakeBoldText(true);
-        canvas.drawText(speedLabel, padLeft, 26f, labelPaint);
-
+       // Надпис за очаквания пик горе вляво
+       Paint labelPaint = new Paint(textPaint);
+       labelPaint.setColor(mainColor);
+       labelPaint.setTextSize(36f);
+       labelPaint.setFakeBoldText(true);
+       canvas.drawText(speedLabel, padLeft, 34f, labelPaint);
+        
         // Гаусова/асиметрична крива за 240 минути (4 часа)
         Path curvePath = new Path();
         Path fillPath = new Path();
@@ -125,8 +136,8 @@ public class FoodPeakView extends View {
 
         double[] vals = new double[steps + 1];
         for (int i = 0; i <= steps; i++) {
-            double t = (240.0 * i) / steps;
-            double sigma = (t < peakMinutes) ? (spread * 0.65) : (spread * 1.25);
+            double t = (maxMinutes * i) / steps;
+            double sigma = (t < peakMinutes) ? (spread * 0.65) : (spread * 1.15);
             double diff = t - peakMinutes;
             double v = Math.exp(-(diff * diff) / (2.0 * sigma * sigma));
             // Плавно зануляване в началото
@@ -151,7 +162,7 @@ public class FoodPeakView extends View {
             }
             fillPath.lineTo(x, y);
 
-            if (Math.abs(((240.0 * i) / steps) - peakMinutes) < 2.5) {
+            if (Math.abs(((maxMinutes * i) / steps) - peakMinutes) < (maxMinutes / steps)) {
                 peakX = x;
                 peakY = y;
             }
