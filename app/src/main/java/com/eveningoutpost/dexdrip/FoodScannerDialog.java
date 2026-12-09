@@ -275,7 +275,7 @@ public class FoodScannerDialog {
                         JSONObject m = models.getJSONObject(i);
                         String name = m.optString("name", "").replace("models/", "");
                         String methods = m.optString("supportedGenerationMethods", "");
-                        if (name.contains("flash") && !name.contains("8b") && !name.contains("tts") && !name.contains("audio") && !name.contains("live") && !name.contains("image") && methods.contains("generateContent")) {
+                        if (name.matches("gemini-[0-9.]+-flash") && methods.contains("generateContent")) {
                             best = name;
                         }
                     }
