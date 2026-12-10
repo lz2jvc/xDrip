@@ -2240,6 +2240,6 @@
     <string name="food_total_tab">ОБЩО</string>
     <string name="food_basket_count_fmt">📋 %d продукта ▾</string>
     <string name="food_basket_col_product">Продукт (г)</string>
-    <string name="food_basket_col_macros">В / Б / М</string>
+    <string name="food_basket_col_macros">Въгл. | Белт. | Мазн.</string>
 
 </resources>
