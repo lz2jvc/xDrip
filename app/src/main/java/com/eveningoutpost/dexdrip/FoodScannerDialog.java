@@ -62,8 +62,21 @@ public class FoodScannerDialog {
     private double fatPer100 = 0;
     private double portionGrams = 100;
     private static final String PREF_LAST_UNSAVED = "food_scanner_last_unsaved";
+    private static final String PREF_BASKET_JSON = "food_scanner_basket_json";
     private boolean isSavedInFavs = false;
     private Button favBtnRef;
+
+    public static void clearBasket() {
+        PersistentStore.setString(PREF_BASKET_JSON, "");
+    }
+
+    private JSONArray getBasket() {
+        try {
+            String raw = PersistentStore.getString(PREF_BASKET_JSON);
+            return (raw == null || raw.isEmpty()) ? new JSONArray() : new JSONArray(raw);
+        } catch (Exception e) { return new JSONArray(); }
+    }
+
 
     public static boolean hasLastUnsaved() {
         String raw = PersistentStore.getString(PREF_LAST_UNSAVED);
@@ -379,8 +392,15 @@ public class FoodScannerDialog {
         root.setPadding(36, 28, 36, 20);
         root.setBackgroundColor(Color.parseColor("#1E1E1E"));
         titleView = new TextView(activity);
-        titleView.setText(foodName);
-        titleView.setTextColor(Color.WHITE);
+        int basketCount = getBasket().length();
+        if (basketCount > 0) {
+            titleView.setText(String.format(Locale.US, "📋 ТЕФТЕРЧЕ (%d ПРОДУКТА) ▾", basketCount + 1));
+            titleView.setTextColor(Color.parseColor("#64B5F6"));
+            titleView.setOnClickListener(v -> showBasketDialog());
+        } else {
+            titleView.setText(foodName);
+            titleView.setTextColor(Color.WHITE);
+        }
         titleView.setTextSize(19f);
         titleView.setTypeface(null, Typeface.BOLD);
         root.addView(titleView);
@@ -426,14 +446,28 @@ public class FoodScannerDialog {
         peakView.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 300));
         root.addView(peakView);
 
+               LinearLayout midRow = new LinearLayout(activity);
+        midRow.setOrientation(LinearLayout.HORIZONTAL);
         favBtnRef = new Button(activity);
         refreshFavButton();
+        LinearLayout.LayoutParams mLp1 = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        mLp1.setMargins(0, 0, 8, 0);
+        favBtnRef.setLayoutParams(mLp1);
         favBtnRef.setOnClickListener(v -> {
             if (isSavedInFavs) { currentDialog.dismiss(); showFavoritesDialog(); }
             else saveToFavorites();
         });
-        root.addView(favBtnRef);
-
+        Button addMoreBtn = new Button(activity);
+        addMoreBtn.setText("➕ ДОБАВИ ОЩЕ");
+        addMoreBtn.setBackgroundColor(Color.parseColor("#1976D2"));
+        addMoreBtn.setTextColor(Color.WHITE);
+        LinearLayout.LayoutParams mLp2 = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        mLp2.setMargins(8, 0, 0, 0);
+        addMoreBtn.setLayoutParams(mLp2);
+        addMoreBtn.setOnClickListener(v -> addCurrentToBasket());
+        midRow.addView(favBtnRef);
+        midRow.addView(addMoreBtn);
+        root.addView(midRow);
         LinearLayout actionRow = new LinearLayout(activity);
         actionRow.setOrientation(LinearLayout.HORIZONTAL);
         actionRow.setPadding(0, 16, 0, 0);
@@ -461,11 +495,11 @@ public class FoodScannerDialog {
 
         refreshPreview();
         currentDialog = new AlertDialog.Builder(activity).setView(root).create();
-        cancelBtn.setOnClickListener(v -> currentDialog.dismiss());
+                cancelBtn.setOnClickListener(v -> { clearBasket(); currentDialog.dismiss(); });
         confirmBtn.setOnClickListener(v -> {
-            double fpu = calcFpu((protPer100 * portionGrams) / 100.0, (fatPer100 * portionGrams) / 100.0);
-            double totalC = ((carbsPer100 * portionGrams) / 100.0) + fpu;
-            if (!isSavedInFavs) {
+            double[] sum = getCombinedTotals();
+            double totalC = sum[0] + calcFpu(sum[1], sum[2]);
+            if (!isSavedInFavs && getBasket().length() == 0) {
                 try {
                     JSONObject obj = new JSONObject();
                     obj.put("name", foodName); obj.put("portion", portionGrams);
@@ -473,8 +507,11 @@ public class FoodScannerDialog {
                     PersistentStore.setString(PREF_LAST_UNSAVED, obj.toString());
                 } catch (Exception ignored) {}
             }
+            clearBasket();
             if (listener != null) listener.onCarbsSelected(totalC, foodName);
             currentDialog.dismiss();
+        });
+        currentDialog.show();
         });
 
             currentDialog.show();
