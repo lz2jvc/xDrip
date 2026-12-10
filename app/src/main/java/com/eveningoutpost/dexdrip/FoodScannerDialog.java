@@ -507,7 +507,7 @@ public class FoodScannerDialog {
         actionRow.addView(confirmBtn);
         root.addView(actionRow);
 
-        refreshPreview();
+        refreshPreview(false);
         currentDialog = new AlertDialog.Builder(activity).setView(root).setCancelable(false).create();
         currentDialog.setCanceledOnTouchOutside(false);
         activity.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
