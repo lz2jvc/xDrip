@@ -477,13 +477,31 @@ public class FoodScannerDialog {
             currentDialog.dismiss();
         });
 
+            currentDialog.show();
+    }
+
+    private double calcFpu(double prot, double fat) {
+        double kcal = (prot * 4.0) + (fat * 9.0);
+        return (kcal >= 100.0) ? (kcal / 100.0) * 5.0 : 0.0;
+    }
+
+    private void refreshFavButton() {
+        if (favBtnRef == null) return;
+        favBtnRef.setBackgroundColor(Color.parseColor(isSavedInFavs ? "#EEEEEE" : "#FF9800"));
+        favBtnRef.setTextColor(Color.parseColor(isSavedInFavs ? "#222222" : "#FFFFFF"));
+        favBtnRef.setText(isSavedInFavs ? "✓ ЗАПАЗЕНО • ЛЮБИМИ" : "★ ЗАПАЗИ В ЛЮБИМИ");
+    }
+
     private void refreshPreview() {
         double factor = portionGrams / 100.0;
         double c = carbsPer100 * factor, p = protPer100 * factor, f = fatPer100 * factor;
+        double fpu = calcFpu(p, f);
         portionView.setText(activity.getString(R.string.food_portion_fmt, portionGrams));
-        macrosView.setText(activity.getString(R.string.food_macros_fmt, c, p, f));
-        peakView.setMacros(c, p, f);
+        String baseText = activity.getString(R.string.food_macros_fmt, c, p, f);
+        macrosView.setText(fpu > 0 ? baseText + String.format(Locale.US, " (+%.1f FPU = %.1f)", fpu, c + fpu) : baseText);
+        peakView.setMacros(c + fpu, p, f);
     }
+
 
     private void saveToFavorites() {
         try {
@@ -495,6 +513,10 @@ public class FoodScannerDialog {
             java.util.List<JSONObject> list = new java.util.ArrayList<>(); for (int i = 0; i < arr.length(); i++) list.add(arr.getJSONObject(i)); list.add(item); java.text.Collator col = java.text.Collator.getInstance(); col.setStrength(java.text.Collator.PRIMARY); java.util.Collections.sort(list, (a, b) -> col.compare(a.optString("name", ""), b.optString("name", ""))); arr = new JSONArray(list);
             PersistentStore.setString(PREF_FAVORITES, arr.toString());
             Toast.makeText(activity, R.string.food_fav_saved, Toast.LENGTH_SHORT).show();
+            isSavedInFavs = true;
+            PersistentStore.setString(PREF_LAST_UNSAVED, "");
+            refreshFavButton();
+
         } catch (Exception e) { Toast.makeText(activity, R.string.food_net_error, Toast.LENGTH_SHORT).show(); }
     }
 
@@ -516,8 +538,7 @@ public class FoodScannerDialog {
                 Button selectBtn = new Button(activity);
                 String suffix = "bg".equals(Locale.getDefault().getLanguage()) ? "гр. = %.1f гр. въгл." : "g = %.1f g carbs"; selectBtn.setText(String.format(Locale.US, "%s (%.0f " + suffix + ")", n, port, (c100 * port) / 100.0));
                 selectBtn.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-                isSavedInFavs = true;
-                selectBtn.setOnClickListener(v -> { favDialog.dismiss(); showResultPreview(n, port, c100, p100, f100); });
+                selectBtn.setOnClickListener(v -> { favDialog.dismiss(); isSavedInFavs = true; showResultPreview(n, port, c100, p100, f100); });
                 Button delBtn = new Button(activity); delBtn.setText("✕");
                 delBtn.setOnClickListener(v -> { arr.remove(idx); PersistentStore.setString(PREF_FAVORITES, arr.toString()); favDialog.dismiss(); showFavoritesDialog(); });
                 row.addView(selectBtn); row.addView(delBtn); list.addView(row);
