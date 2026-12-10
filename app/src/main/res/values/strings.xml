@@ -2276,5 +2276,14 @@
     <string name="food_peak_fast">FAST PEAK (~%d min)</string>
     <string name="food_peak_medium">MEDIUM PEAK (~%d min)</string>
     <string name="food_peak_slow">SLOW PEAK (~%d min)</string>
+    <string name="food_saved_fav_btn">✓ SAVED • FAVORITES</string>
+    <string name="food_add_more_btn">➕ ADD MORE</string>
+    <string name="food_basket_title_fmt">📋 NOTEBOOK (%d ITEMS) ▾</string>
+    <string name="food_added_to_basket_fmt">➕ Added to notebook (%d)</string>
+    <string name="food_basket_dialog_title">📋 Notebook (Food List)</string>
+    <string name="food_basket_item_fmt">%1$d. %2$s (%3$.0f g = %4$.1f g carbs)</string>
+    <string name="food_basket_cur_item_fmt">%1$d. %2$s (%3$.0f g = %4$.1f g carbs) [Current]</string>
+    <string name="food_basket_fpu_fmt"> (+%1$.1f FPU = %2$.1f g)</string>
+    <string name="food_basket_total_fmt">TOTAL: %1$.0f g | C: %2$.1f g%3$s | P: %4$.1f g | F: %5$.1f g</string>
 
 </resources>
