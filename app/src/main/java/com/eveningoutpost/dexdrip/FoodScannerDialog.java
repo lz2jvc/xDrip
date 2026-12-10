@@ -199,7 +199,13 @@ public class FoodScannerDialog {
         keyDialog.show();
     }
 
-    private void launchCamera() {
+        private void launchCamera() {
+        if (androidx.core.content.ContextCompat.checkSelfPermission(activity, android.Manifest.permission.CAMERA)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            androidx.core.app.ActivityCompat.requestPermissions(activity,
+                    new String[]{android.Manifest.permission.CAMERA}, REQ_FOOD_PHOTO);
+            return;
+        }
         try {
             Intent camIntent = new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
             activity.startActivityForResult(camIntent, REQ_FOOD_PHOTO);
