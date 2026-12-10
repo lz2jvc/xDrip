@@ -426,10 +426,13 @@ public class FoodScannerDialog {
         peakView.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 300));
         root.addView(peakView);
 
-                Button favBtn = new Button(activity);
-        favBtn.setText(activity.getString(R.string.food_save_fav_btn));
-        favBtn.setOnClickListener(v -> saveToFavorites());
-        root.addView(favBtn);
+        favBtnRef = new Button(activity);
+        refreshFavButton();
+        favBtnRef.setOnClickListener(v -> {
+            if (isSavedInFavs) { currentDialog.dismiss(); showFavoritesDialog(); }
+            else saveToFavorites();
+        });
+        root.addView(favBtnRef);
 
         LinearLayout actionRow = new LinearLayout(activity);
         actionRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -445,6 +448,7 @@ public class FoodScannerDialog {
 
         Button confirmBtn = new Button(activity);
         confirmBtn.setText(activity.getString(R.string.food_fill_xdrip_btn));
+        confirmBtn.setAllCaps(false);
         confirmBtn.setBackgroundColor(Color.parseColor("#2E7D32"));
         confirmBtn.setTextColor(Color.WHITE);
         LinearLayout.LayoutParams btnLp2 = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
@@ -459,11 +463,20 @@ public class FoodScannerDialog {
         currentDialog = new AlertDialog.Builder(activity).setView(root).create();
         cancelBtn.setOnClickListener(v -> currentDialog.dismiss());
         confirmBtn.setOnClickListener(v -> {
-            if (listener != null) listener.onCarbsSelected((carbsPer100 * portionGrams) / 100.0, foodName);
+            double fpu = calcFpu((protPer100 * portionGrams) / 100.0, (fatPer100 * portionGrams) / 100.0);
+            double totalC = ((carbsPer100 * portionGrams) / 100.0) + fpu;
+            if (!isSavedInFavs) {
+                try {
+                    JSONObject obj = new JSONObject();
+                    obj.put("name", foodName); obj.put("portion", portionGrams);
+                    obj.put("c100", carbsPer100); obj.put("p100", protPer100); obj.put("f100", fatPer100);
+                    PersistentStore.setString(PREF_LAST_UNSAVED, obj.toString());
+                } catch (Exception ignored) {}
+            }
+            if (listener != null) listener.onCarbsSelected(totalC, foodName);
             currentDialog.dismiss();
         });
-        currentDialog.show();
-    }
+
     private void refreshPreview() {
         double factor = portionGrams / 100.0;
         double c = carbsPer100 * factor, p = protPer100 * factor, f = fatPer100 * factor;
