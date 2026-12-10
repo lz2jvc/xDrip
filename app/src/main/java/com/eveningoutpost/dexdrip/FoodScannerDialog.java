@@ -277,7 +277,7 @@ public class FoodScannerDialog {
                     double f = nutr != null ? nutr.optDouble("fat_100g", 0) : 0;
 
                     final String finalName = name;
-                    activity.runOnUiThread(() -> showResultPreview(finalName, 100, c, p, f));
+                    activity.runOnUiThread(() -> { isSavedInFavs = false; showResultPreview(finalName, 100, c, p, f); });
                 }
             } catch (Exception e) {
                 activity.runOnUiThread(() -> Toast.makeText(activity, R.string.food_net_error, Toast.LENGTH_SHORT).show());
@@ -358,7 +358,7 @@ public class FoodScannerDialog {
                     double c100 = res.optDouble("carbs_100g", 0);
                     double p100 = res.optDouble("protein_100g", 0);
                     double f100 = res.optDouble("fat_100g", 0);
-
+                    isSavedInFavs = false;
                     activity.runOnUiThread(() -> { pd.dismiss(); activity.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); showResultPreview(name, portion, c100, p100, f100); });
                 }
             } catch (Exception e) {
@@ -503,6 +503,7 @@ public class FoodScannerDialog {
                 Button selectBtn = new Button(activity);
                 String suffix = "bg".equals(Locale.getDefault().getLanguage()) ? "гр. = %.1f гр. въгл." : "g = %.1f g carbs"; selectBtn.setText(String.format(Locale.US, "%s (%.0f " + suffix + ")", n, port, (c100 * port) / 100.0));
                 selectBtn.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+                isSavedInFavs = true;
                 selectBtn.setOnClickListener(v -> { favDialog.dismiss(); showResultPreview(n, port, c100, p100, f100); });
                 Button delBtn = new Button(activity); delBtn.setText("✕");
                 delBtn.setOnClickListener(v -> { arr.remove(idx); PersistentStore.setString(PREF_FAVORITES, arr.toString()); favDialog.dismiss(); showFavoritesDialog(); });
