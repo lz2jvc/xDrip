@@ -2203,7 +2203,7 @@
     <string name="food_cancel_btn">Отказ</string>
     <string name="food_close_btn">Затвори</string>
     <string name="food_save_btn">Запази</string>
-    <string name="food_fill_xdrip_btn">ПОПЪЛНИ В xDRIP</string>
+    <string name="food_fill_xdrip_btn">ПОПЪЛНИ В xDrip</string>
     <string name="food_save_fav_btn">★ Запази в Любими</string>
     <string name="food_fav_title">Любими храни</string>
     <string name="food_fav_empty">Списъкът Любими е празен. Сканирайте храна и натиснете ★ Запази.</string>
