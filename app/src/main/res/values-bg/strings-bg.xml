@@ -2245,5 +2245,6 @@
     <string name="food_col_fat">Мазн.</string>
     <string name="food_basket_name_fmt">%1$d. %2$s (%3$.0f гр.)</string>
     <string name="food_basket_total_lbl_fmt">ОБЩО (%.0f гр.)</string>
+    <string name="food_basket_fpu_note_fmt">+%1$.1f FPU (мазн./белт. коеф.) = %2$.1f гр.</string>
 
 </resources>
