@@ -480,7 +480,7 @@ public class FoodScannerDialog {
         addMoreBtn.setPadding(8, 2, 8, 2);
         addMoreBtn.setBackgroundColor(Color.parseColor("#1976D2"));
         addMoreBtn.setTextColor(Color.WHITE);
-        LinearLayout.LayoutParams mLp2 = new LinearLayout.LayoutParams(0, 130, 1f);
+        LinearLayout.LayoutParams mLp2 = new LinearLayout.LayoutParams(0, 145, 1f);
         mLp2.setMargins(8, 0, 0, 0);
         addMoreBtn.setLayoutParams(mLp2);
         addMoreBtn.setOnClickListener(v -> addCurrentToBasket());
