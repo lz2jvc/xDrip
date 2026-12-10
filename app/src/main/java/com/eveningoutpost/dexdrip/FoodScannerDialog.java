@@ -604,6 +604,8 @@ public class FoodScannerDialog {
             totTv.setText(activity.getString(R.string.food_basket_total_fmt, sum[3], sum[0], fpuStr, sum[1], sum[2]));
             list.addView(totTv);
             dlg.show();
+            Button clearBtn = dlg.getButton(AlertDialog.BUTTON_NEUTRAL);
+            if (clearBtn != null) clearBtn.setTextColor(Color.parseColor("#EF5350"));
         } catch (Exception ignored) {}
     }
 
