@@ -2230,7 +2230,7 @@
     <string name="food_saved_fav_btn">✓ ЗАПАЗЕНО • ЛЮБИМИ</string>
     <string name="food_add_more_btn">+ ДОБАВИ ОЩЕ</string>
     <string name="food_basket_title_fmt">📋 ТЕФТЕРЧЕ (%d ПРОДУКТА) ▾</string>
-    <string name="food_added_to_basket_fmt">➕ Добавено в тефтерчето (%d)</string>
+    <string name="food_added_to_basket_fmt">+ Добавено в тефтерчето (%d)</string>
     <string name="food_basket_dialog_title">📋 Тефтерче (Списък храни)</string>
     <string name="food_basket_item_fmt">%1$d. %2$s (%3$.0f г = %4$.1f г въгл.)</string>
     <string name="food_basket_cur_item_fmt">%1$d. %2$s (%3$.0f г = %4$.1f г въгл.) [Текущ]</string>
