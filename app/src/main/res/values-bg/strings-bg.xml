@@ -2236,5 +2236,6 @@
     <string name="food_basket_cur_item_fmt">%1$d. %2$s (%3$.0f г = %4$.1f г въгл.) [Текущ]</string>
     <string name="food_basket_fpu_fmt"> (+%1$.1f FPU = %2$.1f г)</string>
     <string name="food_basket_total_fmt">ОБЩО: %1$.0f г | В: %2$.1f г%3$s | Б: %4$.1f г | М: %5$.1f г</string>
+    <string name="food_basket_clear_all_btn">🗑️ ИЗЧИСТИ ТЕФТЕРА</string>
 
 </resources>
