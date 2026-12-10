@@ -660,6 +660,9 @@ public class FoodScannerDialog {
                     tvV.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.55f));
                     row.addView(tvV);
                 }
+                    Button del = new Button(activity); del.setText("✕"); del.setPadding(0, 0, 0, 0);
+                    del.setLayoutParams(new LinearLayout.LayoutParams(90, 90));
+                    del.setOnClickListener(v -> {
                     dlg.dismiss(); currentDialog.dismiss();
                     if (isLast) {
                         JSONObject prev = arr.optJSONObject(arr.length() - 1);
