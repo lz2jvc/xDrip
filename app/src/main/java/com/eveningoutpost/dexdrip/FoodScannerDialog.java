@@ -570,8 +570,14 @@ public class FoodScannerDialog {
             LinearLayout list = new LinearLayout(activity);
             list.setOrientation(LinearLayout.VERTICAL); list.setPadding(24, 20, 24, 20);
             scroll.addView(list);
-            AlertDialog dlg = new AlertDialog.Builder(activity).setTitle(R.string.food_basket_dialog_title)
-                    .setView(scroll).setPositiveButton(R.string.food_close_btn, null).create();
+             AlertDialog dlg = new AlertDialog.Builder(activity).setTitle(R.string.food_basket_dialog_title)
+                    .setView(scroll)
+                    .setNeutralButton(R.string.food_basket_clear_all_btn, (d, w) -> {
+                        clearBasket(); currentDialog.dismiss();
+                        showResultPreview(foodName, portionGrams, carbsPer100, protPer100, fatPer100);
+                    })
+                    .setPositiveButton(R.string.food_close_btn, null).create();
+
             for (int i = 0; i < arr.length(); i++) {
                 final int idx = i; JSONObject o = arr.getJSONObject(i);
                 double pt = o.optDouble("portion", 0), cb = (o.optDouble("c100", 0) * pt) / 100.0;
