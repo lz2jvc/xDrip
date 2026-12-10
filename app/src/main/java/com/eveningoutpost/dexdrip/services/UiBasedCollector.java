@@ -435,7 +435,7 @@ public class UiBasedCollector extends NotificationListenerService {
             val grace = DexCollectionType.getCurrentSamplePeriod() * 4;
             val recentbt = msSince(lastReadingTimestamp) < grace;
             val dedupe = (!recentbt && isDifferentToLast(mgdl)) ? Constants.SECOND_IN_MS * 10
-                    : DexCollectionType.getCurrentDeduplicationPeriod();
+                    : Constants.MINUTE_IN_MS * 2;
             val period = recentbt ? grace : dedupe;
             val existing = BgReading.getForPreciseTimestamp(timestamp, period, false);
             if (existing == null) {
@@ -448,6 +448,7 @@ public class UiBasedCollector extends NotificationListenerService {
                     if (bgr != null) {
                         bgr.find_slope();
                         bgr.noRawWillBeAvailable();
+                        bgr.noise = "1";
                         bgr.injectDisplayGlucose(BestGlucose.getDisplayGlucose());
                         return true;
                     }
