@@ -2287,5 +2287,8 @@
     <string name="food_basket_total_fmt">TOTAL: %1$.0f g | C: %2$.1f g%3$s | P: %4$.1f g | F: %5$.1f g</string>
     <string name="food_basket_clear_all_btn">🗑️ CLEAR NOTEBOOK</string>
     <string name="food_total_tab">TOTAL</string>
+    <string name="food_basket_count_fmt">📋 %d items ▾</string>
+    <string name="food_basket_col_product">Product (g)</string>
+    <string name="food_basket_col_macros">C / P / F</string>
 
 </resources>
