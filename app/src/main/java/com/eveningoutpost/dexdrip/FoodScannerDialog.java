@@ -404,7 +404,7 @@ public class FoodScannerDialog {
         titleView.setTypeface(null, Typeface.BOLD);
         topRow.addView(titleView);
         if (bCount > 0) {
-            titleView.setText(String.format(Locale.US, "📋 (%d) ▾", bCount + 1));
+            titleView.setText(activity.getString(R.string.food_basket_count_fmt, bCount + 1));
             titleView.setTextColor(Color.parseColor("#64B5F6"));
             titleView.setOnClickListener(v -> showBasketDialog());
         } else {
