@@ -466,7 +466,7 @@ public class FoodScannerDialog {
         favBtnRef.setTextSize(13f);
         favBtnRef.setPadding(8, 2, 8, 2);
         refreshFavButton();
-        LinearLayout.LayoutParams mLp1 = new LinearLayout.LayoutParams(0, 130, 1f);
+        LinearLayout.LayoutParams mLp1 = new LinearLayout.LayoutParams(0, 145, 1f);
         mLp1.setMargins(0, 0, 8, 0);
         favBtnRef.setLayoutParams(mLp1);
         favBtnRef.setOnClickListener(v -> {
@@ -479,7 +479,7 @@ public class FoodScannerDialog {
         addMoreBtn.setPadding(8, 2, 8, 2);
         addMoreBtn.setBackgroundColor(Color.parseColor("#1976D2"));
         addMoreBtn.setTextColor(Color.WHITE);
-        LinearLayout.LayoutParams mLp2 = new LinearLayout.LayoutParams(0, 130, 1f);
+        LinearLayout.LayoutParams mLp2 = new LinearLayout.LayoutParams(0, 145, 1f);
         mLp2.setMargins(8, 0, 0, 0);
         addMoreBtn.setLayoutParams(mLp2);
         addMoreBtn.setOnClickListener(v -> addCurrentToBasket());
@@ -681,12 +681,30 @@ public class FoodScannerDialog {
             list.addView(boldLine);
 
             double[] sum = getCombinedTotals(); double fpu = calcFpu(sum[1], sum[2]);
-            TextView totTv = new TextView(activity); totTv.setTextColor(Color.BLACK);
-            totTv.setTextSize(15f); totTv.setTypeface(null, Typeface.BOLD); totTv.setPadding(4, 14, 4, 4);
-            String fpuStr = fpu > 0 ? activity.getString(R.string.food_basket_fpu_fmt, fpu, sum[0] + fpu) : "";
-            totTv.setText(activity.getString(R.string.food_basket_total_fmt, sum[3], sum[0], fpuStr, sum[1], sum[2]));
-            list.addView(totTv);
-
+            double[] sum = getCombinedTotals();
+            LinearLayout tRow = new LinearLayout(activity);
+            tRow.setOrientation(LinearLayout.HORIZONTAL);
+            tRow.setPadding(4, 14, 4, 4);
+            TextView tLbl = new TextView(activity);
+            tLbl.setTextColor(Color.BLACK);
+            tLbl.setTextSize(14f);
+            tLbl.setTypeface(null, Typeface.BOLD);
+            tLbl.setText(activity.getString(R.string.food_basket_total_lbl_fmt, sum[3]));
+            tLbl.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.5f));
+            tRow.addView(tLbl);
+            double[] tVals = {sum[0], sum[1], sum[2]};
+            for (double v : tVals) {
+                TextView tv = new TextView(activity);
+                tv.setTextColor(Color.BLACK);
+                tv.setTextSize(14f);
+                tv.setTypeface(null, Typeface.BOLD);
+                tv.setText(String.format(Locale.US, "%.1f", v));
+                tv.setGravity(Gravity.CENTER);
+                tv.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.55f));
+                tRow.addView(tv);
+            }
+            TextView tPad = new TextView(activity); tPad.setLayoutParams(new LinearLayout.LayoutParams(90, LinearLayout.LayoutParams.WRAP_CONTENT));
+            tRow.addView(tPad); list.addView(tRow);
             dlg.show();
             if (dlg.getWindow() != null) dlg.getWindow().setLayout((int) (activity.getResources().getDisplayMetrics().widthPixels * 0.95), android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
             Button clearBtn = dlg.getButton(AlertDialog.BUTTON_NEUTRAL);
