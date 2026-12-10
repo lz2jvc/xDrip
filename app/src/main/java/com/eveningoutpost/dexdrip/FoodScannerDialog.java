@@ -64,6 +64,8 @@ public class FoodScannerDialog {
     private static final String PREF_LAST_UNSAVED = "food_scanner_last_unsaved";
     private static final String PREF_BASKET_JSON = "food_scanner_basket_json";
     private boolean isSavedInFavs = false;
+    private boolean isTotalMode = false;
+    private TextView itemModeView, totalModeView;
     private Button favBtnRef;
 
     public static void clearBasket() {
@@ -391,19 +393,36 @@ public class FoodScannerDialog {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(36, 28, 36, 20);
         root.setBackgroundColor(Color.parseColor("#1E1E1E"));
+        LinearLayout topRow = new LinearLayout(activity);
+        topRow.setOrientation(LinearLayout.HORIZONTAL);
+        topRow.setGravity(Gravity.CENTER_VERTICAL);
         titleView = new TextView(activity);
-        int basketCount = getBasket().length();
-               if (basketCount > 0) {
-            titleView.setText(activity.getString(R.string.food_basket_title_fmt, basketCount + 1));
+        int bCount = getBasket().length();
+        titleView.setSingleLine(true);
+        titleView.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        titleView.setTextSize(17f);
+        titleView.setTypeface(null, Typeface.BOLD);
+        topRow.addView(titleView);
+        if (bCount > 0) {
+            titleView.setText(String.format(Locale.US, "📋 (%d) ▾", bCount + 1));
             titleView.setTextColor(Color.parseColor("#64B5F6"));
             titleView.setOnClickListener(v -> showBasketDialog());
         } else {
             titleView.setText(foodName);
             titleView.setTextColor(Color.WHITE);
         }
-        titleView.setTextSize(19f);
-        titleView.setTypeface(null, Typeface.BOLD);
-        root.addView(titleView);
+                final boolean[] totalMode = {false};
+        if (bCount > 0) {
+            TextView numTab = new TextView(activity), totTab = new TextView(activity);
+            numTab.setText("#" + (bCount + 1)); numTab.setTextSize(16f); numTab.setTypeface(null, Typeface.BOLD);
+            numTab.setPadding(18, 6, 18, 6); numTab.setTextColor(Color.YELLOW);
+            totTab.setText("ОБЩО"); totTab.setTextSize(16f); totTab.setTypeface(null, Typeface.BOLD);
+            totTab.setPadding(18, 6, 18, 6); totTab.setTextColor(Color.LTGRAY);
+            numTab.setOnClickListener(v -> { totalMode[0] = false; numTab.setTextColor(Color.YELLOW); totTab.setTextColor(Color.LTGRAY); refreshPreview(false); });
+            totTab.setOnClickListener(v -> { totalMode[0] = true; totTab.setTextColor(Color.YELLOW); numTab.setTextColor(Color.LTGRAY); refreshPreview(true); });
+            topRow.addView(numTab); topRow.addView(totTab);
+        }
+        root.addView(topRow);
 
         LinearLayout portionRow = new LinearLayout(activity);
         portionRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -413,26 +432,21 @@ public class FoodScannerDialog {
         Button minusBtn = new Button(activity);
         minusBtn.setText("-10 g");
         minusBtn.setOnClickListener(v -> {
-            portionGrams = Math.max(5, portionGrams - 10);
-            refreshPreview();
+            if (totalMode[0]) scaleAllPortions(-10);
+            else portionGrams = Math.max(5, portionGrams - 10);
+            refreshPreview(totalMode[0]);
         });
-
         portionView = new TextView(activity);
-        portionView.setTextColor(Color.YELLOW);
-        portionView.setTextSize(18f);
-        portionView.setTypeface(null, Typeface.BOLD);
-        portionView.setPadding(24, 0, 24, 0);
-
+        portionView.setTextColor(Color.YELLOW); portionView.setTextSize(18f);
+        portionView.setTypeface(null, Typeface.BOLD); portionView.setPadding(24, 0, 24, 0);
         Button plusBtn = new Button(activity);
         plusBtn.setText("+10 g");
         plusBtn.setOnClickListener(v -> {
-            portionGrams += 10;
-            refreshPreview();
+            if (totalMode[0]) scaleAllPortions(10);
+            else portionGrams += 10;
+            refreshPreview(totalMode[0]);
         });
-
-        portionRow.addView(minusBtn);
-        portionRow.addView(portionView);
-        portionRow.addView(plusBtn);
+        portionRow.addView(minusBtn); portionRow.addView(portionView); portionRow.addView(plusBtn);
         root.addView(portionRow);
 
         macrosView = new TextView(activity);
@@ -450,7 +464,7 @@ public class FoodScannerDialog {
         midRow.setOrientation(LinearLayout.HORIZONTAL);
         favBtnRef = new Button(activity);
         refreshFavButton();
-        LinearLayout.LayoutParams mLp1 = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        LinearLayout.LayoutParams mLp1 = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
         mLp1.setMargins(0, 0, 8, 0);
         favBtnRef.setLayoutParams(mLp1);
         favBtnRef.setOnClickListener(v -> {
@@ -461,7 +475,7 @@ public class FoodScannerDialog {
         addMoreBtn.setText(activity.getString(R.string.food_add_more_btn));
         addMoreBtn.setBackgroundColor(Color.parseColor("#1976D2"));
         addMoreBtn.setTextColor(Color.WHITE);
-        LinearLayout.LayoutParams mLp2 = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        LinearLayout.LayoutParams mLp2 = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
         mLp2.setMargins(8, 0, 0, 0);
         addMoreBtn.setLayoutParams(mLp2);
         addMoreBtn.setOnClickListener(v -> addCurrentToBasket());
@@ -494,7 +508,10 @@ public class FoodScannerDialog {
         root.addView(actionRow);
 
         refreshPreview();
-        currentDialog = new AlertDialog.Builder(activity).setView(root).create();
+        currentDialog = new AlertDialog.Builder(activity).setView(root).setCancelable(false).create();
+        currentDialog.setCanceledOnTouchOutside(false);
+        activity.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        currentDialog.setOnDismissListener(d -> activity.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON));
                 cancelBtn.setOnClickListener(v -> { clearBasket(); currentDialog.dismiss(); });
         confirmBtn.setOnClickListener(v -> {
             double[] sum = getCombinedTotals();
