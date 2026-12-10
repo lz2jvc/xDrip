@@ -2293,4 +2293,6 @@
     <string name="food_col_prot">Prot.</string>
     <string name="food_col_fat">Fat</string>
     <string name="food_basket_name_fmt">%1$d. %2$s (%3$.0f g)</string>
+    <string name="food_basket_total_lbl_fmt">TOTAL (%.0f g)</string>
+
 </resources>
