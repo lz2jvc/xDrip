@@ -460,11 +460,13 @@ public class FoodScannerDialog {
         peakView.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 300));
         root.addView(peakView);
 
-               LinearLayout midRow = new LinearLayout(activity);
+            LinearLayout midRow = new LinearLayout(activity);
         midRow.setOrientation(LinearLayout.HORIZONTAL);
         favBtnRef = new Button(activity);
+        favBtnRef.setTextSize(13f);
+        favBtnRef.setPadding(8, 2, 8, 2);
         refreshFavButton();
-        LinearLayout.LayoutParams mLp1 = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
+        LinearLayout.LayoutParams mLp1 = new LinearLayout.LayoutParams(0, 115, 1f);
         mLp1.setMargins(0, 0, 8, 0);
         favBtnRef.setLayoutParams(mLp1);
         favBtnRef.setOnClickListener(v -> {
@@ -473,15 +475,18 @@ public class FoodScannerDialog {
         });
         Button addMoreBtn = new Button(activity);
         addMoreBtn.setText(activity.getString(R.string.food_add_more_btn));
+        addMoreBtn.setTextSize(13f);
+        addMoreBtn.setPadding(8, 2, 8, 2);
         addMoreBtn.setBackgroundColor(Color.parseColor("#1976D2"));
         addMoreBtn.setTextColor(Color.WHITE);
-        LinearLayout.LayoutParams mLp2 = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
+        LinearLayout.LayoutParams mLp2 = new LinearLayout.LayoutParams(0, 115, 1f);
         mLp2.setMargins(8, 0, 0, 0);
         addMoreBtn.setLayoutParams(mLp2);
         addMoreBtn.setOnClickListener(v -> addCurrentToBasket());
         midRow.addView(favBtnRef);
         midRow.addView(addMoreBtn);
         root.addView(midRow);
+
         LinearLayout actionRow = new LinearLayout(activity);
         actionRow.setOrientation(LinearLayout.HORIZONTAL);
         actionRow.setPadding(0, 16, 0, 0);
@@ -559,11 +564,17 @@ public class FoodScannerDialog {
         } catch (Exception ignored) {}
     }
 
-    private void refreshPreview(boolean isTotal) {
-        double[] sum = getCombinedTotals();
-        double c = sum[0], p = sum[1], f = sum[2];
+        private void refreshPreview(boolean isTotal) {
+        double c, p, f, w;
+        if (isTotal) {
+            double[] sum = getCombinedTotals();
+            c = sum[0]; p = sum[1]; f = sum[2]; w = sum[3];
+        } else {
+            double factor = portionGrams / 100.0;
+            c = carbsPer100 * factor; p = protPer100 * factor; f = fatPer100 * factor; w = portionGrams;
+        }
         double fpu = calcFpu(p, f);
-        portionView.setText(activity.getString(R.string.food_portion_fmt, isTotal ? sum[3] : portionGrams));
+        portionView.setText(activity.getString(R.string.food_portion_fmt, w));
         String baseText = activity.getString(R.string.food_macros_fmt, c, p, f);
         macrosView.setText(fpu > 0 ? baseText + String.format(Locale.US, " (+%.1f FPU = %.1f)", fpu, c + fpu) : baseText);
         peakView.setMacros(c + fpu, p, f);
@@ -595,48 +606,80 @@ public class FoodScannerDialog {
             currentDialog.dismiss();
         } catch (Exception ignored) {}
     }
-
-       private void showBasketDialog() {
+           private void showBasketDialog() {
         try {
             JSONArray arr = getBasket();
             ScrollView scroll = new ScrollView(activity);
             LinearLayout list = new LinearLayout(activity);
-            list.setOrientation(LinearLayout.VERTICAL); list.setPadding(24, 20, 24, 20);
+            list.setOrientation(LinearLayout.VERTICAL); list.setPadding(20, 16, 20, 16);
             scroll.addView(list);
             AlertDialog dlg = new AlertDialog.Builder(activity).setCancelable(false).setTitle(R.string.food_basket_dialog_title)
                     .setView(scroll)
                     .setNeutralButton(R.string.food_basket_clear_all_btn, (d, w) -> {
                         clearBasket(); currentDialog.dismiss();
-                        showResultPreview(foodName, portionGrams, carbsPer100, protPer100, fatPer100);
                     })
                     .setPositiveButton(R.string.food_close_btn, null).create();
+            LinearLayout hdr = new LinearLayout(activity); hdr.setOrientation(LinearLayout.HORIZONTAL); hdr.setPadding(4, 4, 4, 10);
+            TextView h1 = new TextView(activity); h1.setText(R.string.food_basket_col_product); h1.setTextColor(Color.DKGRAY); h1.setTypeface(null, Typeface.BOLD);
+            h1.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.3f));
+            TextView h2 = new TextView(activity); h2.setText(R.string.food_basket_col_macros); h2.setTextColor(Color.DKGRAY); h2.setTypeface(null, Typeface.BOLD);
+            h2.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.1f));
+            TextView h3 = new TextView(activity); h3.setText("   ");
+            hdr.addView(h1); hdr.addView(h2); hdr.addView(h3); list.addView(hdr);
+            int totalItems = arr.length() + 1;
+            for (int i = 0; i < totalItems; i++) {
+                final int idx = i;
+                boolean isLast = (i == arr.length());
+                JSONObject o = isLast ? null : arr.getJSONObject(i);
+                String nm = isLast ? foodName : o.optString("name", "");
+                double pt = isLast ? portionGrams : o.optDouble("portion", 0);
+                double cb = ((isLast ? carbsPer100 : o.optDouble("c100", 0)) * pt) / 100.0;
+                double pr = ((isLast ? protPer100 : o.optDouble("p100", 0)) * pt) / 100.0;
+                double ft = ((isLast ? fatPer100 : o.optDouble("f100", 0)) * pt) / 100.0;
 
-            for (int i = 0; i < arr.length(); i++) {
-                final int idx = i; JSONObject o = arr.getJSONObject(i);
-                double pt = o.optDouble("portion", 0), cb = (o.optDouble("c100", 0) * pt) / 100.0;
+                View line = new View(activity); line.setBackgroundColor(Color.LTGRAY);
+                line.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 2));
+                list.addView(line);
+
                 LinearLayout row = new LinearLayout(activity); row.setOrientation(LinearLayout.HORIZONTAL);
-                TextView tv = new TextView(activity); tv.setTextColor(Color.BLACK); tv.setTextSize(15f);
-                tv.setText(activity.getString(R.string.food_basket_item_fmt, i + 1, o.optString("name", ""), pt, cb));
-                tv.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-                Button del = new Button(activity); del.setText("✕");
+                row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(4, 12, 4, 12);
+                TextView tvName = new TextView(activity); tvName.setTextColor(Color.BLACK); tvName.setTextSize(14f);
+                tvName.setText(String.format(Locale.US, "%d. %s (%.0f г)", i + 1, nm, pt));
+                
+                tvName.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.3f));
+                TextView tvMac = new TextView(activity); tvMac.setTextColor(Color.BLACK); tvMac.setTextSize(14f);
+                tvMac.setText(String.format(Locale.US, "%.1f | %.1f | %.1f", cb, pr, ft));
+                tvMac.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.1f));
+
+                Button del = new Button(activity); del.setText("✕"); del.setPadding(0, 0, 0, 0);
+                del.setLayoutParams(new LinearLayout.LayoutParams(90, 90));
                 del.setOnClickListener(v -> {
-                    arr.remove(idx); PersistentStore.setString(PREF_BASKET_JSON, arr.toString());
                     dlg.dismiss(); currentDialog.dismiss();
-                    showResultPreview(foodName, portionGrams, carbsPer100, protPer100, fatPer100);
+                    if (isLast) {
+                        JSONObject prev = arr.optJSONObject(arr.length() - 1);
+                        arr.remove(arr.length() - 1); PersistentStore.setString(PREF_BASKET_JSON, arr.toString());
+                        if (prev != null) showResultPreview(prev.optString("name", ""), prev.optDouble("portion", 100), prev.optDouble("c100", 0), prev.optDouble("p100", 0), prev.optDouble("f100", 0));
+                    } else {
+                        arr.remove(idx); PersistentStore.setString(PREF_BASKET_JSON, arr.toString());
+                        showResultPreview(foodName, portionGrams, carbsPer100, protPer100, fatPer100);
+                    }
                 });
-                row.addView(tv); row.addView(del); list.addView(row);
+                row.addView(tvName); row.addView(tvMac); row.addView(del); list.addView(row);
             }
-            TextView curTv = new TextView(activity); curTv.setTextColor(Color.BLACK); curTv.setTextSize(15f);
-            curTv.setText(activity.getString(R.string.food_basket_cur_item_fmt,
-                    arr.length() + 1, foodName, portionGrams, (carbsPer100 * portionGrams) / 100.0));
-            list.addView(curTv);
+
+            View boldLine = new View(activity); boldLine.setBackgroundColor(Color.DKGRAY);
+            boldLine.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 4));
+            list.addView(boldLine);
+
             double[] sum = getCombinedTotals(); double fpu = calcFpu(sum[1], sum[2]);
             TextView totTv = new TextView(activity); totTv.setTextColor(Color.BLACK);
-            totTv.setTextSize(16f); totTv.setTypeface(null, Typeface.BOLD); totTv.setPadding(0, 16, 0, 0);
+            totTv.setTextSize(15f); totTv.setTypeface(null, Typeface.BOLD); totTv.setPadding(4, 14, 4, 4);
             String fpuStr = fpu > 0 ? activity.getString(R.string.food_basket_fpu_fmt, fpu, sum[0] + fpu) : "";
             totTv.setText(activity.getString(R.string.food_basket_total_fmt, sum[3], sum[0], fpuStr, sum[1], sum[2]));
             list.addView(totTv);
+
             dlg.show();
+            if (dlg.getWindow() != null) dlg.getWindow().setLayout((int) (activity.getResources().getDisplayMetrics().widthPixels * 0.95), android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
             Button clearBtn = dlg.getButton(AlertDialog.BUTTON_NEUTRAL);
             if (clearBtn != null) clearBtn.setTextColor(Color.parseColor("#EF5350"));
         } catch (Exception ignored) {}
