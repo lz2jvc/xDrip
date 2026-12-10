@@ -2285,5 +2285,6 @@
     <string name="food_basket_cur_item_fmt">%1$d. %2$s (%3$.0f g = %4$.1f g carbs) [Current]</string>
     <string name="food_basket_fpu_fmt"> (+%1$.1f FPU = %2$.1f g)</string>
     <string name="food_basket_total_fmt">TOTAL: %1$.0f g | C: %2$.1f g%3$s | P: %4$.1f g | F: %5$.1f g</string>
+    <string name="food_basket_clear_all_btn">🗑️ CLEAR NOTEBOOK</string>
 
 </resources>
