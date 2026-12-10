@@ -106,7 +106,14 @@ public class PhoneKeypadInputActivity extends BaseActivity {
         });
         findViewById(R.id.btnScanBarcode).setOnClickListener(v -> foodScannerDialog.startBarcodeScan());
         findViewById(R.id.btnScanAiPhoto).setOnClickListener(v -> foodScannerDialog.startAiPhotoScan()); findViewById(R.id.btnScanAiPhoto).setOnLongClickListener(v -> { foodScannerDialog.showApiKeySetupDialog(); return true; });
-        findViewById(R.id.btnScanFavorites).setOnClickListener(v -> foodScannerDialog.showFavoritesDialog());
+        Button favScanBtn = findViewById(R.id.btnScanFavorites);
+        favScanBtn.setOnClickListener(v -> foodScannerDialog.showFavoritesDialog());
+        favScanBtn.setOnLongClickListener(v -> {
+            if (FoodScannerDialog.hasLastUnsaved()) {
+                foodScannerDialog.openLastUnsaved();
+            }
+            return true;
+        });
 
         multiButton1 = (Button) findViewById(R.id.multi_button1);
         multiButton2 = (Button) findViewById(R.id.multi_button2);
@@ -539,8 +546,12 @@ public class PhoneKeypadInputActivity extends BaseActivity {
                 }
                 append = " " +  getString(R.string.units) + (multipleInsulins ? (" " + insulinprofile) : "");
                 break;
-            case "carbs":
+                       case "carbs":
                 carbstabbutton.setBackgroundColor(onColor);
+                Button favBtn = findViewById(R.id.btnScanFavorites);
+                if (favBtn != null) {
+                    favBtn.setText(FoodScannerDialog.hasLastUnsaved() ? "ЛЮБИМИ ↺" : "ЛЮБИМИ");
+                }
                 append = " g " + getString(R.string.carbs);
                 break;
             case "bloodtest":
