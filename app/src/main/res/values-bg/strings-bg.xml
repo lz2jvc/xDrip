@@ -2238,5 +2238,8 @@
     <string name="food_basket_total_fmt">ОБЩО: %1$.0f г | В: %2$.1f г%3$s | Б: %4$.1f г | М: %5$.1f г</string>
     <string name="food_basket_clear_all_btn">🗑️ ИЗЧИСТИ ТЕФТЕРА</string>
     <string name="food_total_tab">ОБЩО</string>
+    <string name="food_basket_count_fmt">📋 %d продукта ▾</string>
+    <string name="food_basket_col_product">Продукт (г)</string>
+    <string name="food_basket_col_macros">В / Б / М</string>
 
 </resources>
