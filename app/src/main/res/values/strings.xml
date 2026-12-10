@@ -2289,6 +2289,6 @@
     <string name="food_total_tab">TOTAL</string>
     <string name="food_basket_count_fmt">📋 %d items ▾</string>
     <string name="food_basket_col_product">Product (g)</string>
-    <string name="food_basket_col_macros">C / P / F</string>
+    <string name="food_basket_col_macros">Carbs | Prot. | Fat</string>
 
 </resources>
