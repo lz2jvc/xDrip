@@ -2227,5 +2227,14 @@
     <string name="food_peak_fast">БЪРЗ ПИК (~%d мин)</string>
     <string name="food_peak_medium">СРЕДЕН ПИК (~%d мин)</string>
     <string name="food_peak_slow">БАВЕН ПИК (~%d мин)</string>
+    <string name="food_saved_fav_btn">✓ ЗАПАЗЕНО • ЛЮБИМИ</string>
+    <string name="food_add_more_btn">➕ ДОБАВИ ОЩЕ</string>
+    <string name="food_basket_title_fmt">📋 ТЕФТЕРЧЕ (%d ПРОДУКТА) ▾</string>
+    <string name="food_added_to_basket_fmt">➕ Добавено в тефтерчето (%d)</string>
+    <string name="food_basket_dialog_title">📋 Тефтерче (Списък храни)</string>
+    <string name="food_basket_item_fmt">%1$d. %2$s (%3$.0f г = %4$.1f г въгл.)</string>
+    <string name="food_basket_cur_item_fmt">%1$d. %2$s (%3$.0f г = %4$.1f г въгл.) [Текущ]</string>
+    <string name="food_basket_fpu_fmt"> (+%1$.1f FPU = %2$.1f г)</string>
+    <string name="food_basket_total_fmt">ОБЩО: %1$.0f г | В: %2$.1f г%3$s | Б: %4$.1f г | М: %5$.1f г</string>
 
 </resources>
