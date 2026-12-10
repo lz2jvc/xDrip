@@ -466,7 +466,7 @@ public class FoodScannerDialog {
         favBtnRef.setTextSize(13f);
         favBtnRef.setPadding(8, 2, 8, 2);
         refreshFavButton();
-        LinearLayout.LayoutParams mLp1 = new LinearLayout.LayoutParams(0, 115, 1f);
+        LinearLayout.LayoutParams mLp1 = new LinearLayout.LayoutParams(0, 130, 1f);
         mLp1.setMargins(0, 0, 8, 0);
         favBtnRef.setLayoutParams(mLp1);
         favBtnRef.setOnClickListener(v -> {
@@ -479,7 +479,7 @@ public class FoodScannerDialog {
         addMoreBtn.setPadding(8, 2, 8, 2);
         addMoreBtn.setBackgroundColor(Color.parseColor("#1976D2"));
         addMoreBtn.setTextColor(Color.WHITE);
-        LinearLayout.LayoutParams mLp2 = new LinearLayout.LayoutParams(0, 115, 1f);
+        LinearLayout.LayoutParams mLp2 = new LinearLayout.LayoutParams(0, 130, 1f);
         mLp2.setMargins(8, 0, 0, 0);
         addMoreBtn.setLayoutParams(mLp2);
         addMoreBtn.setOnClickListener(v -> addCurrentToBasket());
@@ -619,13 +619,19 @@ public class FoodScannerDialog {
                         clearBasket(); currentDialog.dismiss();
                     })
                     .setPositiveButton(R.string.food_close_btn, null).create();
-            LinearLayout hdr = new LinearLayout(activity); hdr.setOrientation(LinearLayout.HORIZONTAL); hdr.setPadding(4, 4, 4, 10);
+             LinearLayout hdr = new LinearLayout(activity); hdr.setOrientation(LinearLayout.HORIZONTAL); hdr.setPadding(4, 4, 4, 10);
             TextView h1 = new TextView(activity); h1.setText(R.string.food_basket_col_product); h1.setTextColor(Color.DKGRAY); h1.setTypeface(null, Typeface.BOLD);
-            h1.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.3f));
-            TextView h2 = new TextView(activity); h2.setText(R.string.food_basket_col_macros); h2.setTextColor(Color.DKGRAY); h2.setTypeface(null, Typeface.BOLD);
-            h2.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.1f));
-            TextView h3 = new TextView(activity); h3.setText("   ");
-            hdr.addView(h1); hdr.addView(h2); hdr.addView(h3); list.addView(hdr);
+            h1.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.5f));
+            hdr.addView(h1);
+            int[] colRes = {R.string.food_col_carbs, R.string.food_col_prot, R.string.food_col_fat};
+            for (int r : colRes) {
+                TextView hc = new TextView(activity); hc.setText(r); hc.setTextColor(Color.DKGRAY); hc.setTypeface(null, Typeface.BOLD);
+                hc.setGravity(Gravity.CENTER); hc.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.55f));
+                hdr.addView(hc);
+            }
+            TextView hDel = new TextView(activity); hDel.setLayoutParams(new LinearLayout.LayoutParams(90, LinearLayout.LayoutParams.WRAP_CONTENT));
+            hdr.addView(hDel); list.addView(hdr);
+
             int totalItems = arr.length() + 1;
             for (int i = 0; i < totalItems; i++) {
                 final int idx = i;
@@ -644,16 +650,16 @@ public class FoodScannerDialog {
                 LinearLayout row = new LinearLayout(activity); row.setOrientation(LinearLayout.HORIZONTAL);
                 row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(4, 12, 4, 12);
                 TextView tvName = new TextView(activity); tvName.setTextColor(Color.BLACK); tvName.setTextSize(14f);
-                tvName.setText(String.format(Locale.US, "%d. %s (%.0f г)", i + 1, nm, pt));
-                
-                tvName.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.3f));
-                TextView tvMac = new TextView(activity); tvMac.setTextColor(Color.BLACK); tvMac.setTextSize(14f);
-                tvMac.setText(String.format(Locale.US, "%.1f | %.1f | %.1f", cb, pr, ft));
-                tvMac.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.1f));
-
-                Button del = new Button(activity); del.setText("✕"); del.setPadding(0, 0, 0, 0);
-                del.setLayoutParams(new LinearLayout.LayoutParams(90, 90));
-                del.setOnClickListener(v -> {
+                tvName.setText(activity.getString(R.string.food_basket_name_fmt, i + 1, nm, pt));
+                tvName.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.5f));
+                row.addView(tvName);
+                double[] vals = {cb, pr, ft};
+                for (double v : vals) {
+                    TextView tvV = new TextView(activity); tvV.setTextColor(Color.BLACK); tvV.setTextSize(14f);
+                    tvV.setText(String.format(Locale.US, "%.1f", v)); tvV.setGravity(Gravity.CENTER);
+                    tvV.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.55f));
+                    row.addView(tvV);
+                }
                     dlg.dismiss(); currentDialog.dismiss();
                     if (isLast) {
                         JSONObject prev = arr.optJSONObject(arr.length() - 1);
@@ -664,7 +670,7 @@ public class FoodScannerDialog {
                         showResultPreview(foodName, portionGrams, carbsPer100, protPer100, fatPer100);
                     }
                 });
-                row.addView(tvName); row.addView(tvMac); row.addView(del); list.addView(row);
+                row.addView(del); list.addView(row);
             }
 
             View boldLine = new View(activity); boldLine.setBackgroundColor(Color.DKGRAY);
