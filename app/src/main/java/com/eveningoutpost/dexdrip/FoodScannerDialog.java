@@ -680,7 +680,6 @@ public class FoodScannerDialog {
             boldLine.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 4));
             list.addView(boldLine);
 
-            double[] sum = getCombinedTotals(); double fpu = calcFpu(sum[1], sum[2]);
             double[] sum = getCombinedTotals();
             LinearLayout tRow = new LinearLayout(activity);
             tRow.setOrientation(LinearLayout.HORIZONTAL);
