@@ -61,10 +61,28 @@ public class FoodScannerDialog {
     private double protPer100 = 0;
     private double fatPer100 = 0;
     private double portionGrams = 100;
+    private static final String PREF_LAST_UNSAVED = "food_scanner_last_unsaved";
+    private boolean isSavedInFavs = false;
+    private Button favBtnRef;
+
+    public static boolean hasLastUnsaved() {
+        String raw = PersistentStore.getString(PREF_LAST_UNSAVED);
+        return raw != null && !raw.isEmpty();
+    }
 
     public FoodScannerDialog(Activity activity, OnCarbsSelectedListener listener) {
         this.activity = activity;
         this.listener = listener;
+    }
+    public void openLastUnsaved() {
+        try {
+            String raw = PersistentStore.getString(PREF_LAST_UNSAVED);
+            if (raw == null || raw.isEmpty()) return;
+            JSONObject obj = new JSONObject(raw);
+            isSavedInFavs = false;
+            showResultPreview(obj.optString("name", ""), obj.optDouble("portion", 100),
+                    obj.optDouble("c100", 0), obj.optDouble("p100", 0), obj.optDouble("f100", 0));
+        } catch (Exception ignored) {}
     }
 
     public void startBarcodeScan() {
