@@ -705,6 +705,13 @@ public class FoodScannerDialog {
             }
             TextView tPad = new TextView(activity); tPad.setLayoutParams(new LinearLayout.LayoutParams(90, LinearLayout.LayoutParams.WRAP_CONTENT));
             tRow.addView(tPad); list.addView(tRow);
+            double fpu = calcFpu(sum[1], sum[2]);
+            if (fpu > 0) {
+                TextView fpuTv = new TextView(activity); fpuTv.setTextColor(Color.DKGRAY);
+                fpuTv.setTextSize(13f); fpuTv.setGravity(Gravity.END); fpuTv.setPadding(4, 2, 16, 4);
+                fpuTv.setText(activity.getString(R.string.food_basket_fpu_note_fmt, fpu, sum[0] + fpu));
+                list.addView(fpuTv);
+            }
             dlg.show();
             if (dlg.getWindow() != null) dlg.getWindow().setLayout((int) (activity.getResources().getDisplayMetrics().widthPixels * 0.95), android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
             Button clearBtn = dlg.getButton(AlertDialog.BUTTON_NEUTRAL);
