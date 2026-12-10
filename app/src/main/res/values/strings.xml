@@ -2252,7 +2252,7 @@
     <string name="food_cancel_btn">Cancel</string>
     <string name="food_close_btn">Close</string>
     <string name="food_save_btn">Save</string>
-    <string name="food_fill_xdrip_btn">FILL IN xDRIP</string>
+    <string name="food_fill_xdrip_btn">FILL IN xDrip</string>
     <string name="food_save_fav_btn">★ Save to Favorites </string>
     <string name="food_fav_title">Favorite Foods</string>
     <string name="food_fav_empty">Favorites list is empty. Scan food and tap ★ Save.</string>
