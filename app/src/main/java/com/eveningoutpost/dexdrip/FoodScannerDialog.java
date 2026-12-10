@@ -512,9 +512,6 @@ public class FoodScannerDialog {
             currentDialog.dismiss();
         });
         currentDialog.show();
-        });
-
-            currentDialog.show();
     }
 
     private double calcFpu(double prot, double fat) {
@@ -529,16 +526,70 @@ public class FoodScannerDialog {
         favBtnRef.setText(isSavedInFavs ? "✓ ЗАПАЗЕНО • ЛЮБИМИ" : "★ ЗАПАЗИ В ЛЮБИМИ");
     }
 
-    private void refreshPreview() {
+       private double[] getCombinedTotals() {
         double factor = portionGrams / 100.0;
-        double c = carbsPer100 * factor, p = protPer100 * factor, f = fatPer100 * factor;
-        double fpu = calcFpu(p, f);
-        portionView.setText(activity.getString(R.string.food_portion_fmt, portionGrams));
-        String baseText = activity.getString(R.string.food_macros_fmt, c, p, f);
-        macrosView.setText(fpu > 0 ? baseText + String.format(Locale.US, " (+%.1f FPU = %.1f)", fpu, c + fpu) : baseText);
-        peakView.setMacros(c + fpu, p, f);
+        double c = carbsPer100 * factor, p = protPer100 * factor, f = fatPer100 * factor, w = portionGrams;
+        JSONArray arr = getBasket();
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.optJSONObject(i);
+            if (o == null) continue;
+            double pt = o.optDouble("portion", 0);
+            w += pt; c += (o.optDouble("c100", 0) * pt) / 100.0;
+            p += (o.optDouble("p100", 0) * pt) / 100.0; f += (o.optDouble("f100", 0) * pt) / 100.0;
+        }
+        return new double[]{c, p, f, w};
     }
 
+    private void addCurrentToBasket() {
+        try {
+            JSONArray arr = getBasket();
+            JSONObject item = new JSONObject();
+            item.put("name", foodName); item.put("portion", portionGrams);
+            item.put("c100", carbsPer100); item.put("p100", protPer100); item.put("f100", fatPer100);
+            arr.put(item);
+            PersistentStore.setString(PREF_BASKET_JSON, arr.toString());
+            Toast.makeText(activity, "➕ Добавено в тефтерчето (" + arr.length() + ")", Toast.LENGTH_SHORT).show();
+            currentDialog.dismiss();
+        } catch (Exception ignored) {}
+    }
+
+    private void showBasketDialog() {
+        try {
+            JSONArray arr = getBasket();
+            ScrollView scroll = new ScrollView(activity);
+            LinearLayout list = new LinearLayout(activity);
+            list.setOrientation(LinearLayout.VERTICAL); list.setPadding(24, 20, 24, 20);
+            scroll.addView(list);
+            AlertDialog dlg = new AlertDialog.Builder(activity).setTitle("📋 Тефтерче (Списък храни)")
+                    .setView(scroll).setPositiveButton("ЗАТВОРИ", null).create();
+            for (int i = 0; i < arr.length(); i++) {
+                final int idx = i; JSONObject o = arr.getJSONObject(i);
+                double pt = o.optDouble("portion", 0), cb = (o.optDouble("c100", 0) * pt) / 100.0;
+                LinearLayout row = new LinearLayout(activity); row.setOrientation(LinearLayout.HORIZONTAL);
+                TextView tv = new TextView(activity); tv.setTextColor(Color.WHITE); tv.setTextSize(15f);
+                tv.setText(String.format(Locale.US, "%d. %s (%.0f г = %.1f г въгл.)", i + 1, o.optString("name", ""), pt, cb));
+                tv.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+                Button del = new Button(activity); del.setText("✕");
+                del.setOnClickListener(v -> {
+                    arr.remove(idx); PersistentStore.setString(PREF_BASKET_JSON, arr.toString());
+                    dlg.dismiss(); currentDialog.dismiss();
+                    showResultPreview(foodName, portionGrams, carbsPer100, protPer100, fatPer100);
+                });
+                row.addView(tv); row.addView(del); list.addView(row);
+            }
+            TextView curTv = new TextView(activity); curTv.setTextColor(Color.YELLOW); curTv.setTextSize(15f);
+            curTv.setText(String.format(Locale.US, "%d. %s (%.0f г = %.1f г въгл.) [Текущ]",
+                    arr.length() + 1, foodName, portionGrams, (carbsPer100 * portionGrams) / 100.0));
+            list.addView(curTv);
+            double[] sum = getCombinedTotals(); double fpu = calcFpu(sum[1], sum[2]);
+            TextView totTv = new TextView(activity); totTv.setTextColor(Color.parseColor("#81C784"));
+            totTv.setTextSize(16f); totTv.setTypeface(null, Typeface.BOLD); totTv.setPadding(0, 16, 0, 0);
+            totTv.setText(String.format(Locale.US, "ОБЩО: %.0f г | В: %.1f г%s | Б: %.1f г | М: %.1f г",
+                    sum[3], sum[0], fpu > 0 ? String.format(Locale.US, " (+%.1f FPU = %.1f г)", fpu, sum[0] + fpu) : "", sum[1], sum[2]));
+            list.addView(totTv);
+            dlg.show();
+        } catch (Exception ignored) {}
+    }
 
     private void saveToFavorites() {
         try {
