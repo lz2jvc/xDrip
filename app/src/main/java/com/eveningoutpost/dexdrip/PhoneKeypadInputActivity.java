@@ -548,10 +548,19 @@ public class PhoneKeypadInputActivity extends BaseActivity {
                 break;
                        case "carbs":
                 carbstabbutton.setBackgroundColor(onColor);
-                Button favBtn = findViewById(R.id.btnScanFavorites);
+                                Button favBtn = findViewById(R.id.btnScanFavorites);
                 if (favBtn != null) {
-                    favBtn.setText(FoodScannerDialog.hasLastUnsaved() ? "ЛЮБИМИ ↺" : "ЛЮБИМИ");
+                    if (FoodScannerDialog.hasLastUnsaved()) {
+                        android.text.SpannableString ss = new android.text.SpannableString("ЛЮБИМИ ↺");
+                        ss.setSpan(new android.text.style.ForegroundColorSpan(Color.BLACK), 7, 8, 0);
+                        ss.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 7, 8, 0);
+                        ss.setSpan(new android.text.style.RelativeSizeSpan(1.35f), 7, 8, 0);
+                        favBtn.setText(ss);
+                    } else {
+                        favBtn.setText("ЛЮБИМИ");
+                    }
                 }
+                
                 append = " g " + getString(R.string.carbs);
                 break;
             case "bloodtest":
