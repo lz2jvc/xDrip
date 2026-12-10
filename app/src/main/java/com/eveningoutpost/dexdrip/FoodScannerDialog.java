@@ -462,6 +462,7 @@ public class FoodScannerDialog {
 
             LinearLayout midRow = new LinearLayout(activity);
         midRow.setOrientation(LinearLayout.HORIZONTAL);
+        midRow.setBaselineAligned(false);
         favBtnRef = new Button(activity);
         favBtnRef.setTextSize(13f);
         favBtnRef.setPadding(8, 2, 8, 2);
