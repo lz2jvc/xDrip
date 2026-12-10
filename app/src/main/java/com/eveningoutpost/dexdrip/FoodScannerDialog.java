@@ -393,8 +393,8 @@ public class FoodScannerDialog {
         root.setBackgroundColor(Color.parseColor("#1E1E1E"));
         titleView = new TextView(activity);
         int basketCount = getBasket().length();
-        if (basketCount > 0) {
-            titleView.setText(String.format(Locale.US, "📋 ТЕФТЕРЧЕ (%d ПРОДУКТА) ▾", basketCount + 1));
+               if (basketCount > 0) {
+            titleView.setText(activity.getString(R.string.food_basket_title_fmt, basketCount + 1));
             titleView.setTextColor(Color.parseColor("#64B5F6"));
             titleView.setOnClickListener(v -> showBasketDialog());
         } else {
@@ -458,7 +458,7 @@ public class FoodScannerDialog {
             else saveToFavorites();
         });
         Button addMoreBtn = new Button(activity);
-        addMoreBtn.setText("➕ ДОБАВИ ОЩЕ");
+        addMoreBtn.setText(activity.getString(R.string.food_add_more_btn));
         addMoreBtn.setBackgroundColor(Color.parseColor("#1976D2"));
         addMoreBtn.setTextColor(Color.WHITE);
         LinearLayout.LayoutParams mLp2 = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
@@ -523,7 +523,17 @@ public class FoodScannerDialog {
         if (favBtnRef == null) return;
         favBtnRef.setBackgroundColor(Color.parseColor(isSavedInFavs ? "#EEEEEE" : "#FF9800"));
         favBtnRef.setTextColor(Color.parseColor(isSavedInFavs ? "#222222" : "#FFFFFF"));
-        favBtnRef.setText(isSavedInFavs ? "✓ ЗАПАЗЕНО • ЛЮБИМИ" : "★ ЗАПАЗИ В ЛЮБИМИ");
+        favBtnRef.setText(isSavedInFavs ? activity.getString(R.string.food_saved_fav_btn) : activity.getString(R.string.food_save_fav_btn));
+    }
+    private void refreshPreview() {
+        double[] sum = getCombinedTotals();
+        double c = sum[0], p = sum[1], f = sum[2];
+        double fpu = calcFpu(p, f);
+        String pText = activity.getString(R.string.food_portion_fmt, portionGrams);
+        portionView.setText(getBasket().length() > 0 ? foodName + ": " + pText : pText);
+        String baseText = activity.getString(R.string.food_macros_fmt, c, p, f);
+        macrosView.setText(fpu > 0 ? baseText + String.format(Locale.US, " (+%.1f FPU = %.1f)", fpu, c + fpu) : baseText);
+        peakView.setMacros(c + fpu, p, f);
     }
 
        private double[] getCombinedTotals() {
@@ -548,26 +558,26 @@ public class FoodScannerDialog {
             item.put("c100", carbsPer100); item.put("p100", protPer100); item.put("f100", fatPer100);
             arr.put(item);
             PersistentStore.setString(PREF_BASKET_JSON, arr.toString());
-            Toast.makeText(activity, "➕ Добавено в тефтерчето (" + arr.length() + ")", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, activity.getString(R.string.food_added_to_basket_fmt, arr.length()), Toast.LENGTH_SHORT).show();
             currentDialog.dismiss();
         } catch (Exception ignored) {}
     }
 
-    private void showBasketDialog() {
+       private void showBasketDialog() {
         try {
             JSONArray arr = getBasket();
             ScrollView scroll = new ScrollView(activity);
             LinearLayout list = new LinearLayout(activity);
             list.setOrientation(LinearLayout.VERTICAL); list.setPadding(24, 20, 24, 20);
             scroll.addView(list);
-            AlertDialog dlg = new AlertDialog.Builder(activity).setTitle("📋 Тефтерче (Списък храни)")
-                    .setView(scroll).setPositiveButton("ЗАТВОРИ", null).create();
+            AlertDialog dlg = new AlertDialog.Builder(activity).setTitle(R.string.food_basket_dialog_title)
+                    .setView(scroll).setPositiveButton(R.string.food_close_btn, null).create();
             for (int i = 0; i < arr.length(); i++) {
                 final int idx = i; JSONObject o = arr.getJSONObject(i);
                 double pt = o.optDouble("portion", 0), cb = (o.optDouble("c100", 0) * pt) / 100.0;
                 LinearLayout row = new LinearLayout(activity); row.setOrientation(LinearLayout.HORIZONTAL);
                 TextView tv = new TextView(activity); tv.setTextColor(Color.WHITE); tv.setTextSize(15f);
-                tv.setText(String.format(Locale.US, "%d. %s (%.0f г = %.1f г въгл.)", i + 1, o.optString("name", ""), pt, cb));
+                tv.setText(activity.getString(R.string.food_basket_item_fmt, i + 1, o.optString("name", ""), pt, cb));
                 tv.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
                 Button del = new Button(activity); del.setText("✕");
                 del.setOnClickListener(v -> {
@@ -578,14 +588,14 @@ public class FoodScannerDialog {
                 row.addView(tv); row.addView(del); list.addView(row);
             }
             TextView curTv = new TextView(activity); curTv.setTextColor(Color.YELLOW); curTv.setTextSize(15f);
-            curTv.setText(String.format(Locale.US, "%d. %s (%.0f г = %.1f г въгл.) [Текущ]",
+            curTv.setText(activity.getString(R.string.food_basket_cur_item_fmt,
                     arr.length() + 1, foodName, portionGrams, (carbsPer100 * portionGrams) / 100.0));
             list.addView(curTv);
             double[] sum = getCombinedTotals(); double fpu = calcFpu(sum[1], sum[2]);
             TextView totTv = new TextView(activity); totTv.setTextColor(Color.parseColor("#81C784"));
             totTv.setTextSize(16f); totTv.setTypeface(null, Typeface.BOLD); totTv.setPadding(0, 16, 0, 0);
-            totTv.setText(String.format(Locale.US, "ОБЩО: %.0f г | В: %.1f г%s | Б: %.1f г | М: %.1f г",
-                    sum[3], sum[0], fpu > 0 ? String.format(Locale.US, " (+%.1f FPU = %.1f г)", fpu, sum[0] + fpu) : "", sum[1], sum[2]));
+            String fpuStr = fpu > 0 ? activity.getString(R.string.food_basket_fpu_fmt, fpu, sum[0] + fpu) : "";
+            totTv.setText(activity.getString(R.string.food_basket_total_fmt, sum[3], sum[0], fpuStr, sum[1], sum[2]));
             list.addView(totTv);
             dlg.show();
         } catch (Exception ignored) {}
