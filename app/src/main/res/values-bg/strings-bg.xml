@@ -2243,5 +2243,6 @@
     <string name="food_col_carbs">Въгл.</string>
     <string name="food_col_prot">Белт.</string>
     <string name="food_col_fat">Мазн.</string>
+    <string name="food_basket_name_fmt">%1$d. %2$s (%3$.0f г)</string>
 
 </resources>
