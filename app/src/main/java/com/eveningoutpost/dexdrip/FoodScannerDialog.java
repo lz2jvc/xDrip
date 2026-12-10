@@ -62,8 +62,23 @@ public class FoodScannerDialog {
     private double fatPer100 = 0;
     private double portionGrams = 100;
     private static final String PREF_LAST_UNSAVED = "food_scanner_last_unsaved";
+    private static final String PREF_BASKET_JSON = "food_scanner_basket_json";
     private boolean isSavedInFavs = false;
+    private boolean isTotalMode = false;
+    private TextView itemModeView, totalModeView;
     private Button favBtnRef;
+
+    public static void clearBasket() {
+        PersistentStore.setString(PREF_BASKET_JSON, "");
+    }
+
+    private JSONArray getBasket() {
+        try {
+            String raw = PersistentStore.getString(PREF_BASKET_JSON);
+            return (raw == null || raw.isEmpty()) ? new JSONArray() : new JSONArray(raw);
+        } catch (Exception e) { return new JSONArray(); }
+    }
+
 
     public static boolean hasLastUnsaved() {
         String raw = PersistentStore.getString(PREF_LAST_UNSAVED);
@@ -378,12 +393,36 @@ public class FoodScannerDialog {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(36, 28, 36, 20);
         root.setBackgroundColor(Color.parseColor("#1E1E1E"));
+        LinearLayout topRow = new LinearLayout(activity);
+        topRow.setOrientation(LinearLayout.HORIZONTAL);
+        topRow.setGravity(Gravity.CENTER_VERTICAL);
         titleView = new TextView(activity);
-        titleView.setText(foodName);
-        titleView.setTextColor(Color.WHITE);
-        titleView.setTextSize(19f);
+        int bCount = getBasket().length();
+        titleView.setSingleLine(true);
+        titleView.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        titleView.setTextSize(17f);
         titleView.setTypeface(null, Typeface.BOLD);
-        root.addView(titleView);
+        topRow.addView(titleView);
+        if (bCount > 0) {
+            titleView.setText(activity.getString(R.string.food_basket_count_fmt, bCount + 1));
+            titleView.setTextColor(Color.parseColor("#64B5F6"));
+            titleView.setOnClickListener(v -> showBasketDialog());
+        } else {
+            titleView.setText(foodName);
+            titleView.setTextColor(Color.WHITE);
+        }
+                final boolean[] totalMode = {false};
+        if (bCount > 0) {
+            TextView numTab = new TextView(activity), totTab = new TextView(activity);
+            numTab.setText("#" + (bCount + 1)); numTab.setTextSize(16f); numTab.setTypeface(null, Typeface.BOLD);
+            numTab.setPadding(18, 6, 18, 6); numTab.setTextColor(Color.YELLOW);
+            totTab.setText(R.string.food_total_tab); totTab.setTextSize(16f); totTab.setTypeface(null, Typeface.BOLD);
+            totTab.setPadding(18, 6, 18, 6); totTab.setTextColor(Color.LTGRAY);
+            numTab.setOnClickListener(v -> { totalMode[0] = false; numTab.setTextColor(Color.YELLOW); totTab.setTextColor(Color.LTGRAY); refreshPreview(false); });
+            totTab.setOnClickListener(v -> { totalMode[0] = true; totTab.setTextColor(Color.YELLOW); numTab.setTextColor(Color.LTGRAY); refreshPreview(true); });
+            topRow.addView(numTab); topRow.addView(totTab);
+        }
+        root.addView(topRow);
 
         LinearLayout portionRow = new LinearLayout(activity);
         portionRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -393,26 +432,21 @@ public class FoodScannerDialog {
         Button minusBtn = new Button(activity);
         minusBtn.setText("-10 g");
         minusBtn.setOnClickListener(v -> {
-            portionGrams = Math.max(5, portionGrams - 10);
-            refreshPreview();
+            if (totalMode[0]) scaleAllPortions(-10);
+            else portionGrams = Math.max(5, portionGrams - 10);
+            refreshPreview(totalMode[0]);
         });
-
         portionView = new TextView(activity);
-        portionView.setTextColor(Color.YELLOW);
-        portionView.setTextSize(18f);
-        portionView.setTypeface(null, Typeface.BOLD);
-        portionView.setPadding(24, 0, 24, 0);
-
+        portionView.setTextColor(Color.YELLOW); portionView.setTextSize(18f);
+        portionView.setTypeface(null, Typeface.BOLD); portionView.setPadding(24, 0, 24, 0);
         Button plusBtn = new Button(activity);
         plusBtn.setText("+10 g");
         plusBtn.setOnClickListener(v -> {
-            portionGrams += 10;
-            refreshPreview();
+            if (totalMode[0]) scaleAllPortions(10);
+            else portionGrams += 10;
+            refreshPreview(totalMode[0]);
         });
-
-        portionRow.addView(minusBtn);
-        portionRow.addView(portionView);
-        portionRow.addView(plusBtn);
+        portionRow.addView(minusBtn); portionRow.addView(portionView); portionRow.addView(plusBtn);
         root.addView(portionRow);
 
         macrosView = new TextView(activity);
@@ -426,13 +460,33 @@ public class FoodScannerDialog {
         peakView.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 300));
         root.addView(peakView);
 
+            LinearLayout midRow = new LinearLayout(activity);
+        midRow.setOrientation(LinearLayout.HORIZONTAL);
+        midRow.setBaselineAligned(false);
         favBtnRef = new Button(activity);
+        favBtnRef.setTextSize(13f);
+        favBtnRef.setPadding(8, 2, 8, 2);
         refreshFavButton();
+        LinearLayout.LayoutParams mLp1 = new LinearLayout.LayoutParams(0, 145, 1f);
+        mLp1.setMargins(0, 0, 8, 0);
+        favBtnRef.setLayoutParams(mLp1);
         favBtnRef.setOnClickListener(v -> {
             if (isSavedInFavs) { currentDialog.dismiss(); showFavoritesDialog(); }
             else saveToFavorites();
         });
-        root.addView(favBtnRef);
+        Button addMoreBtn = new Button(activity);
+        addMoreBtn.setText(activity.getString(R.string.food_add_more_btn));
+        addMoreBtn.setTextSize(13f);
+        addMoreBtn.setPadding(8, 2, 8, 2);
+        addMoreBtn.setBackgroundColor(Color.parseColor("#1976D2"));
+        addMoreBtn.setTextColor(Color.WHITE);
+        LinearLayout.LayoutParams mLp2 = new LinearLayout.LayoutParams(0, 145, 1f);
+        mLp2.setMargins(8, 0, 0, 0);
+        addMoreBtn.setLayoutParams(mLp2);
+        addMoreBtn.setOnClickListener(v -> addCurrentToBasket());
+        midRow.addView(favBtnRef);
+        midRow.addView(addMoreBtn);
+        root.addView(midRow);
 
         LinearLayout actionRow = new LinearLayout(activity);
         actionRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -459,13 +513,16 @@ public class FoodScannerDialog {
         actionRow.addView(confirmBtn);
         root.addView(actionRow);
 
-        refreshPreview();
-        currentDialog = new AlertDialog.Builder(activity).setView(root).create();
-        cancelBtn.setOnClickListener(v -> currentDialog.dismiss());
+        refreshPreview(false);
+        currentDialog = new AlertDialog.Builder(activity).setView(root).setCancelable(false).create();
+        currentDialog.setCanceledOnTouchOutside(false);
+        activity.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        currentDialog.setOnDismissListener(d -> activity.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON));
+                cancelBtn.setOnClickListener(v -> { clearBasket(); currentDialog.dismiss(); });
         confirmBtn.setOnClickListener(v -> {
-            double fpu = calcFpu((protPer100 * portionGrams) / 100.0, (fatPer100 * portionGrams) / 100.0);
-            double totalC = ((carbsPer100 * portionGrams) / 100.0) + fpu;
-            if (!isSavedInFavs) {
+            double[] sum = getCombinedTotals();
+            double totalC = sum[0] + calcFpu(sum[1], sum[2]);
+            if (!isSavedInFavs && getBasket().length() == 0) {
                 try {
                     JSONObject obj = new JSONObject();
                     obj.put("name", foodName); obj.put("portion", portionGrams);
@@ -473,11 +530,11 @@ public class FoodScannerDialog {
                     PersistentStore.setString(PREF_LAST_UNSAVED, obj.toString());
                 } catch (Exception ignored) {}
             }
+            clearBasket();
             if (listener != null) listener.onCarbsSelected(totalC, foodName);
             currentDialog.dismiss();
         });
-
-            currentDialog.show();
+        currentDialog.show();
     }
 
     private double calcFpu(double prot, double fat) {
@@ -489,19 +546,178 @@ public class FoodScannerDialog {
         if (favBtnRef == null) return;
         favBtnRef.setBackgroundColor(Color.parseColor(isSavedInFavs ? "#EEEEEE" : "#FF9800"));
         favBtnRef.setTextColor(Color.parseColor(isSavedInFavs ? "#222222" : "#FFFFFF"));
-        favBtnRef.setText(isSavedInFavs ? "✓ ЗАПАЗЕНО • ЛЮБИМИ" : "★ ЗАПАЗИ В ЛЮБИМИ");
+        favBtnRef.setText(isSavedInFavs ? activity.getString(R.string.food_saved_fav_btn) : activity.getString(R.string.food_save_fav_btn));
+    }
+      private void scaleAllPortions(double deltaGrams) {
+        double[] sum = getCombinedTotals();
+        double totalW = sum[3];
+        if (totalW <= 0) return;
+        double newTotal = Math.max(10, totalW + deltaGrams);
+        double ratio = newTotal / totalW;
+        portionGrams = Math.max(5, portionGrams * ratio);
+        try {
+            JSONArray arr = getBasket();
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.optJSONObject(i);
+                if (o != null) o.put("portion", Math.max(5, o.optDouble("portion", 0) * ratio));
+            }
+            PersistentStore.setString(PREF_BASKET_JSON, arr.toString());
+        } catch (Exception ignored) {}
     }
 
-    private void refreshPreview() {
-        double factor = portionGrams / 100.0;
-        double c = carbsPer100 * factor, p = protPer100 * factor, f = fatPer100 * factor;
+        private void refreshPreview(boolean isTotal) {
+        double c, p, f, w;
+        if (isTotal) {
+            double[] sum = getCombinedTotals();
+            c = sum[0]; p = sum[1]; f = sum[2]; w = sum[3];
+        } else {
+            double factor = portionGrams / 100.0;
+            c = carbsPer100 * factor; p = protPer100 * factor; f = fatPer100 * factor; w = portionGrams;
+        }
         double fpu = calcFpu(p, f);
-        portionView.setText(activity.getString(R.string.food_portion_fmt, portionGrams));
+        portionView.setText(activity.getString(R.string.food_portion_fmt, w));
         String baseText = activity.getString(R.string.food_macros_fmt, c, p, f);
         macrosView.setText(fpu > 0 ? baseText + String.format(Locale.US, " (+%.1f FPU = %.1f)", fpu, c + fpu) : baseText);
         peakView.setMacros(c + fpu, p, f);
     }
 
+       private double[] getCombinedTotals() {
+        double factor = portionGrams / 100.0;
+        double c = carbsPer100 * factor, p = protPer100 * factor, f = fatPer100 * factor, w = portionGrams;
+        JSONArray arr = getBasket();
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.optJSONObject(i);
+            if (o == null) continue;
+            double pt = o.optDouble("portion", 0);
+            w += pt; c += (o.optDouble("c100", 0) * pt) / 100.0;
+            p += (o.optDouble("p100", 0) * pt) / 100.0; f += (o.optDouble("f100", 0) * pt) / 100.0;
+        }
+        return new double[]{c, p, f, w};
+    }
+
+    private void addCurrentToBasket() {
+        try {
+            JSONArray arr = getBasket();
+            JSONObject item = new JSONObject();
+            item.put("name", foodName); item.put("portion", portionGrams);
+            item.put("c100", carbsPer100); item.put("p100", protPer100); item.put("f100", fatPer100);
+            arr.put(item);
+            PersistentStore.setString(PREF_BASKET_JSON, arr.toString());
+            Toast.makeText(activity, activity.getString(R.string.food_added_to_basket_fmt, arr.length()), Toast.LENGTH_SHORT).show();
+            currentDialog.dismiss();
+        } catch (Exception ignored) {}
+    }
+           private void showBasketDialog() {
+        try {
+            JSONArray arr = getBasket();
+            ScrollView scroll = new ScrollView(activity);
+            LinearLayout list = new LinearLayout(activity);
+            list.setOrientation(LinearLayout.VERTICAL); list.setPadding(20, 16, 20, 16);
+            scroll.addView(list);
+            AlertDialog dlg = new AlertDialog.Builder(activity).setCancelable(false).setTitle(R.string.food_basket_dialog_title)
+                    .setView(scroll)
+                    .setNeutralButton(R.string.food_basket_clear_all_btn, (d, w) -> {
+                        clearBasket(); currentDialog.dismiss();
+                    })
+                    .setPositiveButton(R.string.food_close_btn, null).create();
+             LinearLayout hdr = new LinearLayout(activity); hdr.setOrientation(LinearLayout.HORIZONTAL); hdr.setPadding(4, 4, 4, 10);
+            TextView h1 = new TextView(activity); h1.setText(R.string.food_basket_col_product); h1.setTextColor(Color.DKGRAY); h1.setTypeface(null, Typeface.BOLD);
+            h1.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.5f));
+            hdr.addView(h1);
+            int[] colRes = {R.string.food_col_carbs, R.string.food_col_prot, R.string.food_col_fat};
+            for (int r : colRes) {
+                TextView hc = new TextView(activity); hc.setText(r); hc.setTextColor(Color.DKGRAY); hc.setTypeface(null, Typeface.BOLD);
+                hc.setGravity(Gravity.CENTER); hc.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.55f));
+                hdr.addView(hc);
+            }
+            TextView hDel = new TextView(activity); hDel.setLayoutParams(new LinearLayout.LayoutParams(90, LinearLayout.LayoutParams.WRAP_CONTENT));
+            hdr.addView(hDel); list.addView(hdr);
+
+            int totalItems = arr.length() + 1;
+            for (int i = 0; i < totalItems; i++) {
+                final int idx = i;
+                boolean isLast = (i == arr.length());
+                JSONObject o = isLast ? null : arr.getJSONObject(i);
+                String nm = isLast ? foodName : o.optString("name", "");
+                double pt = isLast ? portionGrams : o.optDouble("portion", 0);
+                double cb = ((isLast ? carbsPer100 : o.optDouble("c100", 0)) * pt) / 100.0;
+                double pr = ((isLast ? protPer100 : o.optDouble("p100", 0)) * pt) / 100.0;
+                double ft = ((isLast ? fatPer100 : o.optDouble("f100", 0)) * pt) / 100.0;
+
+                View line = new View(activity); line.setBackgroundColor(Color.LTGRAY);
+                line.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 2));
+                list.addView(line);
+
+                LinearLayout row = new LinearLayout(activity); row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL); row.setPadding(4, 12, 4, 12);
+                TextView tvName = new TextView(activity); tvName.setTextColor(Color.BLACK); tvName.setTextSize(14f);
+                tvName.setText(activity.getString(R.string.food_basket_name_fmt, i + 1, nm, pt));
+                tvName.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.5f));
+                row.addView(tvName);
+                double[] vals = {cb, pr, ft};
+                for (double v : vals) {
+                    TextView tvV = new TextView(activity); tvV.setTextColor(Color.BLACK); tvV.setTextSize(14f);
+                    tvV.setText(String.format(Locale.US, "%.1f", v)); tvV.setGravity(Gravity.CENTER);
+                    tvV.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.55f));
+                    row.addView(tvV);
+                }
+                    Button del = new Button(activity); del.setText("✕"); del.setPadding(0, 0, 0, 0);
+                    del.setLayoutParams(new LinearLayout.LayoutParams(90, 90));
+                    del.setOnClickListener(v -> {
+                    dlg.dismiss(); currentDialog.dismiss();
+                    if (isLast) {
+                        JSONObject prev = arr.optJSONObject(arr.length() - 1);
+                        arr.remove(arr.length() - 1); PersistentStore.setString(PREF_BASKET_JSON, arr.toString());
+                        if (prev != null) showResultPreview(prev.optString("name", ""), prev.optDouble("portion", 100), prev.optDouble("c100", 0), prev.optDouble("p100", 0), prev.optDouble("f100", 0));
+                    } else {
+                        arr.remove(idx); PersistentStore.setString(PREF_BASKET_JSON, arr.toString());
+                        showResultPreview(foodName, portionGrams, carbsPer100, protPer100, fatPer100);
+                    }
+                });
+                row.addView(del); list.addView(row);
+            }
+
+            View boldLine = new View(activity); boldLine.setBackgroundColor(Color.DKGRAY);
+            boldLine.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 4));
+            list.addView(boldLine);
+
+            double[] sum = getCombinedTotals();
+            LinearLayout tRow = new LinearLayout(activity);
+            tRow.setOrientation(LinearLayout.HORIZONTAL);
+            tRow.setPadding(4, 14, 4, 4);
+            TextView tLbl = new TextView(activity);
+            tLbl.setTextColor(Color.BLACK);
+            tLbl.setTextSize(14f);
+            tLbl.setTypeface(null, Typeface.BOLD);
+            tLbl.setText(activity.getString(R.string.food_basket_total_lbl_fmt, sum[3]));
+            tLbl.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.5f));
+            tRow.addView(tLbl);
+            double[] tVals = {sum[0], sum[1], sum[2]};
+            for (double v : tVals) {
+                TextView tv = new TextView(activity);
+                tv.setTextColor(Color.BLACK);
+                tv.setTextSize(14f);
+                tv.setTypeface(null, Typeface.BOLD);
+                tv.setText(String.format(Locale.US, "%.1f", v));
+                tv.setGravity(Gravity.CENTER);
+                tv.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 0.55f));
+                tRow.addView(tv);
+            }
+            TextView tPad = new TextView(activity); tPad.setLayoutParams(new LinearLayout.LayoutParams(90, LinearLayout.LayoutParams.WRAP_CONTENT));
+            tRow.addView(tPad); list.addView(tRow);
+            double fpu = calcFpu(sum[1], sum[2]);
+            if (fpu > 0) {
+                TextView fpuTv = new TextView(activity); fpuTv.setTextColor(Color.DKGRAY);
+                fpuTv.setTextSize(13f); fpuTv.setGravity(Gravity.END); fpuTv.setPadding(4, 2, 16, 4);
+                fpuTv.setText(activity.getString(R.string.food_basket_fpu_note_fmt, fpu, sum[0] + fpu));
+                list.addView(fpuTv);
+            }
+            dlg.show();
+            if (dlg.getWindow() != null) dlg.getWindow().setLayout((int) (activity.getResources().getDisplayMetrics().widthPixels * 0.95), android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            Button clearBtn = dlg.getButton(AlertDialog.BUTTON_NEUTRAL);
+            if (clearBtn != null) clearBtn.setTextColor(Color.parseColor("#EF5350"));
+        } catch (Exception ignored) {}
+    }
 
     private void saveToFavorites() {
         try {

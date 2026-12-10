@@ -2203,8 +2203,8 @@
     <string name="food_cancel_btn">Отказ</string>
     <string name="food_close_btn">Затвори</string>
     <string name="food_save_btn">Запази</string>
-    <string name="food_fill_xdrip_btn">ПОПЪЛНИ В xDRIP</string>
-    <string name="food_save_fav_btn">★ Запази в Любими (без снимка)</string>
+    <string name="food_fill_xdrip_btn">ПОПЪЛНИ В xDrip</string>
+    <string name="food_save_fav_btn">★ Запази в Любими</string>
     <string name="food_fav_title">Любими храни</string>
     <string name="food_fav_empty">Списъкът Любими е празен. Сканирайте храна и натиснете ★ Запази.</string>
     <string name="food_fav_saved">Запазено в Любими!</string>
@@ -2227,5 +2227,24 @@
     <string name="food_peak_fast">БЪРЗ ПИК (~%d мин)</string>
     <string name="food_peak_medium">СРЕДЕН ПИК (~%d мин)</string>
     <string name="food_peak_slow">БАВЕН ПИК (~%d мин)</string>
+    <string name="food_saved_fav_btn">✓ ЗАПАЗЕНО • ЛЮБИМИ</string>
+    <string name="food_add_more_btn">+ ДОБАВИ ОЩЕ</string>
+    <string name="food_basket_title_fmt">📋 ТЕФТЕРЧЕ (%d ПРОДУКТА) ▾</string>
+    <string name="food_added_to_basket_fmt">+ Добавено в тефтерчето (%d)</string>
+    <string name="food_basket_dialog_title">📋 Тефтерче (Списък храни)</string>
+    <string name="food_basket_item_fmt">%1$d. %2$s (%3$.0f г = %4$.1f г въгл.)</string>
+    <string name="food_basket_cur_item_fmt">%1$d. %2$s (%3$.0f г = %4$.1f г въгл.) [Текущ]</string>
+    <string name="food_basket_fpu_fmt"> (+%1$.1f FPU = %2$.1f г)</string>
+    <string name="food_basket_total_fmt">ОБЩО: %1$.0f г | В: %2$.1f г%3$s | Б: %4$.1f г | М: %5$.1f г</string>
+    <string name="food_basket_clear_all_btn">🗑️ ИЗЧИСТИ ТЕФТЕРА</string>
+    <string name="food_total_tab">ОБЩО</string>
+    <string name="food_basket_count_fmt">📋 %d продукта ▾</string>
+    <string name="food_basket_col_product">Продукт (гр.)</string>
+    <string name="food_col_carbs">Въгл.</string>
+    <string name="food_col_prot">Белт.</string>
+    <string name="food_col_fat">Мазн.</string>
+    <string name="food_basket_name_fmt">%1$d. %2$s (%3$.0f гр.)</string>
+    <string name="food_basket_total_lbl_fmt">ОБЩО (%.0f гр.)</string>
+    <string name="food_basket_fpu_note_fmt">+%1$.1f FPU (мазн./белт. коеф.) = %2$.1f гр.</string>
 
 </resources>
