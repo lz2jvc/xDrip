@@ -551,13 +551,13 @@ public class PhoneKeypadInputActivity extends BaseActivity {
                                 Button favBtn = findViewById(R.id.btnScanFavorites);
                 if (favBtn != null) {
                     if (FoodScannerDialog.hasLastUnsaved()) {
-                        android.text.SpannableString ss = new android.text.SpannableString("ЛЮБИМИ ↺");
-                        ss.setSpan(new android.text.style.ForegroundColorSpan(Color.BLACK), 7, 8, 0);
-                        ss.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 7, 8, 0);
-                        ss.setSpan(new android.text.style.RelativeSizeSpan(1.35f), 7, 8, 0);
+                        android.text.SpannableString ss = new android.text.SpannableString((java.util.Locale.getDefault().getLanguage().equals("bg") ? "ЛЮБИМИ" : "FAVORITES") + " ↺");
+                        ss.setSpan(new android.text.style.ForegroundColorSpan(Color.BLACK), java.util.Locale.getDefault().getLanguage().equals("bg") ? 7 : 10, java.util.Locale.getDefault().getLanguage().equals("bg") ? 8 : 11, 0);
+                        ss.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD), java.util.Locale.getDefault().getLanguage().equals("bg") ? 7 : 10, java.util.Locale.getDefault().getLanguage().equals("bg") ? 8 : 11, 0);
+                        ss.setSpan(new android.text.style.RelativeSizeSpan(1.35f), java.util.Locale.getDefault().getLanguage().equals("bg") ? 7 : 10, java.util.Locale.getDefault().getLanguage().equals("bg") ? 8 : 11, 0);
                         favBtn.setText(ss);
                     } else {
-                        favBtn.setText("ЛЮБИМИ");
+                        favBtn.setText(java.util.Locale.getDefault().getLanguage().equals("bg") ? "ЛЮБИМИ" : "FAVORITES");
                     }
                 }
                 
