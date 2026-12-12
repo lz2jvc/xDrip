@@ -11,7 +11,7 @@ import java.util.ArrayList;
 // Both formulas naturally produce a smooth bell curve that reaches zero at exactly DIA.
 public class ExponentialInsulin extends Insulin {
     public static Boolean useExponentialModel() {
-        return Pref.getBoolean("exponential_model_enabled", false);
+        return Pref.getBoolean("exponential_model_enabled", true);
     }
 
     private final double tp; // peak time (minutes)

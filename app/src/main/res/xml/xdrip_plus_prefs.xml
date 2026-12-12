@@ -843,7 +843,7 @@
             </Preference>
 
             <CheckBoxPreference
-                android:defaultValue="false"
+                android:defaultValue="true"
                 android:key="exponential_model_enabled"
                 android:summary="@string/summary_exponential_insulin_model"
                 android:title="@string/exponential_insulin_model" />
