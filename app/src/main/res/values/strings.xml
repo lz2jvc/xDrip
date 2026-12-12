@@ -2300,4 +2300,6 @@
     <string name="food_basket_total_lbl_fmt">TOTAL (%.0f g)</string>
     <string name="food_basket_fpu_note_fmt">+%1$.1f FPU (fat/prot. coeff.) = %2$.1f g</string>
 
+    <string name="use_tls_connection">Use TLS connection</string>
+    <string name="use_tls_connection_summary">Experimental setting to use an alternate TLS encryption mode - still in testing</string>
 </resources>

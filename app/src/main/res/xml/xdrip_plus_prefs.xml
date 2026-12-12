@@ -945,10 +945,10 @@
                 android:defaultValue="false"
                 android:dependency="use_xdrip_cloud_sync"
                 android:key="xdrip_cloud_tls"
-                android:summary="Experimental setting to use an alternate TLS encryption mode - still in testing"
+                android:summary="@string/use_tls_connection_summary"
                 android:switchTextOff="@string/short_off_text_for_switches"
                 android:switchTextOn="@string/short_on_text_for_switches"
-                android:title="Use TLS connection" />
+                android:title="@string/use_tls_connection" />
             <CheckBoxPreference
                 android:defaultValue="true"
                 android:key="plus_follower_save_power"

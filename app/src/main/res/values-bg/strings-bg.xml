@@ -2247,4 +2247,6 @@
     <string name="food_basket_total_lbl_fmt">ОБЩО (%.0f гр.)</string>
     <string name="food_basket_fpu_note_fmt">+%1$.1f FPU (мазн./белт. коеф.) = %2$.1f гр.</string>
 
+    <string name="use_tls_connection">Използване на TLS връзка</string>
+    <string name="use_tls_connection_summary">Експериментална настройка за използване на алтернативен режим на TLS криптиране - все още се тества</string>
 </resources>
