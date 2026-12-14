@@ -340,8 +340,14 @@ public class FoodScannerDialog {
                 bitmap.recycle();
 
                 String lang = Locale.getDefault().getDisplayLanguage(Locale.ENGLISH);
-                String prompt = "Identify the food in the photo and estimate portion weight in grams and macros per 100g. Reply ONLY with JSON (food name in " + lang + "): {\"name\":\"food name\",\"portion_g\":150,\"carbs_100g\":25.0,\"protein_100g\":8.0,\"fat_100g\":5.0}";
-
+                           String prompt = "Identify the food in the photo and estimate portion weight in grams and macros per 100g. "
+                    + "If cutlery is visible next to the food, identify its type and use its standard size as a scale reference: "
+                    + "dinner fork or tablespoon = 20 cm, dessert fork or teaspoon = 14 cm (do not mistake small dessert plates for full dinner plates), "
+                    + "dinner knife = 22 cm, dessert/butter knife = 17 cm. "
+                    + "Estimate portion weight conservatively for a realistic single serving rather than oversized restaurant platters, "
+                    + "and do not overestimate partial items (e.g., half a sandwich, a single slice, or a small glass). "
+                    + "Reply ONLY with JSON (food name in " + lang + "): "
+                    + "{\"name\":\"food name\",\"portion_g\":150,\"carbs_100g\":25.0,\"protein_100g\":8.0,\"fat_100g\":5.0}";
 
                 JSONObject inlineData = new JSONObject();
                 inlineData.put("mime_type", "image/jpeg");
