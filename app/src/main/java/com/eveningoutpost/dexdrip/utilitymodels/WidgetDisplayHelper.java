@@ -59,6 +59,10 @@ public class WidgetDisplayHelper {
             double estimate;
             double estimated_delta = -9999;
             try {
+                               android.util.DisplayMetrics dm = context.getResources().getDisplayMetrics();
+                int screenWidthDp = Math.round(dm.widthPixels / dm.density);
+                int screenHeightDp = Math.round(dm.heightPixels / dm.density);
+
                 int height = maxHeight == -1
                         ? appWidgetManager.getAppWidgetOptions(appWidgetId).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
                         : maxHeight;
@@ -66,12 +70,25 @@ public class WidgetDisplayHelper {
                         ? appWidgetManager.getAppWidgetOptions(appWidgetId).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH)
                         : maxWidth;
 
+                if (width < 100) {
+                    width = Math.max(140, Math.round(screenWidthDp * 0.55f));
+                }
+                if (height < 40) {
+                    height = Math.max(60, Math.round(screenHeightDp * 0.08f));
+                }
+
+                int maxSafeWidth = Math.max(200, Math.round(screenWidthDp * 0.85f));
+                int maxSafeHeight = Math.max(100, Math.round(screenHeightDp * 0.25f));
+                width = Math.min(width, maxSafeWidth);
+                height = Math.min(height, maxSafeHeight);
+
                 int graphHeight = height;
                 if (maxGraphHeight != null) {
                     graphHeight = Math.min(height, maxGraphHeight);
                 }
 
-                if (width >= 100 && !Pref.getBooleanDefaultFalse("widget_hide_graph")) {
+                if (!Pref.getBooleanDefaultFalse("widget_hide_graph")) {
+                    
                     views.setImageViewBitmap(R.id.widgetGraph, new BgSparklineBuilder(context)
                             .setBgGraphBuilder(bgGraphBuilder)
                             .setHeight(graphHeight)
