@@ -30,7 +30,7 @@ public class InsulinProfileEditor extends ActivityWithMenu {
     private final List<String> bolusInsulinList = new ArrayList<>();
     private ArrayAdapter<String> basalAdapter;
     private ArrayAdapter<String> bolusAdapter;
-    private static final long BASAL_THRESHOLD_MS = 10 * 3600 * 1000L;
+    private static final long BASAL_THRESHOLD_MIN = 600;
 
     @Override
     public String getMenuName() {
@@ -113,7 +113,7 @@ public class InsulinProfileEditor extends ActivityWithMenu {
 
         for (Insulin i : InsulinManager.getAllProfiles()) {
             if (InsulinManager.isProfileEnabled(i)) {
-                if (i.getMaxEffect() > BASAL_THRESHOLD_MS) {
+                    if (i.getMaxEffect() > BASAL_THRESHOLD_MIN) {
                     basalInsulinList.add(i.getName());
                 } else {
                     bolusInsulinList.add(i.getName());
