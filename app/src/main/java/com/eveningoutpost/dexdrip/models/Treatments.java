@@ -280,6 +280,29 @@ public class Treatments extends Model {
         if (timestamp == 0) {
             timestamp = new Date().getTime();
         }
+       
+        if (suggested_uuid == null) {
+            final Treatments existing = byTimestamp(timestamp, 5 * MINUTE_IN_MS);
+            if (existing != null && existing.isEventTypeDefault()) {
+                if (carbs > 0) {
+                    existing.carbs += carbs;
+                }
+                if (insulinSum > 0) {
+                    existing.insulin += insulinSum;
+                    final List<InsulinInjection> combined = new ArrayList<>();
+                    if (existing.getInsulinInjections() != null) {
+                        combined.addAll(existing.getInsulinInjections());
+                    }
+                    if (insulin != null) {
+                        combined.addAll(insulin);
+                    }
+                    existing.setInsulinInjections(combined);
+                }
+                existing.save();
+                pushTreatmentSync(existing, false, null);
+                return existing;
+            }
+        }
 
         final Treatments treatment = new Treatments();
 
