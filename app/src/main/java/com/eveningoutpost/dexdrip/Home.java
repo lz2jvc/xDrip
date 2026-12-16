@@ -3650,10 +3650,16 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
             }
 
         });
-                final Treatments existingTreatment = Treatments.byTimestamp(timestamp, (int) (2.5 * MINUTE_IN_MS));
+                       Treatments foundTreatment = Treatments.byTimestamp(timestamp, 5000);
+        if (foundTreatment == null) {
+            foundTreatment = Treatments.byTimestamp(timestamp, (int) (2.5 * MINUTE_IN_MS));
+        }
+        final Treatments existingTreatment = foundTreatment;
         if (existingTreatment != null) {
             dialogBuilder.setNeutralButton(R.string.delete, (dialog, whichButton) -> {
-                if (existingTreatment.carbs > 0 && existingTreatment.insulin > 0) {
+                final boolean hasCarbs = existingTreatment.carbs > 0;
+                final boolean hasInsulin = existingTreatment.insulin > 0 || (existingTreatment.getInsulinInjections() != null && !existingTreatment.getInsulinInjections().isEmpty());
+                if (hasCarbs && hasInsulin) {
                     final String[] options = new String[]{
                             gs(R.string.delete_carbs_only),
                             gs(R.string.delete_insulin_only),
@@ -3664,11 +3670,11 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                             .setItems(options, (d, which) -> {
                                 d.dismiss();
                                 if (which == 0) {
-                                    Treatments.clearPartByTimestamp(timestamp, (int) (2.5 * MINUTE_IN_MS), true, false);
+                                    Treatments.clearPartByTimestamp(existingTreatment.timestamp, 5000, true, false);
                                 } else if (which == 1) {
-                                    Treatments.clearPartByTimestamp(timestamp, (int) (2.5 * MINUTE_IN_MS), false, true);
+                                    Treatments.clearPartByTimestamp(existingTreatment.timestamp, 5000, false, true);
                                 } else {
-                                    Treatments.delete_by_timestamp(timestamp, (int) (2.5 * MINUTE_IN_MS), true);
+                                    Treatments.delete_by_uuid(existingTreatment.uuid, true);
                                 }
                                 staticRefreshBGCharts();
                                 JoH.static_toast_short(gs(R.string.deleted));
@@ -3681,7 +3687,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                     builder.setMessage(gs(R.string.are_you_sure_you_want_to_delete_this_treatment));
                     builder.setPositiveButton(gs(R.string.yes_delete), (dialog1, which) -> {
                         dialog1.dismiss();
-                        Treatments.delete_by_timestamp(timestamp, (int) (2.5 * MINUTE_IN_MS), true);
+                        Treatments.delete_by_uuid(existingTreatment.uuid, true);
                         staticRefreshBGCharts();
                         JoH.static_toast_short(gs(R.string.deleted));
                     });
