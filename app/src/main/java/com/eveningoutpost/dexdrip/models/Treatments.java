@@ -638,7 +638,29 @@ public class Treatments extends Model {
             Log.e(TAG, "Couldn't find a treatment near enough to " + JoH.dateTimeText(timestamp) + " to delete!");
         }
     }
-
+    public static void clearPartByTimestamp(long timestamp, int accuracy, boolean clearCarbs, boolean clearInsulin) {
+        final Treatments t = byTimestamp(timestamp, accuracy);
+        if (t == null) return;
+        if (clearCarbs && clearInsulin) {
+            delete_by_uuid(t.uuid, true);
+            return;
+        }
+        if (clearCarbs) {
+            t.carbs = 0;
+        }
+        if (clearInsulin) {
+            t.insulin = 0;
+            t.setInsulinInjections(new ArrayList<>());
+        }
+        if (t.carbs == 0 && t.insulin == 0 && emptyString(t.notes) && t.isEventTypeDefault()) {
+            delete_by_uuid(t.uuid, true);
+        } else {
+            t.save();
+            pushTreatmentSync(t, false, null);
+            Home.staticRefreshBGCharts();
+        }
+    }
+    
     public static void delete_by_uuid(String uuid) {
         delete_by_uuid(uuid, false);
     }
