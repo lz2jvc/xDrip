@@ -491,7 +491,7 @@
     <string name="low_glucose_values">Ниски стойности на глюкозата</string>
     <string name="low_predicted_too_close_note">Прогнозирано ниско (критично)</string>
     <string name="bad_glucose_values">Високи стойности на глюкозата</string>
-    <string name="revert_to_default">Възстановяване на фабрични настройки</string>
+    <string name="revert_to_default">Фабричен цвят</string>
     <string name="filtered_values">Филтрирани стойности</string>
     <string name="treatment_color">Активен инсулин</string>
     <string name="treatment_color_dark">Инсулинова активност - тъмен цвят</string>
