@@ -280,6 +280,29 @@ public class Treatments extends Model {
         if (timestamp == 0) {
             timestamp = new Date().getTime();
         }
+       
+        if (suggested_uuid == null) {
+            final Treatments existing = byTimestamp(timestamp, 5 * MINUTE_IN_MS);
+            if (existing != null && existing.isEventTypeDefault()) {
+                if (carbs > 0) {
+                    existing.carbs += carbs;
+                }
+                if (insulinSum > 0) {
+                    existing.insulin += insulinSum;
+                    final List<InsulinInjection> combined = new ArrayList<>();
+                    if (existing.getInsulinInjections() != null) {
+                        combined.addAll(existing.getInsulinInjections());
+                    }
+                    if (insulin != null) {
+                        combined.addAll(insulin);
+                    }
+                    existing.setInsulinInjections(combined);
+                }
+                existing.save();
+                pushTreatmentSync(existing, false, null);
+                return existing;
+            }
+        }
 
         final Treatments treatment = new Treatments();
 
@@ -638,7 +661,30 @@ public class Treatments extends Model {
             Log.e(TAG, "Couldn't find a treatment near enough to " + JoH.dateTimeText(timestamp) + " to delete!");
         }
     }
-
+       public static void clearPartByTimestamp(long timestamp, int accuracy, boolean clearCarbs, boolean clearInsulin) {
+        final List<Treatments> list = new Select()
+                .from(Treatments.class)
+                .where("timestamp <= ? and timestamp >= ?", (timestamp + accuracy), (timestamp - accuracy))
+                .execute();
+        if (list == null || list.isEmpty()) return;
+        for (Treatments t : list) {
+            if (clearCarbs) {
+                t.carbs = 0;
+            }
+            if (clearInsulin) {
+                t.insulin = 0;
+                t.setInsulinInjections(new ArrayList<>());
+            }
+            if (t.carbs == 0 && t.insulin == 0 && emptyString(t.notes) && t.isEventTypeDefault()) {
+                delete_by_uuid(t.uuid, true);
+            } else {
+                t.save();
+                pushTreatmentSync(t, false, null);
+            }
+        }
+        Home.staticRefreshBGCharts();
+    }
+    
     public static void delete_by_uuid(String uuid) {
         delete_by_uuid(uuid, false);
     }

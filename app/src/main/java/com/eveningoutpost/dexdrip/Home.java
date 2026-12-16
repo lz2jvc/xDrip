@@ -3650,23 +3650,66 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
             }
 
         });
-        if (Treatments.byTimestamp(timestamp, (int) (2.5 * MINUTE_IN_MS)) != null) {
+                                    final Treatments anchor = Treatments.byTimestamp(timestamp, (int) (5 * MINUTE_IN_MS));
+        if (anchor != null) {
+            final long targetTs = anchor.timestamp;
+            final int clusterWindow = (int) (5 * MINUTE_IN_MS);
+            final List<Treatments> foundList = Treatments.latestForGraph(50, targetTs - clusterWindow, targetTs + clusterWindow);
+            double sumCarbs = 0;
+            double sumInsulin = 0;
+            if (foundList != null) {
+                for (Treatments item : foundList) {
+                    sumCarbs += item.carbs;
+                    sumInsulin += item.insulin;
+                    if (item.getInsulinInjections() != null && !item.getInsulinInjections().isEmpty()) {
+                        sumInsulin += 0.001;
+                    }
+                }
+            }
+            final boolean hasCarbs = sumCarbs > 0;
+            final boolean hasInsulin = sumInsulin > 0;
             dialogBuilder.setNeutralButton(R.string.delete, (dialog, whichButton) -> {
-                // are you sure?
-                final AlertDialog.Builder builder = new AlertDialog.Builder(mActivity);
-                builder.setTitle(gs(R.string.confirm_delete));
-                builder.setMessage(gs(R.string.are_you_sure_you_want_to_delete_this_treatment));
-                builder.setPositiveButton(gs(R.string.yes_delete), (dialog1, which) -> {
-                    dialog1.dismiss();
-                    Treatments.delete_by_timestamp(timestamp, (int) (2.5 * MINUTE_IN_MS), true); // 2.5 min resolution
-                    staticRefreshBGCharts();
-                    JoH.static_toast_short(gs(R.string.deleted));
-                });
-                builder.setNegativeButton(gs(R.string.no), (dialog12, which) -> dialog12.dismiss());
-                final AlertDialog alert = builder.create();
-                alert.show();
+                if (hasCarbs && hasInsulin) {
+                    final String[] options = new String[]{
+                            gs(R.string.delete_carbs_only),
+                            gs(R.string.delete_insulin_only),
+                            gs(R.string.delete_entire_treatment)
+                    };
+                    final int[] selected = {0};
+                 new AlertDialog.Builder(mActivity)
+                         .setTitle(gs(R.string.confirm_delete))
+                         .setSingleChoiceItems(options, 0, (d, which) -> selected[0] = which)
+                         .setPositiveButton(gs(R.string.yes_delete), (d, w) -> {
+                             d.dismiss();
+                             if (selected[0] == 0) {
+                                 Treatments.clearPartByTimestamp(targetTs, clusterWindow, true, false);
+                             } else if (selected[0] == 1) {
+                                 Treatments.clearPartByTimestamp(targetTs, clusterWindow, false, true);
+                             } else {
+                                 Treatments.clearPartByTimestamp(targetTs, clusterWindow, true, true);
+                             }
+                             staticRefreshBGCharts();
+                             JoH.static_toast_short(gs(R.string.deleted));
+                         })
+                         .setNegativeButton(gs(R.string.no), (d, w) -> d.dismiss())
+                         .show();
+
+                } else {
+                    final AlertDialog.Builder builder = new AlertDialog.Builder(mActivity);
+                    builder.setTitle(gs(R.string.confirm_delete));
+                    builder.setMessage(gs(R.string.are_you_sure_you_want_to_delete_this_treatment));
+                    builder.setPositiveButton(gs(R.string.yes_delete), (dialog1, which) -> {
+                        dialog1.dismiss();
+                        Treatments.clearPartByTimestamp(targetTs, clusterWindow, true, true);
+                        staticRefreshBGCharts();
+                        JoH.static_toast_short(gs(R.string.deleted));
+                    });
+                    builder.setNegativeButton(gs(R.string.no), (dialog12, which) -> dialog12.dismiss());
+                    builder.create().show();
+                }
             });
         }
+        
         dialog = dialogBuilder.create();
         edt.setInputType(InputType.TYPE_CLASS_TEXT);
         edt.setOnFocusChangeListener((v, hasFocus) -> {
