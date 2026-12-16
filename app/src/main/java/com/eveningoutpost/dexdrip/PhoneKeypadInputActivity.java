@@ -402,6 +402,12 @@ public class PhoneKeypadInputActivity extends BaseActivity {
         boolean nonzeroInsulin1Value = isNonzeroValueInTab("insulin-1");
         boolean nonzeroInsulin2Value = isNonzeroValueInTab("insulin-2");
         boolean nonzeroInsulin3Value = isNonzeroValueInTab("insulin-3");
+        boolean hasInsulinProfile = InsulinManager.countEnabledProfiles() > 0;
+        if (!hasInsulinProfile) {
+            nonzeroInsulin1Value = false;
+            nonzeroInsulin2Value = false;
+            nonzeroInsulin3Value = false;
+        }
 
         // The green tick is clickable even when it's hidden, so we might get here
         // without valid data.  Ignore the click if input is incomplete
@@ -520,10 +526,10 @@ public class PhoneKeypadInputActivity extends BaseActivity {
                 String multibutton = "";
                 if (currenttab.contains("-"))
                     multibutton = currenttab.split("-")[1];
-                switch (multibutton) {
+                                switch (multibutton) {
                     case "1":
                         multiButton1.setBackgroundColor(insulinProfile1 != null && insulinProfile1.getMaxEffect() > 360 ? basalColor : onColor);
-                        insulinprofile = insulinProfile1.getName();
+                        insulinprofile = (insulinProfile1 != null) ? insulinProfile1.getName() : "";
                         break;
                     case "2":
                         multiButton2.setBackgroundColor(insulinProfile2 != null && insulinProfile2.getMaxEffect() > 360 ? basalColor : onColor);
@@ -531,6 +537,7 @@ public class PhoneKeypadInputActivity extends BaseActivity {
                         {
                             currenttab = "insulin-1";
                             updateTab();
+                            return;
                         } else
                             insulinprofile = insulinProfile2.getName();
                         break;
@@ -540,10 +547,12 @@ public class PhoneKeypadInputActivity extends BaseActivity {
                         {
                             currenttab = "insulin-2";
                             updateTab();
+                            return;
                         } else
                             insulinprofile = insulinProfile3.getName();
                         break;
                 }
+
                 append = " " +  getString(R.string.units) + (multipleInsulins ? (" " + insulinprofile) : "");
                 break;
                        case "carbs":
@@ -585,12 +594,14 @@ public class PhoneKeypadInputActivity extends BaseActivity {
         }
         mDialTextView.setText(value + append);
 
-        // show green tick if any treatment tab has data
+               // show green tick if any treatment tab has data (insulin requires an enabled profile)
+        boolean hasInsulinProfile = InsulinManager.countEnabledProfiles() > 0;
+        boolean hasInsulinData = hasInsulinProfile && (isNonzeroValueInTab("insulin-1")
+                || isNonzeroValueInTab("insulin-2")
+                || isNonzeroValueInTab("insulin-3"));
         boolean showSubmitButton = isNonzeroValueInTab("bloodtest")
                 || isNonzeroValueInTab("carbs")
-                || isNonzeroValueInTab("insulin-1")
-                || isNonzeroValueInTab("insulin-2")
-                || isNonzeroValueInTab("insulin-3");
+                || hasInsulinData;
 
         mDialTextView.getBackground().setAlpha(showSubmitButton ? 255 : 0);
     }
@@ -598,6 +609,9 @@ public class PhoneKeypadInputActivity extends BaseActivity {
 
     @Override
     protected void onResume() {
+        insulinProfile1 = InsulinManager.getProfile(0);
+        insulinProfile2 = InsulinManager.getProfile(1);
+        insulinProfile3 = InsulinManager.getProfile(2);
         final String savedtab = PersistentStore.getString(LAST_TAB_STORE);
         if (savedtab.length() > 0) currenttab = savedtab;
         if (!multipleInsulins) {

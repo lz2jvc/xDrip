@@ -115,18 +115,19 @@
                     android:key="color_settings_colorset2_gap"
                     android:title=" "
                     />
+               
                 <PreferenceCategory
                     android:key="xdrip_plus_display_colorset2"
                     android:title="@string/treatments_prediction_curves">
                     <com.eveningoutpost.dexdrip.utilitymodels.ColorPicker
-                        android:defaultValue="#77aa00"
+                        android:defaultValue="#759A00"
                         android:key="color_treatment"
                         android:title="@string/treatment_color"
                         app:colorpicker_noneSelectedSummaryText="@string/default_color_selected"
                         app:colorpicker_selectNoneButtonText="@string/revert_to_default"
                         app:colorpicker_showHex="false" />
                     <com.eveningoutpost.dexdrip.utilitymodels.ColorPicker
-                        android:defaultValue="#BBFF00"
+                        android:defaultValue="#99D400"
                         android:key="color_treatment_dark"
                         android:title="@string/treatment_color_dark"
                         app:colorpicker_noneSelectedSummaryText="@string/default_color_selected"
@@ -140,7 +141,7 @@
                         app:colorpicker_selectNoneButtonText="@string/revert_to_default"
                         app:colorpicker_showHex="false" />
                     <com.eveningoutpost.dexdrip.utilitymodels.ColorPicker
-                        android:defaultValue="#F49DFF"
+                        android:defaultValue="#DF91E8"
                         android:key="color_predictive_dark"
                         android:title="@string/predictive_color_dark"
                         app:colorpicker_noneSelectedSummaryText="@string/default_color_selected"
@@ -157,7 +158,7 @@
                     android:title="@string/average_and_target_lines">
 
                     <com.eveningoutpost.dexdrip.utilitymodels.ColorPicker
-                        android:defaultValue="#99DD00"
+                        android:defaultValue="#8CE600"
                         android:key="color_average1_line"
                         android:title="@string/eight_hour_average_line"
                         app:colorpicker_noneSelectedSummaryText="@string/default_color_selected"
@@ -212,13 +213,14 @@
                         app:colorpicker_showHex="false" />
 
                     <com.eveningoutpost.dexdrip.utilitymodels.ColorPicker
-                        android:defaultValue="#77aa00"
+                        android:defaultValue="#72A800"
                         android:key="color_treatment_dot_foreground"
                         android:title="@string/treatment_foreground"
                         app:colorpicker_noneSelectedSummaryText="@string/default_color_selected"
                         app:colorpicker_selectNoneButtonText="@string/revert_to_default"
                         app:colorpicker_showHex="false" />
                 </PreferenceCategory>
+
 
                 <PreferenceCategory
                     android:key="color_settings_colorset5_gap"
@@ -775,32 +777,15 @@
                 android:switchTextOn="@string/short_on_text_for_switches"
                 android:title="@string/predictive_simulations" />
 
-            <PreferenceScreen
-                android:key="xdrip_plus_multiple_insulin_types_settings"
-                android:title="@string/title_multiple_insulin_types_settings"
-                android:summary="@string/summary_multiple_insulin_types_settings">
-                <SwitchPreference
-                    android:defaultValue="false"
-                    android:key="multiple_insulin_types"
-                    android:switchTextOff="@string/short_off_text_for_switches"
-                    android:switchTextOn="@string/short_on_text_for_switches"
-                    android:title="@string/title_multiple_insulin_types" />
-                <Preference
-                    android:key="insulin_profiles"
-                    android:dependency="multiple_insulin_types"
-                    android:summary="@string/desc_enable_dedicated_insulin_profiles"
-                    android:title="@string/enable_dedicated_insulin_profiles">
-                    <intent
-                        android:action="android.intent.action.MAIN"
-                        android:targetClass="com.eveningoutpost.dexdrip.insulin.InsulinProfileEditor"
-                        android:targetPackage="@string/local_target_package" />
-                </Preference>
-                <CheckBoxPreference
-                    android:defaultValue="false"
-                    android:key="multiple_insulin_use_basal_activity"
-                    android:summary="@string/summary_multiple_insulin_use_basal_activity"
-                    android:title="@string/title_multiple_insulin_use_basal_activity"/>
-            </PreferenceScreen>
+                      <Preference
+                android:key="insulin_profiles"
+                android:summary="@string/desc_enable_dedicated_insulin_profiles"
+                android:title="@string/enable_dedicated_insulin_profiles">
+                <intent
+                    android:action="android.intent.action.MAIN"
+                    android:targetClass="com.eveningoutpost.dexdrip.insulin.InsulinProfileEditor"
+                    android:targetPackage="@string/local_target_package" />
+            </Preference>
 
             <Preference
                 android:key="profile_carb_ratio_default"

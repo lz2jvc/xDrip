@@ -491,7 +491,7 @@
     <string name="low_glucose_values">Ниски стойности на глюкозата</string>
     <string name="low_predicted_too_close_note">Прогнозирано ниско (критично)</string>
     <string name="bad_glucose_values">Високи стойности на глюкозата</string>
-    <string name="revert_to_default">Възстановяване на фабрични настройки</string>
+    <string name="revert_to_default">Фабричен цвят</string>
     <string name="filtered_values">Филтрирани стойности</string>
     <string name="treatment_color">Активен инсулин</string>
     <string name="treatment_color_dark">Инсулинова активност - тъмен цвят</string>
@@ -809,8 +809,10 @@
     <string name="notify_data_arrives_master"><![CDATA[Известяване, ако данните от главното устройство пристигнат със закъснение от повече от 20 минути.]]></string>
     <string name="follower_chime_new">Известие за забавяне</string>
     <string name="carb_ratio">Въглехидратно съотношение</string>
-    <string name="enable_dedicated_insulin_profiles">Конфигуриране на инсулинови профили</string>
-    <string name="desc_enable_dedicated_insulin_profiles">Тук можете да активирате или конфигурирате различни инсулинови профили</string>
+    <string name="enable_dedicated_insulin_profiles">Профил на инсулина</string>
+    <string name="desc_enable_dedicated_insulin_profiles">Опции за работа с различните видове инсулини</string>
+    <string name="primary_insulin">Основен инсулин</string>
+    <string name="secondary_insulin">Втори инсулин</string>
     <string name="insulin_sensitivity">Инсулинова Чувствителност</string>
     <string name="secondary_plugin_glucose_value">Стойност на глюкозата на вторичния плъгин</string>
     <string name="step_counter_1st_color">Брояч на стъпки 1-ви цвят</string>

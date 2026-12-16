@@ -1,8 +1,12 @@
 package com.eveningoutpost.dexdrip.utilitymodels;
 
+import android.app.Dialog;
 import android.os.Bundle;
+import android.view.ViewParent;
+import android.widget.Button;
 
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.widget.ButtonBarLayout;
 import androidx.preference.PreferenceDialogFragmentCompat;
 
 import com.rarepebble.colorpicker.ColorPickerView;
@@ -42,6 +46,35 @@ public class ColorPickerDialogFragment extends PreferenceDialogFragmentCompat {
         if (preference.selectNoneButtonText != null) {
             builder.setNeutralButton(preference.selectNoneButtonText,
                     (dialog, which) -> preference.onColorChosen(null));
+        }
+    }
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        final Dialog dialog = getDialog();
+        if (dialog instanceof AlertDialog) {
+            final AlertDialog alertDialog = (AlertDialog) dialog;
+            final Button neutral = alertDialog.getButton(AlertDialog.BUTTON_NEUTRAL);
+            final Button negative = alertDialog.getButton(AlertDialog.BUTTON_NEGATIVE);
+            final Button positive = alertDialog.getButton(AlertDialog.BUTTON_POSITIVE);
+
+            if (neutral != null) {
+                neutral.setSingleLine(true);
+                neutral.setTextSize(14f);
+                final ViewParent parent = neutral.getParent();
+                if (parent instanceof ButtonBarLayout) {
+                    ((ButtonBarLayout) parent).setAllowStacking(false);
+                }
+            }
+            if (negative != null) {
+                negative.setSingleLine(true);
+                negative.setTextSize(14f);
+            }
+            if (positive != null) {
+                positive.setSingleLine(true);
+                positive.setTextSize(14f);
+            }
         }
     }
 
