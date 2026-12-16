@@ -1084,10 +1084,10 @@ public class BgGraphBuilder {
             lines[2].setHasLines(true);
             lines[2].setCubic(false);
             lines[2].setFilled(true);
-            lines[2].setAreaTransparency(35);
-            lines[2].setFilled(true);
-            lines[2].setPointRadius(1);
+            lines[2].setAreaTransparency(55);
+            lines[2].setPointRadius(2);
             lines[2].setHasPoints(true);
+
             // lines[2].setShape(ValueShape.DIAMOND);
             // lines[2].setHasLabels(true);
 
@@ -1097,9 +1097,7 @@ public class BgGraphBuilder {
             lines[3].setHasLines(false);
             lines[3].setCubic(false);
             lines[3].setFilled(false);
-
-            lines[3].setFilled(false);
-            lines[3].setPointRadius(1);
+            lines[3].setPointRadius(2);
             lines[3].setHasPoints(true);
 
             // annotations
@@ -1127,7 +1125,7 @@ public class BgGraphBuilder {
             lines[6].setHasLines(false);
             lines[6].setCubic(false);
             lines[6].setFilled(false);
-            lines[6].setPointRadius(1);
+            lines[6].setPointRadius(2);
             lines[6].setHasPoints(true);
             lines[6].setHasLabels(false);
 
