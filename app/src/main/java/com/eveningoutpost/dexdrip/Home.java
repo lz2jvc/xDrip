@@ -3675,22 +3675,25 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                             gs(R.string.delete_insulin_only),
                             gs(R.string.delete_entire_treatment)
                     };
-                    new AlertDialog.Builder(mActivity)
-                            .setTitle(gs(R.string.confirm_delete))
-                            .setItems(options, (d, which) -> {
-                                d.dismiss();
-                                if (which == 0) {
-                                    Treatments.clearPartByTimestamp(targetTs, clusterWindow, true, false);
-                                } else if (which == 1) {
-                                    Treatments.clearPartByTimestamp(targetTs, clusterWindow, false, true);
-                                } else {
-                                    Treatments.clearPartByTimestamp(targetTs, clusterWindow, true, true);
-                                }
-                                staticRefreshBGCharts();
-                                JoH.static_toast_short(gs(R.string.deleted));
-                            })
-                            .setNegativeButton(gs(R.string.no), (d, w) -> d.dismiss())
-                            .show();
+                    final int[] selected = {0};
+                 new AlertDialog.Builder(mActivity)
+                         .setTitle(gs(R.string.confirm_delete))
+                         .setSingleChoiceItems(options, 0, (d, which) -> selected[0] = which)
+                         .setPositiveButton(gs(R.string.yes_delete), (d, w) -> {
+                             d.dismiss();
+                             if (selected[0] == 0) {
+                                 Treatments.clearPartByTimestamp(targetTs, clusterWindow, true, false);
+                             } else if (selected[0] == 1) {
+                                 Treatments.clearPartByTimestamp(targetTs, clusterWindow, false, true);
+                             } else {
+                                 Treatments.clearPartByTimestamp(targetTs, clusterWindow, true, true);
+                             }
+                             staticRefreshBGCharts();
+                             JoH.static_toast_short(gs(R.string.deleted));
+                         })
+                         .setNegativeButton(gs(R.string.no), (d, w) -> d.dismiss())
+                         .show();
+
                 } else {
                     final AlertDialog.Builder builder = new AlertDialog.Builder(mActivity);
                     builder.setTitle(gs(R.string.confirm_delete));
