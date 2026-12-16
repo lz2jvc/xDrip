@@ -3650,23 +3650,47 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
             }
 
         });
-        if (Treatments.byTimestamp(timestamp, (int) (2.5 * MINUTE_IN_MS)) != null) {
+                final Treatments existingTreatment = Treatments.byTimestamp(timestamp, (int) (2.5 * MINUTE_IN_MS));
+        if (existingTreatment != null) {
             dialogBuilder.setNeutralButton(R.string.delete, (dialog, whichButton) -> {
-                // are you sure?
-                final AlertDialog.Builder builder = new AlertDialog.Builder(mActivity);
-                builder.setTitle(gs(R.string.confirm_delete));
-                builder.setMessage(gs(R.string.are_you_sure_you_want_to_delete_this_treatment));
-                builder.setPositiveButton(gs(R.string.yes_delete), (dialog1, which) -> {
-                    dialog1.dismiss();
-                    Treatments.delete_by_timestamp(timestamp, (int) (2.5 * MINUTE_IN_MS), true); // 2.5 min resolution
-                    staticRefreshBGCharts();
-                    JoH.static_toast_short(gs(R.string.deleted));
-                });
-                builder.setNegativeButton(gs(R.string.no), (dialog12, which) -> dialog12.dismiss());
-                final AlertDialog alert = builder.create();
-                alert.show();
+                if (existingTreatment.carbs > 0 && existingTreatment.insulin > 0) {
+                    final String[] options = new String[]{
+                            gs(R.string.delete_carbs_only),
+                            gs(R.string.delete_insulin_only),
+                            gs(R.string.delete_entire_treatment)
+                    };
+                    new AlertDialog.Builder(mActivity)
+                            .setTitle(gs(R.string.confirm_delete))
+                            .setItems(options, (d, which) -> {
+                                d.dismiss();
+                                if (which == 0) {
+                                    Treatments.clearPartByTimestamp(timestamp, (int) (2.5 * MINUTE_IN_MS), true, false);
+                                } else if (which == 1) {
+                                    Treatments.clearPartByTimestamp(timestamp, (int) (2.5 * MINUTE_IN_MS), false, true);
+                                } else {
+                                    Treatments.delete_by_timestamp(timestamp, (int) (2.5 * MINUTE_IN_MS), true);
+                                }
+                                staticRefreshBGCharts();
+                                JoH.static_toast_short(gs(R.string.deleted));
+                            })
+                            .setNegativeButton(gs(R.string.no), (d, w) -> d.dismiss())
+                            .show();
+                } else {
+                    final AlertDialog.Builder builder = new AlertDialog.Builder(mActivity);
+                    builder.setTitle(gs(R.string.confirm_delete));
+                    builder.setMessage(gs(R.string.are_you_sure_you_want_to_delete_this_treatment));
+                    builder.setPositiveButton(gs(R.string.yes_delete), (dialog1, which) -> {
+                        dialog1.dismiss();
+                        Treatments.delete_by_timestamp(timestamp, (int) (2.5 * MINUTE_IN_MS), true);
+                        staticRefreshBGCharts();
+                        JoH.static_toast_short(gs(R.string.deleted));
+                    });
+                    builder.setNegativeButton(gs(R.string.no), (dialog12, which) -> dialog12.dismiss());
+                    builder.create().show();
+                }
             });
         }
+        
         dialog = dialogBuilder.create();
         edt.setInputType(InputType.TYPE_CLASS_TEXT);
         edt.setOnFocusChangeListener((v, hasFocus) -> {
