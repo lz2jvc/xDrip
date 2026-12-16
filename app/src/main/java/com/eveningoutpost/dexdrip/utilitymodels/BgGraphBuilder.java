@@ -1750,7 +1750,7 @@ public class BgGraphBuilder {
                         }
                         if (treatmentValues.size() > 0) { // not sure if this >1 is right really - needs a review
                             PointValue lastpv = treatmentValues.get(treatmentValues.size() - 1);
-                            if (Math.abs(lastpv.getX() - pv.getX()) < ((10 * 60 * 1000) / FUZZER)) {
+                            if (Math.abs(lastpv.getX() - pv.getX()) < ((5 * 60 * 1000) / FUZZER)) {
                                 // merge label with previous - Intelligent parsing and additions go here
                                 if (d)
                                     Log.d(TAG, "Merge treatment difference: " + Double.toString(lastpv.getX() - pv.getX()));
