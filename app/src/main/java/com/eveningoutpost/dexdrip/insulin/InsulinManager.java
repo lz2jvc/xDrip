@@ -233,17 +233,17 @@ public class InsulinManager {
         return i.isEnabled();
     }
 
-    public static void disableProfile(Insulin i) {
-        if (isProfileEnabled(i) && (countEnabledProfiles() > 1))
+      public static void disableProfile(Insulin i) {
+        if (isProfileEnabled(i) && (countEnabledProfiles() > 0))
             i.disable();
     }
 
     public static void enableProfile(Insulin i) {
-        if (!isProfileEnabled(i) && (countEnabledProfiles() < 3))
+        if ((!isProfileEnabled(i)) && (countEnabledProfiles() < 3))
             i.enable();
     }
 
-    private static int countEnabledProfiles() {
+    public static int countEnabledProfiles() {
         checkInitialized();
         int ret = 0;
         for (Insulin ins : profiles)
@@ -254,44 +254,56 @@ public class InsulinManager {
 
     public static void LoadDisabledProfilesFromPrefs() {
         checkInitialized();
-        for (Insulin i : profiles)
-            i.enable();
-        String json = Pref.getString("saved_disabled_insulinprofiles_json", "[]");
-        Log.d(TAG, "Loaded disabled Insulin Profiles from Prefs: " + json);
-        String[] disabled = new GsonBuilder().excludeFieldsWithoutExposeAnnotation().create().fromJson(json, String[].class);
-        for (String d : disabled) {
-            Insulin ins = getProfile(d);
-            if (ins != null)
-                disableProfile(ins);
+        String json = Pref.getString("saved_disabled_insulinprofiles_json", "__NOT_SET__");
+        if (json.equals("__NOT_SET__")) {
+            for (Insulin i : profiles)
+                i.disable();
+        } else {
+            for (Insulin i : profiles)
+                i.enable();
+            Log.d(TAG, "Loaded disabled insulin Profiles from Prefs: " + json);
+            String[] disabled = new GsonBuilder().excludeFieldsWithoutExposeAnnotation().create().fromJson(json, String[].class);
+            if (disabled != null) {
+                for (String d : disabled) {
+                    Insulin ins = getProfile(d);
+                    if (ins != null)
+                        disableProfile(ins);
+                }
+            }
         }
         String prof = Pref.getString("saved_basal_insulinprofiles", "");
-        Log.d(TAG, "Loaded basal Insulin Profiles from Prefs: " + prof);
+        Log.d(TAG, "Loaded basal insulin Profiles from Prefs: " + prof);
         basalProfile = getProfile(prof);
-        if (basalProfile == null)
+        if (basalProfile == null && !profiles.isEmpty())
             basalProfile = profiles.get(0);
         prof = Pref.getString("saved_bolus_insulinprofiles", "");
-        Log.d(TAG, "Loaded bolus Insulin Profiles from Prefs: " + prof);
+        Log.d(TAG, "Loaded bolus insulin Profiles from Prefs: " + prof);
         bolusProfile = getProfile(prof);
-        if (bolusProfile == null)
+        if (bolusProfile == null && !profiles.isEmpty())
             bolusProfile = profiles.get(0);
     }
 
     public static void saveDisabledProfilesToPrefs() {
         checkInitialized();
         ArrayList<String> disabled = new ArrayList<String>();
-        for (Insulin i : profiles)
+        int enabledCount = 0;
+        for (Insulin i : profiles) {
             if (!isProfileEnabled(i))
                 disabled.add(i.getName());
+            else
+                enabledCount++;
+        }
         String json = new GsonBuilder().create().toJson(disabled);
         Pref.setString("saved_disabled_insulinprofiles_json", json);
-        Log.d(TAG, "saved disabled Insulin Profiles to Prefs: " + json);
+        Log.d(TAG, "Saved disabled insulin Profiles to Prefs: " + json);
         if (basalProfile != null) {
             Pref.setString("saved_basal_insulinprofiles", basalProfile.getName());
-            Log.d(TAG, "saved basal Insulin Profiles to Prefs: " + basalProfile.getName());
+            Log.d(TAG, "Saved basal insulin Profiles to Prefs: " + basalProfile.getName());
         }
         if (bolusProfile != null) {
             Pref.setString("saved_bolus_insulinprofiles", bolusProfile.getName());
-            Log.d(TAG, "saved bolus Insulin Profiles to Prefs: " + bolusProfile.getName());
+            Log.d(TAG, "Saved bolus insulin Profiles to Prefs: " + bolusProfile.getName());
         }
+        Pref.setBoolean("multiple_insulin_types", enabledCount > 0);
     }
 }
