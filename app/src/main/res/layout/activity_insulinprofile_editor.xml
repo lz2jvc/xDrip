@@ -19,7 +19,7 @@
             android:id="@+id/Text1"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/select_insulin_profiles"
+            android:text="@string/pref_enable_insulinprofiles"
             android:textSize="20sp"
             android:textStyle="bold" />
 
