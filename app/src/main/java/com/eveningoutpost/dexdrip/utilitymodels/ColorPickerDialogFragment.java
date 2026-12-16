@@ -61,7 +61,7 @@ public class ColorPickerDialogFragment extends PreferenceDialogFragmentCompat {
 
             if (neutral != null) {
                 neutral.setSingleLine(true);
-                neutral.setTextSize(12f);
+                neutral.setTextSize(14f);
                 final ViewParent parent = neutral.getParent();
                 if (parent instanceof ButtonBarLayout) {
                     ((ButtonBarLayout) parent).setAllowStacking(false);
@@ -69,11 +69,11 @@ public class ColorPickerDialogFragment extends PreferenceDialogFragmentCompat {
             }
             if (negative != null) {
                 negative.setSingleLine(true);
-                negative.setTextSize(12f);
+                negative.setTextSize(14f);
             }
             if (positive != null) {
                 positive.setSingleLine(true);
-                positive.setTextSize(12f);
+                positive.setTextSize(14f);
             }
         }
     }
