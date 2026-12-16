@@ -165,7 +165,7 @@ public class SnoozeLockScreenActivity extends Activity {
         wakeUpScreen();
     }
 
-    private void showAlertName() {
+        private void showAlertName() {
         String name = "";
         try {
             final AlertType alertType = ActiveBgAlert.alertTypegetOnly();
@@ -176,26 +176,37 @@ public class SnoozeLockScreenActivity extends Activity {
         alertName.setText(name);
 
         if (alertBg != null) {
+            if (!Pref.getBooleanDefaultFalse("number_wall_on_lockscreen")) {
+                alertBg.setText("");
+                alertBg.setVisibility(android.view.View.GONE);
+                return;
+            }
+            alertBg.setVisibility(android.view.View.VISIBLE);
             String bgText = "";
             int bgColor = Color.WHITE;
             try {
                 final BgReading lastBg = BgReading.last();
                 if (lastBg != null) {
-                bgText = lastBg.displayValue(this) + " " + lastBg.slopeArrow();
+                    bgText = lastBg.displayValue(this) + " " + lastBg.slopeArrow();
                     final boolean usingMgDl = "mgdl".equals(Pref.getString("units", "mgdl"));
                     final double mult = usingMgDl ? 1.0 : Constants.MMOLL_TO_MGDL;
                     final double highMark = Double.parseDouble(Pref.getString("highValue", "170")) * mult;
                     final double lowMark = Double.parseDouble(Pref.getString("lowValue", "70")) * mult;
                     if (lastBg.calculated_value >= highMark) {
-
                         bgColor = ColorCache.getCol(ColorCache.X.color_high_bg_values);
                     } else if (lastBg.calculated_value <= lowMark) {
                         bgColor = ColorCache.getCol(ColorCache.X.color_low_bg_values);
                     } else {
                         bgColor = ColorCache.getCol(ColorCache.X.color_inrange_bg_values);
                     }
-
                 }
+            } catch (Exception e) {
+                //
+            }
+            alertBg.setText(bgText);
+            alertBg.setTextColor(bgColor);
+        }
+    }
             } catch (Exception e) {
                 //
             }
