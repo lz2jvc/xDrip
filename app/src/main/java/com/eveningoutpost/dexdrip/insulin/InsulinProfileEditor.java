@@ -4,129 +4,151 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
+import android.widget.TextView;
 
-import com.eveningoutpost.dexdrip.BaseAppCompatActivity;
+import com.eveningoutpost.dexdrip.Home;
 import com.eveningoutpost.dexdrip.R;
-import com.eveningoutpost.dexdrip.models.JoH;
+import com.eveningoutpost.dexdrip.utilitymodels.Pref;
+import com.eveningoutpost.dexdrip.utils.ActivityWithMenu;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.List;
 
-import lombok.val;
+public class InsulinProfileEditor extends ActivityWithMenu {
 
-/**
- * Created by gruoner on 28/07/2019.
- */
-
-public class InsulinProfileEditor extends BaseAppCompatActivity {
-
-    private static final String TAG = "insulinprofileeditor";
-
-    // TODO are these buttons actually used?
-    private Button cancelBtn;
-    private Button saveBtn;
-    private Button undoBtn;
-    private LinearLayout linearLayout;
-    private Spinner basalSpinner, bolusSpinner;
-    private HashMap<Insulin, CheckBox> checkboxes;
-    private HashMap<String, Insulin> profiles;
-
-    //private Context mContext;
+    public static String menu_name = "Insulin Profile Editor";
+    private List<CheckBox> checkboxes = new ArrayList<>();
+    private Spinner basalSpinner;
+    private Spinner bolusSpinner;
+    private TextView basalLabel;
+    private TextView bolusLabel;
+    private CheckBox useBasalActivityCheckbox;
+    private final List<String> basalInsulinList = new ArrayList<>();
+    private final List<String> bolusInsulinList = new ArrayList<>();
+    private ArrayAdapter<String> basalAdapter;
+    private ArrayAdapter<String> bolusAdapter;
+    private static final long BASAL_THRESHOLD_MS = 10 * 3600 * 1000L;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        //mContext = this;
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_insulinprofile_editor);
-
-        checkboxes = new HashMap<Insulin, CheckBox>();
-        profiles = new HashMap<>();
-
-        undoBtn = (Button) findViewById(R.id.profileUndoBtn);
-        saveBtn = (Button) findViewById(R.id.profileSaveBtn);
-        cancelBtn = (Button) findViewById(R.id.profileCancelbtn);
-        linearLayout = (LinearLayout) findViewById(R.id.profile_layout_view);
-        basalSpinner = (Spinner) findViewById(R.id.basalSpinner);
-        bolusSpinner = (Spinner) findViewById(R.id.bolusSpinner);
-
-        val iprofiles = InsulinManager.getAllProfiles();
-        if (iprofiles == null) {
-            JoH.static_toast_long("Can't initialize insulin profiles");
-            finish();
-            return;
-        }
-        for (Insulin i : iprofiles) {
-            LinearLayout v = new LinearLayout(this);
-            v.setOrientation(LinearLayout.HORIZONTAL);
-            CheckBox cb = new CheckBox(this);
-            if (InsulinManager.isProfileEnabled(i))
-                cb.setChecked(true);
-            else
-                cb.setChecked(false);
-            cb.setText(i.getDisplayName());
-            cb.setTextSize(20);
-            checkboxes.put(i, cb);
-            cb.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (InsulinManager.isProfileEnabled(i))
-                        InsulinManager.disableProfile(i);
-                    else
-                        InsulinManager.enableProfile(i);
-                    if (InsulinManager.isProfileEnabled(i))
-                        cb.setChecked(true);
-                    else
-                        cb.setChecked(false);
-                }
-            });
-            v.addView(cb);
-            linearLayout.addView(v);
-            profiles.put(i.getDisplayName(), i);
-        }
-        ArrayList<String> p = new ArrayList<String>(profiles.keySet());
-        ArrayAdapter<String> profilesAdapter = new ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, p);
-        profilesAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        basalSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
-                InsulinManager.setBasalProfile(profiles.get(adapterView.getItemAtPosition(i)));
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> adapterView) {
-
-            }
-        });
-        basalSpinner.setAdapter(profilesAdapter);
-        bolusSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> adapterView, View view, int i, long l) {
-                InsulinManager.setBolusProfile(profiles.get(adapterView.getItemAtPosition(i)));
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> adapterView) {
-
-            }
-        });
-        bolusSpinner.setAdapter(profilesAdapter);
-        final String basal = InsulinManager.getBasalProfile().getDisplayName();
-        final String bolus = InsulinManager.getBolusProfile().getDisplayName();
-        for (int i = 0; i < p.size(); i++) {
-            if (p.get(i).equals(basal))
-                basalSpinner.setSelection(i);
-            if (p.get(i).equals(bolus))
-                bolusSpinner.setSelection(i);
-        }
+    public String getMenuName() {
+        return menu_name;
     }
 
     @Override
-    public void onPause() {
-        super.onPause();
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_insulinprofile_editor);
+
+        LinearLayout linearLayout = findViewById(R.id.profile_layout_view);
+        basalSpinner = findViewById(R.id.basalSpinner);
+        bolusSpinner = findViewById(R.id.bolusSpinner);
+        basalLabel = findViewById(R.id.Text2);
+        bolusLabel = findViewById(R.id.Text3);
+        useBasalActivityCheckbox = findViewById(R.id.useBasalActivityCheckbox);
+
+        useBasalActivityCheckbox.setChecked(Pref.getBooleanDefaultFalse("multiple_insulin_use_basal_activity"));
+
+        basalAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, basalInsulinList);
+        basalAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        basalSpinner.setAdapter(basalAdapter);
+
+        bolusAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, bolusInsulinList);
+        bolusAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        bolusSpinner.setAdapter(bolusAdapter);
+
+        for (Insulin i : InsulinManager.getAllProfiles()) {
+            CheckBox cb = new CheckBox(this);
+            cb.setText(i.getDisplayName());
+            cb.setTag(i);
+            cb.setChecked(InsulinManager.isProfileEnabled(i));
+            cb.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                Insulin insulin = (Insulin) buttonView.getTag();
+                if (isChecked) {
+                    InsulinManager.enableProfile(insulin);
+                } else {
+                    InsulinManager.disableProfile(insulin);
+                }
+                buttonView.setChecked(InsulinManager.isProfileEnabled(insulin));
+                boolean wasBasalVisible = (useBasalActivityCheckbox.getVisibility() == View.VISIBLE);
+                updateSpinnersAndVisibility();
+                if (!wasBasalVisible && useBasalActivityCheckbox.getVisibility() == View.VISIBLE) {
+                    useBasalActivityCheckbox.setChecked(true);
+                }
+            });
+            linearLayout.addView(cb);
+            checkboxes.add(cb);
+        }
+
+        basalSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (position >= 0 && position < basalInsulinList.size()) {
+                    InsulinManager.setBasalProfile(InsulinManager.getProfile(basalInsulinList.get(position)));
+                }
+            }
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
+
+        bolusSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (position >= 0 && position < bolusInsulinList.size()) {
+                    InsulinManager.setBolusProfile(InsulinManager.getProfile(bolusInsulinList.get(position)));
+                }
+            }
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {}
+        });
+
+        updateSpinnersAndVisibility();
+    }
+
+    private void updateSpinnersAndVisibility() {
+        basalInsulinList.clear();
+        bolusInsulinList.clear();
+
+        for (Insulin i : InsulinManager.getAllProfiles()) {
+            if (InsulinManager.isProfileEnabled(i)) {
+                if (i.getMaxEffect() > BASAL_THRESHOLD_MS) {
+                    basalInsulinList.add(i.getName());
+                } else {
+                    bolusInsulinList.add(i.getName());
+                }
+            }
+        }
+
+        basalAdapter.notifyDataSetChanged();
+        bolusAdapter.notifyDataSetChanged();
+
+        if (!bolusInsulinList.isEmpty()) {
+            Insulin currentBolus = InsulinManager.getBolusProfile();
+            int idx = (currentBolus != null) ? bolusInsulinList.indexOf(currentBolus.getName()) : -1;
+            if (idx < 0) idx = 0;
+            bolusSpinner.setSelection(idx);
+            InsulinManager.setBolusProfile(InsulinManager.getProfile(bolusInsulinList.get(idx)));
+        }
+
+        if (!basalInsulinList.isEmpty()) {
+            Insulin currentBasal = InsulinManager.getBasalProfile();
+            int idx = (currentBasal != null) ? basalInsulinList.indexOf(currentBasal.getName()) : -1;
+            if (idx < 0) idx = 0;
+            basalSpinner.setSelection(idx);
+            InsulinManager.setBasalProfile(InsulinManager.getProfile(basalInsulinList.get(idx)));
+        }
+
+        int bolusVisibility = (bolusInsulinList.size() >= 2) ? View.VISIBLE : View.GONE;
+        bolusLabel.setVisibility(bolusVisibility);
+        bolusSpinner.setVisibility(bolusVisibility);
+
+        int basalVisibility = (basalInsulinList.size() >= 2) ? View.VISIBLE : View.GONE;
+        basalLabel.setVisibility(basalVisibility);
+        basalSpinner.setVisibility(basalVisibility);
+
+        useBasalActivityCheckbox.setVisibility(basalInsulinList.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     public void profileCancelButton(View myview) {
@@ -134,28 +156,21 @@ public class InsulinProfileEditor extends BaseAppCompatActivity {
         finish();
     }
 
+    public void profileResetButton(View myview) {
+        for (CheckBox cb : checkboxes) {
+            Insulin insulin = (Insulin) cb.getTag();
+            InsulinManager.disableProfile(insulin);
+            cb.setChecked(false);
+        }
+        useBasalActivityCheckbox.setChecked(false);
+        updateSpinnersAndVisibility();
+    }
+
     public void profileSaveButton(View myview) {
         InsulinManager.saveDisabledProfilesToPrefs();
+        Pref.setBoolean("multiple_insulin_use_basal_activity",
+                !basalInsulinList.isEmpty() && useBasalActivityCheckbox.isChecked());
+        Home.staticRefreshBGCharts();
         finish();
     }
-
-    public void profileUndoButton(View myview) {
-        InsulinManager.LoadDisabledProfilesFromPrefs();
-        for (Insulin i : InsulinManager.getAllProfiles())
-            if (InsulinManager.isProfileEnabled(i))
-                checkboxes.get(i).setChecked(true);
-            else
-                checkboxes.get(i).setChecked(false);
-
-        ArrayList<String> p = new ArrayList<String>(profiles.keySet());
-        final String basal = InsulinManager.getBasalProfile().getDisplayName();
-        final String bolus = InsulinManager.getBolusProfile().getDisplayName();
-        for (int i = 0; i < p.size(); i++) {
-            if (p.get(i).equals(basal))
-                basalSpinner.setSelection(i);
-            if (p.get(i).equals(bolus))
-                bolusSpinner.setSelection(i);
-        }
-    }
 }
-
