@@ -207,13 +207,6 @@ public class SnoozeLockScreenActivity extends Activity {
             alertBg.setTextColor(bgColor);
         }
     }
-            } catch (Exception e) {
-                //
-            }
-            alertBg.setText(bgText);
-            alertBg.setTextColor(bgColor);
-        }
-    }
 
        private final Runnable dimRunnable = () -> {
         if (!isFinishing()) {
