@@ -62,6 +62,7 @@ public class InsulinProfileEditor extends ActivityWithMenu {
         for (Insulin i : InsulinManager.getAllProfiles()) {
             CheckBox cb = new CheckBox(this);
             cb.setText(i.getDisplayName());
+            cb.setTextSize(16f);
             cb.setTag(i);
             cb.setChecked(InsulinManager.isProfileEnabled(i));
             cb.setOnCheckedChangeListener((buttonView, isChecked) -> {
