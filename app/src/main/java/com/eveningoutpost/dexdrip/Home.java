@@ -3650,22 +3650,20 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
             }
 
         });
-                             List<Treatments> foundList = Treatments.listByTimestamp(timestamp);
-        if (foundList == null || foundList.isEmpty()) {
-            final Treatments near = Treatments.byTimestamp(timestamp, (int) (2.5 * MINUTE_IN_MS));
-            if (near != null) {
-                foundList = Treatments.listByTimestamp(near.timestamp);
-            }
-        }
-        if (foundList != null && !foundList.isEmpty()) {
-            final long targetTs = foundList.get(0).timestamp;
+                                    final Treatments anchor = Treatments.byTimestamp(timestamp, (int) (5 * MINUTE_IN_MS));
+        if (anchor != null) {
+            final long targetTs = anchor.timestamp;
+            final int clusterWindow = (int) (5 * MINUTE_IN_MS);
+            final List<Treatments> foundList = Treatments.latestForGraph(50, targetTs - clusterWindow, targetTs + clusterWindow);
             double sumCarbs = 0;
             double sumInsulin = 0;
-            for (Treatments item : foundList) {
-                sumCarbs += item.carbs;
-                sumInsulin += item.insulin;
-                if (item.getInsulinInjections() != null && !item.getInsulinInjections().isEmpty()) {
-                    sumInsulin += 0.001;
+            if (foundList != null) {
+                for (Treatments item : foundList) {
+                    sumCarbs += item.carbs;
+                    sumInsulin += item.insulin;
+                    if (item.getInsulinInjections() != null && !item.getInsulinInjections().isEmpty()) {
+                        sumInsulin += 0.001;
+                    }
                 }
             }
             final boolean hasCarbs = sumCarbs > 0;
@@ -3682,11 +3680,11 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                             .setItems(options, (d, which) -> {
                                 d.dismiss();
                                 if (which == 0) {
-                                    Treatments.clearPartByTimestamp(targetTs, 1500, true, false);
+                                    Treatments.clearPartByTimestamp(targetTs, clusterWindow, true, false);
                                 } else if (which == 1) {
-                                    Treatments.clearPartByTimestamp(targetTs, 1500, false, true);
+                                    Treatments.clearPartByTimestamp(targetTs, clusterWindow, false, true);
                                 } else {
-                                    Treatments.clearPartByTimestamp(targetTs, 1500, true, true);
+                                    Treatments.clearPartByTimestamp(targetTs, clusterWindow, true, true);
                                 }
                                 staticRefreshBGCharts();
                                 JoH.static_toast_short(gs(R.string.deleted));
@@ -3699,7 +3697,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                     builder.setMessage(gs(R.string.are_you_sure_you_want_to_delete_this_treatment));
                     builder.setPositiveButton(gs(R.string.yes_delete), (dialog1, which) -> {
                         dialog1.dismiss();
-                        Treatments.clearPartByTimestamp(targetTs, 1500, true, true);
+                        Treatments.clearPartByTimestamp(targetTs, clusterWindow, true, true);
                         staticRefreshBGCharts();
                         JoH.static_toast_short(gs(R.string.deleted));
                     });
