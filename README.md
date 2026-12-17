@@ -1,3 +1,19 @@
+# xDrip 2 (Enhanced Community Fork of xDrip+)
+
+**[⬇️ Download Latest Release (APK)](https://github.com/lz2jvc/xDrip/releases)**
+
+**xDrip 2** is an enhanced, community-driven fork of [NightscoutFoundation/xDrip](https://github.com/NightscoutFoundation/xDrip), built primarily for **MDI (pen) users** and modern Android devices, while staying synced with upstream sensor updates.
+
+### Key Enhancements in xDrip 2
+* **Bi-Exponential Insulin & Carb Modeling:** Physiological IOB/COB curves by default (with a direct settings toggle back to the legacy upstream linear model), full **42-hour basal profile** support (e.g., Tresiba), and real `U/hr` insulin activity scaling.
+* **Smart Food Scanner & "Notebook":** Combine multiple foods into a single meal with an interactive **glycemic absorption & peak mini-chart**, **Barcode Scanner** (Open Food Facts), optional **Google Gemini AI photo estimation** (requires user's own API key), live `-10 g / +10 g` portion controls, and conservative **FPU (Fat-Protein Units)** tracking.
+* **Sensor & Meter Improvements:** Direct **FreeStyle Libre 3 / 3 Plus** support with safe finger-stick calibration, faster **Dexcom G7 / ONE+** Bluetooth reconnect, and direct Bluetooth glucose meter support (e.g., Contour Plus / Contour Next).
+* **Modern Android & UI Fixes:** Dynamic widget graph scaling for high-DPI screens, lock-screen alert privacy controls, and midnight-aligned step tracking.
+
+> *Disclaimer: Like upstream xDrip+, xDrip 2 is an open-source tracking and visualization tool. It does not calculate or recommend insulin doses; always verify readings with a blood glucose meter and consult your healthcare provider for therapy decisions.*
+
+---
+
 # Nightscout xDrip
 > Enhanced personal research version of xDrip
 
