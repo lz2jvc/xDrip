@@ -131,9 +131,9 @@ public class WidgetDisplayHelper {
                     views.setInt(R.id.widgetBg, "setPaintFlags", Paint.STRIKE_THRU_TEXT_FLAG | Paint.ANTI_ALIAS_FLAG);
                 } else {
                     stringEstimate = bgGraphBuilder.unitized_string(estimate);
-                    if (lastBgReading.hide_slope) {
-                        slopeArrow = "--";
-                    }
+                    if (lastBgReading.hide_slope && (slopeArrow == null || slopeArrow.isEmpty())) {
+                slopeArrow = "--";
+            }
                     views.setInt(R.id.widgetBg, "setPaintFlags", 0);
                 }
 
