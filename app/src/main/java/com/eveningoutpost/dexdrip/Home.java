@@ -3217,7 +3217,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                     currentBgValueText.setPaintFlags(currentBgValueText.getPaintFlags() & ~Paint.UNDERLINE_TEXT_FLAG);
                 }
                 String stringEstimate = bgGraphBuilder.unitized_string(estimate);
-                if ((lastBgReading.hide_slope) || (bg_from_filtered)) {
+                if ((lastBgReading.hide_slope && !is_follower) || (bg_from_filtered)) {
                     slope_arrow = "";
                 }
                 currentBgValueText.setText(stringEstimate + (itr == null ? " " + slope_arrow : ""));
