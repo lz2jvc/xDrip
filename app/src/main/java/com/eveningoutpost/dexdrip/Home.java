@@ -621,7 +621,8 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
 
         // handle incoming extras
         final Bundle bundle = getIntent().getExtras();
-        processIncomingBundle(bundle);
+        final boolean relaunch = savedInstanceState != null || (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+        processIncomingBundle(bundle, relaunch);
 
         checkBadSettings();
         // lower priority
@@ -1035,7 +1036,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         return token;
     }
 
-    private void processIncomingBundle(Bundle bundle) {
+    private void processIncomingBundle(Bundle bundle, final boolean relaunch) {
         Log.d(TAG, "Processing incoming bundle");
         if (bundle != null) {
             final boolean internal = isInternal(bundle);
@@ -1098,7 +1099,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                 final PendingIntent pendingIntent = PendingIntent.getActivity(this, 0, notificationIntent, PendingIntent.FLAG_UPDATE_CURRENT);
                 JoH.showNotification(bundle.getString(SHOW_NOTIFICATION), bundle.getString("notification_body"), pendingIntent, notification_id, true, true, true);
                 UserError.Log.uel(TAG, bundle.getString("notification_body"));
-            } else if (bundle.getString(Home.BLUETOOTH_METER_CALIBRATION) != null) {
+                } else if (!relaunch && bundle.getString(Home.BLUETOOTH_METER_CALIBRATION) != null) {
                 try {
                     processFingerStickCalibration(JoH.tolerantParseDouble(bundle.getString(Home.BLUETOOTH_METER_CALIBRATION), 0d),
                             JoH.tolerantParseDouble(bundle.getString(Home.BLUETOOTH_METER_CALIBRATION + "2"), -1d),
