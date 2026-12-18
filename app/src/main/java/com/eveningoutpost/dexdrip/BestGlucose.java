@@ -260,7 +260,10 @@ public class BestGlucose {
 
         dg.unitized_value = BgGraphBuilder.unitized(estimate, doMgdl);
         final String stringEstimate = BgGraphBuilder.unitized_string(estimate, doMgdl);
-        if ((lastBgReading.hide_slope) || (bg_from_filtered)) {
+        final boolean hasValidPair = (last_2.size() == 2)
+        && ((timestamp - previous_timestamp) > 0)
+        && ((timestamp - previous_timestamp) <= (20 * 60 * 1000));
+        if ((lastBgReading.hide_slope && !hasValidPair) || (bg_from_filtered)) {
             slope_arrow = "";
             slope_name = "NOT COMPUTABLE";
         }
