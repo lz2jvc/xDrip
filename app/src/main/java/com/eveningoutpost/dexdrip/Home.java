@@ -3247,8 +3247,8 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                 currentBgValueText.setTextSize(25);
         }
 
-        if (itr != null) {
-            itr.update((lastBgReading.hide_slope || hide_slope) ? null : dg.slope * 60000);
+               if (itr != null) {
+            itr.update(((lastBgReading.hide_slope && !is_follower) || hide_slope) ? null : dg.slope * 60000);
         }
 
         // do we actually need to do this query here if we again do it in unitizedDeltaString
