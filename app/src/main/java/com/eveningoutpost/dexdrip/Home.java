@@ -3369,7 +3369,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
     @Override
     public void onNewIntent(Intent intent) {
         Bundle bundle = intent.getExtras();
-        processIncomingBundle(bundle);
+        processIncomingBundle(bundle, false);
     }
 
     private synchronized void showcasemenu(int option) {
