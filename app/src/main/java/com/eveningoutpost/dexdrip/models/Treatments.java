@@ -104,8 +104,8 @@ public class Treatments extends Model {
     @Column(name = "insulinJSON")
     public String insulinJSON;
     @Expose
-    @Column(name = "d_at")
-    public String d_at;
+    @Column(name = "created_at")
+    public String created_at;
 
     // don't access this directly use getInsulinInjections()
     private List<InsulinInjection> insulinInjections = null;
@@ -149,8 +149,8 @@ public class Treatments extends Model {
         Gson gson = new GsonBuilder()
                 .excludeFieldsWithoutExposeAnnotation()
                 // .registerTypeAdapter(Date.class, new DateTypeAdapter())
-                .serializeSpecialFloatingPointValues()
-                .();
+               .serializeSpecialFloatingPointValues()
+               .create();
         insulinJSON = gson.toJson(i);
     }
 
