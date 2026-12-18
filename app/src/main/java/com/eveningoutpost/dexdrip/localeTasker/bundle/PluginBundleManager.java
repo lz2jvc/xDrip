@@ -18,7 +18,7 @@ import android.text.TextUtils;
 import android.util.Log;
 
 import com.eveningoutpost.dexdrip.localeTasker.Constants;
-
+import com.eveningoutpost.dexdrip.localeTasker.TaskerPlugin;
 /**
  * Class for managing the {@link com.twofortyfouram.locale.Intent#EXTRA_BUNDLE} for this plug-in.
  */
@@ -86,12 +86,15 @@ public final class PluginBundleManager
          * extras above so that the error message is more useful. (E.g. the caller will see what extras are
          * missing, rather than just a message that there is the wrong number).
          */
-        if (2 != bundle.keySet().size())
+              final Bundle cleanedBundle = new Bundle(bundle);
+        TaskerPlugin.Host.cleanSettingReplaceVariables(cleanedBundle);
+
+        if (2 != cleanedBundle.keySet().size())
         {
             if (Constants.IS_LOGGABLE)
             {
                 Log.e(Constants.LOG_TAG,
-                      String.format("bundle must contain 2 keys, but currently contains %d keys: %s", bundle.keySet().size(), bundle.keySet())); //$NON-NLS-1$
+                        String.format("bundle must contain 2 keys, but currently contains %d keys: %s", cleanedBundle.keySet().size(), cleanedBundle.keySet())); //$NON-NLS-1$
             }
             return false;
         }
