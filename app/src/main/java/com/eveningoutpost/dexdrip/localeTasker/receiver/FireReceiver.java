@@ -152,17 +152,18 @@ public final class FireReceiver extends BroadcastReceiver {
 
                         // Case sensitive so be careful
 
-                        case "VOLUME":
+                                        case "VOLUME":
                             final String[] volumeArray = xdrip.getAppContext().getResources().getStringArray(R.array.BgAlertProfileValues);
-                            if (message_array.length > 1) {
-                                if (Arrays.asList(volumeArray).contains(message_array[1])) {
-                                    Pref.setString("bg_alert_profile", message_array[1]);
-                                    JoH.static_toast_long("Volume Profile changed by Tasker to: "+message_array[1]);
+                            final String[] volumeMessageArray = message.trim().split("\\s+", 2);
+                            if (volumeMessageArray.length > 1) {
+                                if (Arrays.asList(volumeArray).contains(volumeMessageArray[1])) {
+                                    Pref.setString("bg_alert_profile", volumeMessageArray[1]);
+                                    JoH.static_toast_long("Volume Profile changed by Tasker to: " + volumeMessageArray[1]);
                                 } else {
                                     JoH.static_toast_long("Invalid volume parameter: one of: " + Arrays.asList(volumeArray).toString());
                                 }
                             } else {
-                                JoH.static_toast_long("VOLUME command must be followed by volume profile name: "+Arrays.asList(volumeArray).toString());
+                                JoH.static_toast_long("VOLUME command must be followed by volume profile name: " + Arrays.asList(volumeArray).toString());
                             }
                             break;
 
