@@ -149,8 +149,8 @@ public class Treatments extends Model {
         Gson gson = new GsonBuilder()
                 .excludeFieldsWithoutExposeAnnotation()
                 // .registerTypeAdapter(Date.class, new DateTypeAdapter())
-                .serializeSpecialFloatingPointValues()
-                .create();
+               .serializeSpecialFloatingPointValues()
+               .create();
         insulinJSON = gson.toJson(i);
     }
 
@@ -281,9 +281,41 @@ public class Treatments extends Model {
             timestamp = new Date().getTime();
         }
        
-        if (suggested_uuid == null) {
-            final Treatments existing = byTimestamp(timestamp, 5 * MINUTE_IN_MS);
-            if (existing != null && existing.isEventTypeDefault()) {
+                if (suggested_uuid == null) {
+            boolean incomingHasBasal = false;
+            boolean incomingHasBolus = false;
+            if (insulin != null && !insulin.isEmpty()) {
+                for (InsulinInjection inj : insulin) {
+                    if (inj.isBasal()) {
+                        incomingHasBasal = true;
+                    } else if (inj.getUnits() > 0) {
+                        incomingHasBolus = true;
+                    }
+                }
+            } else if (insulinSum > 0) {
+                incomingHasBolus = true;
+            }
+            final boolean incomingIsBasalOnly = incomingHasBasal && !incomingHasBolus && carbs == 0;
+
+            final List<Treatments> nearby = latestForGraph(20, timestamp - 5 * MINUTE_IN_MS, timestamp + 5 * MINUTE_IN_MS);
+            Treatments existing = null;
+            if (nearby != null) {
+                long bestDiff = Long.MAX_VALUE;
+                for (Treatments cand : nearby) {
+                    if (!cand.isEventTypeDefault()) continue;
+                    final boolean candIsBasalOnly = cand.isBasalOnly() && cand.carbs == 0;
+                    if (incomingIsBasalOnly != candIsBasalOnly) {
+                        continue;
+                    }
+                    final long diff = Math.abs(cand.timestamp - timestamp);
+                    if (diff < bestDiff) {
+                        bestDiff = diff;
+                        existing = cand;
+                    }
+                }
+            }
+
+            if (existing != null) {
                 if (carbs > 0) {
                     existing.carbs += carbs;
                 }
@@ -661,13 +693,16 @@ public class Treatments extends Model {
             Log.e(TAG, "Couldn't find a treatment near enough to " + JoH.dateTimeText(timestamp) + " to delete!");
         }
     }
-       public static void clearPartByTimestamp(long timestamp, int accuracy, boolean clearCarbs, boolean clearInsulin) {
+           public static void clearPartByTimestamp(long timestamp, int accuracy, boolean clearCarbs, boolean clearInsulin, boolean basalOnlyFilter) {
         final List<Treatments> list = new Select()
                 .from(Treatments.class)
                 .where("timestamp <= ? and timestamp >= ?", (timestamp + accuracy), (timestamp - accuracy))
                 .execute();
         if (list == null || list.isEmpty()) return;
         for (Treatments t : list) {
+            if (t.isBasalOnly() != basalOnlyFilter) {
+                continue;
+            }
             if (clearCarbs) {
                 t.carbs = 0;
             }
@@ -683,6 +718,32 @@ public class Treatments extends Model {
             }
         }
         Home.staticRefreshBGCharts();
+    }
+
+    public static void clearPartByTimestamp(long timestamp, int accuracy, boolean clearCarbs, boolean clearInsulin) {
+        clearPartByTimestamp(timestamp, accuracy, clearCarbs, clearInsulin, false);
+    }
+
+    public static void removeSingleInjectionByUuid(final String uuid, final int injectionIndex) {
+        final Treatments t = byuuid(uuid);
+        if (t == null) return;
+        final List<InsulinInjection> list = t.getInsulinInjections();
+        if (list != null && injectionIndex >= 0 && injectionIndex < list.size()) {
+            list.remove(injectionIndex);
+            double newSum = 0;
+            for (InsulinInjection inj : list) {
+                newSum += inj.getUnits();
+            }
+            t.insulin = newSum;
+            t.setInsulinInjections(list);
+            if (t.carbs == 0 && t.insulin == 0 && emptyString(t.notes) && t.isEventTypeDefault()) {
+                delete_by_uuid(t.uuid, true);
+            } else {
+                t.save();
+                pushTreatmentSync(t, false, null);
+                Home.staticRefreshBGCharts();
+            }
+        }
     }
     
     public static void delete_by_uuid(String uuid) {

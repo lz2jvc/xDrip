@@ -3217,7 +3217,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                     currentBgValueText.setPaintFlags(currentBgValueText.getPaintFlags() & ~Paint.UNDERLINE_TEXT_FLAG);
                 }
                 String stringEstimate = bgGraphBuilder.unitized_string(estimate);
-                if ((lastBgReading.hide_slope) || (bg_from_filtered)) {
+                if ((lastBgReading.hide_slope && !is_follower) || (bg_from_filtered)) {
                     slope_arrow = "";
                 }
                 currentBgValueText.setText(stringEstimate + (itr == null ? " " + slope_arrow : ""));
@@ -3247,8 +3247,8 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                 currentBgValueText.setTextSize(25);
         }
 
-        if (itr != null) {
-            itr.update((lastBgReading.hide_slope || hide_slope) ? null : dg.slope * 60000);
+               if (itr != null) {
+            itr.update(((lastBgReading.hide_slope && !is_follower) || hide_slope) ? null : dg.slope * 60000);
         }
 
         // do we actually need to do this query here if we again do it in unitizedDeltaString
@@ -3651,49 +3651,88 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
             }
 
         });
-                                    final Treatments anchor = Treatments.byTimestamp(timestamp, (int) (5 * MINUTE_IN_MS));
+                                            final Treatments anchor = Treatments.byTimestamp(timestamp, (int) (5 * MINUTE_IN_MS));
         if (anchor != null) {
             final long targetTs = anchor.timestamp;
             final int clusterWindow = (int) (5 * MINUTE_IN_MS);
+            final boolean isBasalCluster = anchor.isBasalOnly();
             final List<Treatments> foundList = Treatments.latestForGraph(50, targetTs - clusterWindow, targetTs + clusterWindow);
             double sumCarbs = 0;
             double sumInsulin = 0;
+
+            final List<String> doseLabels = new ArrayList<>();
+            final List<String> doseUuids = new ArrayList<>();
+            final List<Integer> doseIndices = new ArrayList<>();
+
             if (foundList != null) {
                 for (Treatments item : foundList) {
+                    if (isBasalCluster != item.isBasalOnly()) continue;
                     sumCarbs += item.carbs;
                     sumInsulin += item.insulin;
-                    if (item.getInsulinInjections() != null && !item.getInsulinInjections().isEmpty()) {
+                    final List<InsulinInjection> injs = item.getInsulinInjections();
+                    if (injs != null && !injs.isEmpty()) {
                         sumInsulin += 0.001;
+                        for (int idx = 0; idx < injs.size(); idx++) {
+                            final InsulinInjection inj = injs.get(idx);
+                            final String pName = inj.getProfile() != null ? inj.getProfile().getName() : "Insulin";
+                            doseLabels.add(pName + " " + JoH.qs(inj.getUnits(), 1) + "U");
+                            doseUuids.add(item.uuid);
+                            doseIndices.add(idx);
+                        }
                     }
                 }
             }
             final boolean hasCarbs = sumCarbs > 0;
             final boolean hasInsulin = sumInsulin > 0;
+            final boolean showIndividualDoses = doseLabels.size() >= 2 && doseLabels.size() <= 3;
+
             dialogBuilder.setNeutralButton(R.string.delete, (dialog, whichButton) -> {
-                if (hasCarbs && hasInsulin) {
-                    final String[] options = new String[]{
-                            gs(R.string.delete_carbs_only),
-                            gs(R.string.delete_insulin_only),
-                            gs(R.string.delete_entire_treatment)
-                    };
+                if ((hasCarbs && hasInsulin) || showIndividualDoses) {
+                    final List<String> optionList = new ArrayList<>();
+                    final List<Integer> actionCodes = new ArrayList<>();
+
+                    if (showIndividualDoses) {
+                        for (int i = 0; i < doseLabels.size(); i++) {
+                            optionList.add(gs(R.string.delete) + ": " + doseLabels.get(i));
+                            actionCodes.add(100 + i);
+                        }
+                    } else if (hasInsulin && hasCarbs) {
+                        optionList.add(gs(R.string.delete_insulin_only));
+                        actionCodes.add(1);
+                    }
+
+                    if (hasCarbs) {
+                        optionList.add(gs(R.string.delete_carbs_only));
+                        actionCodes.add(0);
+                    }
+
+                    optionList.add(gs(R.string.delete_entire_treatment));
+                    actionCodes.add(2);
+
+                    final String[] options = optionList.toArray(new String[0]);
                     final int[] selected = {0};
-                 new AlertDialog.Builder(mActivity)
-                         .setTitle(gs(R.string.confirm_delete))
-                         .setSingleChoiceItems(options, 0, (d, which) -> selected[0] = which)
-                         .setPositiveButton(gs(R.string.yes_delete), (d, w) -> {
-                             d.dismiss();
-                             if (selected[0] == 0) {
-                                 Treatments.clearPartByTimestamp(targetTs, clusterWindow, true, false);
-                             } else if (selected[0] == 1) {
-                                 Treatments.clearPartByTimestamp(targetTs, clusterWindow, false, true);
-                             } else {
-                                 Treatments.clearPartByTimestamp(targetTs, clusterWindow, true, true);
-                             }
-                             staticRefreshBGCharts();
-                             JoH.static_toast_short(gs(R.string.deleted));
-                         })
-                         .setNegativeButton(gs(R.string.no), (d, w) -> d.dismiss())
-                         .show();
+
+                    new AlertDialog.Builder(mActivity)
+                            .setTitle(gs(R.string.confirm_delete))
+                            .setSingleChoiceItems(options, 0, (d, which) -> selected[0] = which)
+                            .setPositiveButton(gs(R.string.yes_delete), (d, w) -> {
+                                d.dismiss();
+                                final int code = actionCodes.get(selected[0]);
+                                if (code >= 100) {
+                                    final int doseIdx = code - 100;
+                                    Treatments.removeSingleInjectionByUuid(doseUuids.get(doseIdx), doseIndices.get(doseIdx));
+                                } else if (code == 0) {
+                                    Treatments.clearPartByTimestamp(targetTs, clusterWindow, true, false, isBasalCluster);
+                                } else if (code == 1) {
+                                    Treatments.clearPartByTimestamp(targetTs, clusterWindow, false, true, isBasalCluster);
+                                } else {
+                                    Treatments.clearPartByTimestamp(targetTs, clusterWindow, true, true, isBasalCluster);
+                                }
+                                staticRefreshBGCharts();
+                                JoH.static_toast_short(gs(R.string.deleted));
+                            })
+                            .setNegativeButton(gs(R.string.no), (d, w) -> d.dismiss())
+                            .show();
 
                 } else {
                     final AlertDialog.Builder builder = new AlertDialog.Builder(mActivity);
@@ -3701,7 +3740,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                     builder.setMessage(gs(R.string.are_you_sure_you_want_to_delete_this_treatment));
                     builder.setPositiveButton(gs(R.string.yes_delete), (dialog1, which) -> {
                         dialog1.dismiss();
-                        Treatments.clearPartByTimestamp(targetTs, clusterWindow, true, true);
+                        Treatments.clearPartByTimestamp(targetTs, clusterWindow, true, true, isBasalCluster);
                         staticRefreshBGCharts();
                         JoH.static_toast_short(gs(R.string.deleted));
                     });
@@ -3710,7 +3749,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                 }
             });
         }
-        
+ 
         dialog = dialogBuilder.create();
         edt.setInputType(InputType.TYPE_CLASS_TEXT);
         edt.setOnFocusChangeListener((v, hasFocus) -> {
