@@ -134,12 +134,19 @@
         android:visible="false"
         android:showAsAction="never"/>
 
-    <item android:id="@+id/sharemyconfig"
+       <item android:id="@+id/sharemyconfig"
         android:title="@string/share_config_via_qr_code"
         android:icon="@drawable/ic_qrcode_grey600_48dp"
         android:checkable="false"
         android:orderInCategory="1"
         android:onClick="shareMyConfig"
+        android:showAsAction="never"/>
+
+    <item android:id="@+id/action_share_app"
+        android:title="@string/share_app"
+        android:checkable="false"
+        android:orderInCategory="1"
+        android:onClick="shareAppClick"
         android:showAsAction="never"/>
 
     <item android:id="@+id/sendbackfill"

@@ -2253,5 +2253,6 @@
     <string name="delete_carbs_only">Изтрий само въглехидратите</string>
     <string name="delete_insulin_only">Изтрий само инсулина</string>
     <string name="delete_entire_treatment">Изтрий целия запис</string>
+    <string name="share_app">Сподели xDrip 2 с приятел</string>
 
 </resources>

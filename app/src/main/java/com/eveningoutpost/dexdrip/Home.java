@@ -1954,6 +1954,10 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
     @Override
     protected void onResume() {
         super.onResume();
+        if (getIntent() != null && getIntent().getBooleanExtra("share_app_action", false)) {
+    getIntent().removeExtra("share_app_action");
+    shareApp(this);
+}
         xdrip.checkForcedEnglish(xdrip.getAppContext());
         handleFlairColors();
         checkEula();
@@ -3368,6 +3372,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
 
     @Override
     public void onNewIntent(Intent intent) {
+        setIntent(intent);
         Bundle bundle = intent.getExtras();
         processIncomingBundle(bundle, false);
     }
@@ -4036,4 +4041,33 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         }
 
     }*/
+        public void shareAppClick(MenuItem item) {
+        shareApp(this);
+    }
+
+    public static void shareApp(Context context) {
+        try {
+            Intent shareIntent = new Intent(Intent.ACTION_SEND);
+            shareIntent.setType("text/plain");
+            boolean isBg = java.util.Locale.getDefault().getLanguage().equals("bg");
+
+            String shareSubject = isBg
+                    ? "xDrip 2 - Приложение за кръвна захар на български"
+                    : "xDrip 2 - Blood Glucose Monitoring App";
+
+            String shareBody = isBg
+                ? "Използвам xDrip 2 за следене на кръвната захар – изцяло на български, с прогнозни аларми преди спад, биекспоненциален модел за въглехидрати и инсулин и AI скенер за храна с обща графика на пика. Работи с всички сензори на Android. Изтегли последната версия безплатно оттук:\nhttps://github.com/lz2jvc/xDrip/releases/latest"
+                : "I use xDrip 2 for blood glucose tracking – with predictive low alerts, bi-exponential carbs/insulin modeling, and an AI food scanner with combined absorption peak charts. Works with all CGM sensors on Android. Download the latest version for free here:\nhttps://github.com/lz2jvc/xDrip/releases/latest";
+
+            shareIntent.putExtra(Intent.EXTRA_SUBJECT, shareSubject);
+            shareIntent.putExtra(Intent.EXTRA_TEXT, shareBody);
+
+            Intent chooser = Intent.createChooser(shareIntent, isBg ? "Сподели xDrip 2 чрез:" : "Share xDrip 2 via:");
+            chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(chooser);
+        } catch (Exception e) {
+            UserError.Log.e("Home", "Error sharing app: " + e);
+        }
+    }
+
 }
