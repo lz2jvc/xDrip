@@ -1954,6 +1954,10 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
     @Override
     protected void onResume() {
         super.onResume();
+        if (getIntent() != null && getIntent().getBooleanExtra("share_app_action", false)) {
+    getIntent().removeExtra("share_app_action");
+    shareApp(this);
+}
         xdrip.checkForcedEnglish(xdrip.getAppContext());
         handleFlairColors();
         checkEula();
