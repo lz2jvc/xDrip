@@ -178,7 +178,7 @@
       }
     }
     async function loadLatest() {
-      const api = 'https://github.com' + '/repos/lz2jvc/xDrip/releases/latest';
+      const api = 'https://api.github.com' + '/repos/lz2jvc/xDrip/releases/latest';
       try {
         const res = await fetch(api);
         const rel = await res.json();
