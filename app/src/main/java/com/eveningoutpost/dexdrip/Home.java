@@ -3372,6 +3372,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
 
     @Override
     public void onNewIntent(Intent intent) {
+        setIntent(intent);
         Bundle bundle = intent.getExtras();
         processIncomingBundle(bundle, false);
     }
