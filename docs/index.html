@@ -114,7 +114,7 @@
       <h1 data-bg="Интелигентен контрол на кръвната захар" data-en="Smart Blood Glucose Monitoring">Интелигентен контрол на кръвната захар</h1>
       <p data-bg="Създадено на български и английски за Android. Работи с всички видове CGM сензори без ограничения." data-en="Built in Bulgarian & English for Android. Works seamlessly with all CGM sensors.">Създадено на български и английски за Android. Работи с всички видове CGM сензори без ограничения.</p>
 
-      <a id="downloadBtn" class="download-btn" href="https://github.com">
+      <a id="downloadBtn" class="download-btn" href="https://github.com/lz2jvc/xDrip/releases/latest">
         <span data-bg="Изтегли xDrip 2 (Android)" data-en="Download xDrip 2 (Android)">Изтегли xDrip 2 (Android)</span>
       </a>
       <div class="version-info" id="versionInfo">Зареждане на последната версия...</div>
@@ -158,7 +158,7 @@
 
     <footer>
       <p data-bg="⚠️ Приложението е с информационна цел и не замества лекарска консултация." data-en="⚠️ Informational tool only. Not a substitute for professional medical advice.">⚠️ Приложението е с информационна цел и не замества лекарска консултация.</p>
-      <p style="margin-top:8px;"><a href="https://github.com" target="_blank">GitHub Releases (lz2jvc/xDrip)</a></p>
+      <p style="margin-top:8px;"><a href="https://github.com/lz2jvc/xDrip/releases" target="_blank">GitHub Releases (lz2jvc/xDrip)</a></p>
     </footer>
   </div>
 
@@ -177,24 +177,26 @@
           (currentLang === 'bg' ? 'Последна версия: ' : 'Latest version: ') + latestTag;
       }
     }
-
-    async function fetchLatestRelease() {
+    async function loadLatest() {
+      const api = 'https://github.com' + '/repos/lz2jvc/xDrip/releases/latest';
       try {
-        const res = await fetch('https://github.com');
-        if (!res.ok) throw new Error('Network error');
-        const data = await res.json();
-        latestTag = data.tag_name || data.name || '';
-
-        const apkAsset = (data.assets || []).find(a => a.name && a.name.endsWith('.apk'));
-        const btn = document.getElementById('downloadBtn');
-        if (apkAsset && apkAsset.browser_download_url) {
-          btn.href = apkAsset.browser_download_url;
-        }
-
+        const res = await fetch(api);
+        const rel = await res.json();
+        latestTag = rel.tag_name || '';
+        const apk = (rel.assets || []).find(f => f.name && f.name.endsWith('.apk'));
+        if (apk) document.getElementById('downloadBtn').href = apk.browser_download_url;
         document.getElementById('versionInfo').textContent =
           (currentLang === 'bg' ? 'Последна версия: ' : 'Latest version: ') + latestTag;
+        document.getElementById('releaseNotes').textContent =
+          (rel.body || '').trim() || (currentLang === 'bg' ? 'Вижте промените в GitHub.' : 'See changes on GitHub.');
+      } catch (err) {
+        document.getElementById('versionInfo').textContent = 'GitHub Latest Release';
+        document.getElementById('releaseNotes').textContent = 'github.com' + '/lz2jvc/xDrip/releases/latest';
+      }
+    }
+    loadLatest();
+  </script>
+</body>
+</html>
 
-        const notes = data.body ? data.body.trim() : '';
-        document.getElementById('releaseNotes').textContent = notes ||
-          (currentLang === 'bg' ? 'Вижте пълния списък с промени в GitHub.' : 'See full changelog on GitHub.');
-      } catch (e) {
+   
