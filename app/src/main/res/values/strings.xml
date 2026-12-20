@@ -2306,5 +2306,6 @@
     <string name="delete_carbs_only">Delete carbs only</string>
     <string name="delete_insulin_only">Delete insulin only</string>
     <string name="delete_entire_treatment">Delete entire treatment</string>
+    <string name="share_app">Share xDrip 2 with a friend</string>
 
 </resources>
