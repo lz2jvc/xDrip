@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>xDrip 2 — Интелигентно проследяване на кръвната захар</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 20px;
+    }
+    .container { max-width: 760px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo { font-size: 1.5rem; font-weight: 800; color: var(--accent); }
+    .lang-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .hero { text-align: center; margin-bottom: 36px; }
+    .hero h1 { font-size: 2rem; margin-bottom: 12px; }
+    .hero p { color: var(--muted); font-size: 1.05rem; margin-bottom: 24px; }
+    .download-btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 800;
+      font-size: 1.15rem;
+      padding: 16px 32px;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: background 0.2s;
+      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.35);
+    }
+    .download-btn:hover { background: var(--accent-hover); color: #fff; }
+    .version-info { margin-top: 12px; font-size: 0.9rem; color: var(--muted); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+    .card h2 { font-size: 1.2rem; margin-bottom: 12px; color: var(--accent); }
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 600px) { .features-grid { grid-template-columns: 1fr 1fr; } }
+    .feature-item {
+      background: rgba(15, 23, 42, 0.5);
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .feature-item h3 { font-size: 1rem; margin-bottom: 6px; color: #e2e8f0; }
+    .feature-item p { font-size: 0.9rem; color: var(--muted); }
+    .release-notes {
+      white-space: pre-wrap;
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.6);
+      padding: 14px;
+      border-radius: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    ol.steps { padding-left: 20px; color: #cbd5e1; font-size: 0.95rem; }
+    ol.steps li { margin-bottom: 8px; }
+    footer {
+      text-align: center;
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">xDrip 2</div>
+      <button class="lang-btn" id="langToggle" onclick="toggleLang()">English</button>
+    </header>
+
+    <section class="hero">
+      <h1 data-bg="Интелигентен контрол на кръвната захар" data-en="Smart Blood Glucose Monitoring">Интелигентен контрол на кръвната захар</h1>
+      <p data-bg="Създадено на български и английски за Android. Работи с всички видове CGM сензори без ограничения." data-en="Built in Bulgarian & English for Android. Works seamlessly with all CGM sensors.">Създадено на български и английски за Android. Работи с всички видове CGM сензори без ограничения.</p>
+
+      <a id="downloadBtn" class="download-btn" href="https://github.com">
+        <span data-bg="Изтегли xDrip 2 (Android)" data-en="Download xDrip 2 (Android)">Изтегли xDrip 2 (Android)</span>
+      </a>
+      <div class="version-info" id="versionInfo">Зареждане на последната версия...</div>
+    </section>
+
+    <div class="card">
+      <h2 data-bg="Уникални функции в xDrip 2" data-en="Exclusive Features in xDrip 2">Уникални функции в xDrip 2</h2>
+      <div class="features-grid">
+        <div class="feature-item">
+          <h3 data-bg="⚡ Прогнозни аларми преди спад" data-en="⚡ Predictive Low Alerts">⚡ Прогнозни аларми преди спад</h3>
+          <p data-bg="Предупреждава Ви навреме, когато тенденцията тръгне рязко надолу, за да реагирате преди хипогликемията." data-en="Alerts you ahead of time when glucose trends sharply downward so you can act before a low.">Предупреждава Ви навреме, когато тенденцията тръгне рязко надолу, за да реагирате преди хипогликемията.</p>
+        </div>
+        <div class="feature-item">
+          <h3 data-bg="📈 Биекспоненциален модел (IOB / COB)" data-en="📈 Bi-Exponential Model (IOB / COB)">📈 Биекспоненциален модел (IOB / COB)</h3>
+          <p data-bg="Физиологично най-точният метод, който показва във всяка минута реалния остатък от въглехидрати и инсулин." data-en="Physiologically accurate dual-exponential curves showing active carbs and insulin in real time.">Физиологично най-точният метод, който показва във всяка минута реалния остатък от въглехидрати и инсулин.</p>
+        </div>
+        <div class="feature-item">
+          <h3 data-bg="🍽️ AI скенер за храна и общ пик" data-en="🍽️ AI Food Scanner & Combined Peak">🍽️ AI скенер за храна и общ пик</h3>
+          <p data-bg="Обединява различни храни в един общ графичен пик на усвояване и добавя автоматичен белтъчно-мазнинен коефициент (БМК)." data-en="Combines multiple foods into a single absorption peak chart with automatic Fat-Protein Unit (FPU) calculation.">Обединява различни храни в един общ графичен пик на усвояване и добавя автоматичен белтъчно-мазнинен коефициент (БМК).</p>
+        </div>
+        <div class="feature-item">
+          <h3 data-bg="📡 Всички сензори на едно място" data-en="📡 All CGM Sensors Supported">📡 Всички сензори на едно място</h3>
+          <p data-bg="Директна връзка с FreeStyle Libre (2, 2 Plus, 3), Dexcom (G6, G7, ONE, ONE+), Medtrum, Sibionics и други." data-en="Direct support for FreeStyle Libre (2, 2 Plus, 3), Dexcom (G6, G7, ONE, ONE+), Medtrum, Sibionics, and more.">Директна връзка с FreeStyle Libre (2, 2 Plus, 3), Dexcom (G6, G7, ONE, ONE+), Medtrum, Sibionics и други.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-bg="📋 Какво ново в последната версия" data-en="📋 What's New in the Latest Release">📋 Какво ново в последната версия</h2>
+      <div class="release-notes" id="releaseNotes">Зареждане на описанието от GitHub...</div>
+    </div>
+
+    <div class="card">
+      <h2 data-bg="📲 Как се инсталира (в 3 стъпки)" data-en="📲 How to Install (3 Steps)">📲 Как се инсталира (в 3 стъпки)</h2>
+      <ol class="steps">
+        <li data-bg="Натиснете зеления бутон „Изтегли xDrip 2“ по-горе, за да свалите инсталационния файл (.apk)." data-en="Tap the green 'Download xDrip 2' button above to download the .apk installer.">Натиснете зеления бутон „Изтегли xDrip 2“ по-горе, за да свалите инсталационния файл (.apk).</li>
+        <li data-bg="Отворете изтегления файл от известията на телефона и разрешете „Инсталиране от неизвестни източници“ (ако Android попита)." data-en="Open the downloaded file and allow 'Install from unknown sources' if prompted by Android.">Отворете изтегления файл от известията на телефона и разрешете „Инсталиране от неизвестни източници“ (ако Android попита).</li>
+        <li data-bg="Стартирайте xDrip 2 и изберете Вашия модел сензор от менюто." data-en="Launch xDrip 2 and select your CGM sensor source from the menu.">Стартирайте xDrip 2 и изберете Вашия модел сензор от менюто.</li>
+      </ol>
+    </div>
+
+    <footer>
+      <p data-bg="⚠️ Приложението е с информационна цел и не замества лекарска консултация." data-en="⚠️ Informational tool only. Not a substitute for professional medical advice.">⚠️ Приложението е с информационна цел и не замества лекарска консултация.</p>
+      <p style="margin-top:8px;"><a href="https://github.com" target="_blank">GitHub Releases (lz2jvc/xDrip)</a></p>
+    </footer>
+  </div>
+
+  <script>
+    let currentLang = 'bg';
+    let latestTag = '';
+
+    function toggleLang() {
+      currentLang = currentLang === 'bg' ? 'en' : 'bg';
+      document.getElementById('langToggle').textContent = currentLang === 'bg' ? 'English' : 'Български';
+      document.querySelectorAll('[data-bg]').forEach(el => {
+        el.textContent = el.getAttribute('data-' + currentLang);
+      });
+      if (latestTag) {
+        document.getElementById('versionInfo').textContent =
+          (currentLang === 'bg' ? 'Последна версия: ' : 'Latest version: ') + latestTag;
+      }
+    }
+
+    async function fetchLatestRelease() {
+      try {
+        const res = await fetch('https://github.com');
+        if (!res.ok) throw new Error('Network error');
+        const data = await res.json();
+        latestTag = data.tag_name || data.name || '';
+
+        const apkAsset = (data.assets || []).find(a => a.name && a.name.endsWith('.apk'));
+        const btn = document.getElementById('downloadBtn');
+        if (apkAsset && apkAsset.browser_download_url) {
+          btn.href = apkAsset.browser_download_url;
+        }
+
+        document.getElementById('versionInfo').textContent =
+          (currentLang === 'bg' ? 'Последна версия: ' : 'Latest version: ') + latestTag;
+
+        const notes = data.body ? data.body.trim() : '';
+        document.getElementById('releaseNotes').textContent = notes ||
+          (currentLang === 'bg' ? 'Вижте пълния списък с промени в GitHub.' : 'See full changelog on GitHub.');
+      } catch (e) {
