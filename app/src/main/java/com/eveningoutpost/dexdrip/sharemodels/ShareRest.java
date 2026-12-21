@@ -76,7 +76,7 @@ public class ShareRest {
                     .excludeFieldsWithoutExposeAnnotation()
                     .create();
             Retrofit retrofit = new Retrofit.Builder()
-                    .baseUrl(sharedPreferences.getBoolean("dex_share_us_acct", true) ? US_SHARE_BASE_URL : NON_US_SHARE_BASE_URL)
+                    .baseUrl(sharedPreferences.getBoolean("dex_share_us_acct", false) ? US_SHARE_BASE_URL : NON_US_SHARE_BASE_URL)
                     .client(httpClient)
                     .addConverterFactory(GsonConverterFactory.create(gson))
                     .build();
