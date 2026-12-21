@@ -257,7 +257,7 @@
                     android:summary="@string/upload_to_dexcom"
                     android:title="@string/upload_to_dexcom_share" />
                 <CheckBoxPreference
-                    android:defaultValue="true"
+                    android:defaultValue="false"
                     android:key="dex_share_us_acct"
                     android:summaryOff="@string/accounts_outside_usa"
                     android:summaryOn="@string/accounts_inside_usa"
