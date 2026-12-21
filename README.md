@@ -14,9 +14,9 @@
 
 ---
 
-**[🌐 Official Website & Bulgarian Guide](https://github.io)**
+**[🌐 Official Website & Bulgarian Guide](https://lz2jvc.github.io/xDrip/)**
 
-![Download xDrip 2 QR Code](https://qrserver.com)
+![Download xDrip 2 QR Code](https://qrserver.com https://lz2jvc.github.io/xDrip/)
 
 ## Features
 * Voice, Keypad or Watch input of Treatments (Insulin/Carbs/Notes)
