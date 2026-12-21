@@ -14,7 +14,7 @@
 
 ---
 
-**[🌐 Official Website & Bulgarian Guide](https://lz2jvc.github.io/xDrip/)**
+**[🌐 Official Website & Bulgarian Guide](https://github.io)**
 
 ![Download xDrip 2 QR Code](https://qrserver.com)
 
