@@ -12,9 +12,11 @@
 
 > *Disclaimer: Like upstream xDrip+, xDrip 2 is an open-source tracking and visualization tool. It does not calculate or recommend insulin doses; always verify readings with a blood glucose meter and consult your healthcare provider for therapy decisions.*
 
-<img width="1080" height="2400" alt="Screenshot_2026-12-04-20-36-09-995_com eveningoutpost dexdrip variant" src="https://github.com/user-attachments/assets/1339a2eb-091a-4b0c-b9a7-76b65499db41" />
-<img width="1080" height="2400" alt="Screenshot_2026-12-17-09-30-30-046_com eveningoutpost dexdrip variant" src="https://github.com/user-attachments/assets/3bbeccc8-0817-4835-a100-c4347b1f4c21" />
-
+<table>
+   <tr>
+ <td><img width="240"  alt="Screenshot_2026-12-04-20-36-09-995_com eveningoutpost dexdrip variant" src="https://github.com/user-attachments/assets/1339a2eb-091a-4b0c-b9a7-76b65499db41" /> </td>
+<td><img width="240"  alt="Screenshot_2026-12-17-09-30-30-046_com eveningoutpost dexdrip variant" src="https://github.com/user-attachments/assets/3bbeccc8-0817-4835-a100-c4347b1f4c21" /> </td>
+</table>
 ---
 
 **[🌐 Official Website & Bulgarian Guide](https://lz2jvc.github.io/xDrip/)**
