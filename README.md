@@ -14,6 +14,8 @@
 
 ---
 
+**[🌐 Official Website & Bulgarian Guide](https://lz2jvc.github.io/xDrip/)**
+
 ## Features
 * Voice, Keypad or Watch input of Treatments (Insulin/Carbs/Notes)
 * Visualization of Insulin and Carb action curves + Undo/Redo
