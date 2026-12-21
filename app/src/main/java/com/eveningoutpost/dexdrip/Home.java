@@ -4056,8 +4056,8 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                     : "xDrip 2 - Blood Glucose Monitoring App";
 
             String shareBody = isBg
-                ? "Използвам xDrip 2 за следене на кръвната захар – изцяло на български, с прогнозни аларми преди спад, биекспоненциален модел за въглехидрати и инсулин и AI скенер за храна с обща графика на пика. Работи с всички сензори на Android. Изтегли последната версия безплатно оттук:\nhttps://github.com/lz2jvc/xDrip/releases/latest"
-                : "I use xDrip 2 for blood glucose tracking – with predictive low alerts, bi-exponential carbs/insulin modeling, and an AI food scanner with combined absorption peak charts. Works with all CGM sensors on Android. Download the latest version for free here:\nhttps://github.com/lz2jvc/xDrip/releases/latest";
+                ? "Използвам xDrip 2 за следене на кръвната захар – изцяло на български, с прогнозни аларми преди спад, биекспоненциален модел за въглехидрати и инсулин и AI скенер за храна с обща графика на пика. Работи с всички сензори на Android. Изтегли последната версия безплатно оттук:\nhttps://lz2jvc.github.io/xDrip/"
+                : "I use xDrip 2 for blood glucose tracking – with predictive low alerts, bi-exponential carbs/insulin modeling, and an AI food scanner with combined absorption peak charts. Works with all CGM sensors on Android. Download the latest version for free here:\nhttps://lz2jvc.github.io/xDrip/";
 
             shareIntent.putExtra(Intent.EXTRA_SUBJECT, shareSubject);
             shareIntent.putExtra(Intent.EXTRA_TEXT, shareBody);

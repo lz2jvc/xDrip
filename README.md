@@ -12,15 +12,20 @@
 
 > *Disclaimer: Like upstream xDrip+, xDrip 2 is an open-source tracking and visualization tool. It does not calculate or recommend insulin doses; always verify readings with a blood glucose meter and consult your healthcare provider for therapy decisions.*
 
+<table>
+   <tr>
+ <td><img width="240"  alt="Screenshot_2026-12-04-20-36-09-995_com eveningoutpost dexdrip variant" src="https://github.com/user-attachments/assets/1339a2eb-091a-4b0c-b9a7-76b65499db41" /> </td>
+ <td><img width="240" alt="Screenshot_2026-12-04-20-35-57-062_com eveningoutpost dexdrip variant" src="https://github.com/user-attachments/assets/30995774-db13-46c1-9d39-1b84eb8335da" /> </td>
+ <td><img width="240"  alt="Screenshot_2026-12-17-09-30-30-046_com eveningoutpost dexdrip variant" src="https://github.com/user-attachments/assets/3bbeccc8-0817-4835-a100-c4347b1f4c21" /> </td>
+ <td><img width="240" alt="Screenshot_2026-12-17-10-24-54-589_com eveningoutpost dexdrip variant" src="https://github.com/user-attachments/assets/9bb81641-e168-4ff5-a3d9-d35d3ef7ad24" /> </td>
+ <td><img width="240" alt="Screenshot_2026-12-10-23-57-24-875_com eveningoutpost dexdrip variant" src="https://github.com/user-attachments/assets/c51ba604-ec33-40bf-9e15-00a107a8cee6" /> </td>
+
+</table>
 ---
 
-# Nightscout xDrip
-> Enhanced personal research version of xDrip
+**[🌐 Official Website & Bulgarian Guide](https://lz2jvc.github.io/xDrip/)**
 
- <img align="right" src="Documentation/images/download-xdrip-plus-qr-code.png">
- Info page and APK download: https://jamorham.github.io/#xdrip-plus
-
-<img align="right" src="https://travis-ci.org/jamorham/xDrip-plus.svg?branch=master"><a align="right" title="Crowdin" target="_blank" href="https://crowdin.com/project/xdrip"><img align="right" src="https://badges.crowdin.net/xdrip/localized.svg"></a>
+![Download xDrip 2 QR Code](https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https://lz2jvc.github.io/xDrip/)
 
 ## Features
 * Voice, Keypad or Watch input of Treatments (Insulin/Carbs/Notes)
@@ -29,8 +34,6 @@
 * Instant data synchronization between phones and tablets
 * Support for many different data sources
 * Published by the Nightscout Foundation
-
- <img align="middle" src="https://jamorham.github.io/images/jamorham-natural-language-treatments-two-web.png">
 
 ## What does it do?
 
@@ -66,7 +69,10 @@ Your data is yours and can be exported in many different ways. xDrip also interc
 * More Nightscout and APS integration
 
 ## Collaboration
-We are very happy if people want to collaborate with this project. Please contact us at [Discussions](https://github.com/NightscoutFoundation/xDrip/discussions) if you want to get involved and study the [collaboration guidelines](CONTRIBUTING.md) before submitting any patches or pull requests.
+
+We welcome contributions, bug fixes, and new ideas from developers!
+- Please open an **Issue** or start a **Discussion** first if you want to propose major changes.
+- **Important for Pull Requests:** All PRs **must target the `test-snooze` branch** for real-device testing before being merged into `master` for release.
 
 ## Thanks
 None of this would be possible without all the hard work of the xDrip and Nightscout communities who have developed such excellent software and allowed us to build upon it.
