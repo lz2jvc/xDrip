@@ -66,7 +66,10 @@ Your data is yours and can be exported in many different ways. xDrip also interc
 * More Nightscout and APS integration
 
 ## Collaboration
-We are very happy if people want to collaborate with this project. Please contact us at [Discussions](https://github.com/NightscoutFoundation/xDrip/discussions) if you want to get involved and study the [collaboration guidelines](CONTRIBUTING.md) before submitting any patches or pull requests.
+
+We welcome contributions, bug fixes, and new ideas from developers!
+- Please open an **Issue** or start a **Discussion** first if you want to propose major changes.
+- **Important for Pull Requests:** All PRs **must target the `test-snooze` branch** for real-device testing before being merged into `master` for release.
 
 ## Thanks
 None of this would be possible without all the hard work of the xDrip and Nightscout communities who have developed such excellent software and allowed us to build upon it.
