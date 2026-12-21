@@ -16,6 +16,8 @@
 
 **[🌐 Official Website & Bulgarian Guide](https://lz2jvc.github.io/xDrip/)**
 
+![Download xDrip 2 QR Code](https://qrserver.com)
+
 ## Features
 * Voice, Keypad or Watch input of Treatments (Insulin/Carbs/Notes)
 * Visualization of Insulin and Carb action curves + Undo/Redo
