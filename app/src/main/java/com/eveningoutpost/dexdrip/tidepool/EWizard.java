@@ -33,9 +33,9 @@ public class EWizard extends BaseElement {
         wiz.carbInput = item.carbs;
         double ratio = Profile.getCarbRatio(item.timestamp);
         wiz.insulinCarbRatio = (ratio > 0 && ratio <= 250) ? ratio : 10;
-        if (item.insulin > 0) {
-            wiz.bolus = new EBolus(item.insulin, item.insulin, item.timestamp, item.uuid);
-        }
+        double dose = item.insulin > 0 ? item.insulin : 0.0001;
+        wiz.bolus = new EBolus(dose, dose, item.timestamp, item.uuid);
+            
         return wiz;
     }
 
