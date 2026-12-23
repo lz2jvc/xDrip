@@ -152,9 +152,9 @@ public class UploadChunk implements NamedSliderProcessor {
             if (i + 1 < basals.size()) {
                 long gap = basals.get(i + 1).timestamp - cur.timestamp;
                 if (gap <= 0) continue;
-                if (cur.duration > gap) {
+                    if (cur.duration > gap) {
+                    if (gap < Constants.HOUR_IN_MS) continue;
                     double units = cur.rate * ((double) cur.duration / Constants.HOUR_IN_MS);
-                    if (units <= 1.0 && gap < Constants.HOUR_IN_MS) continue;
                     cur.duration = gap;
                     cur.rate = Math.min(35.0, Math.round((units / ((double) cur.duration / Constants.HOUR_IN_MS)) * 1000.0) / 1000.0);
                 }
