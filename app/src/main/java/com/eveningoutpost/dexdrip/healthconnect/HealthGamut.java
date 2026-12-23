@@ -480,4 +480,5 @@ public void sendTreatment(final com.eveningoutpost.dexdrip.models.Treatments t) 
             }));
         }
     }
+  }
 }
