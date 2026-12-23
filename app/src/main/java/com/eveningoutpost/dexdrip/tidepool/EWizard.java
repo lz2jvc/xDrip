@@ -22,39 +22,20 @@ public class EWizard extends BaseElement {
         type = "wizard";
     }
 
-    private static boolean IsEWizardValid(Treatments treatment) {
-        if(treatment.carbs < 0 || treatment.carbs > 1000) {
-            UserError.Log.e(TAG, "Ignoring invalid treatment (carbs) " + treatment.toS());
-            return false;
-        }
-        
-        double insulinCarbRatio = Profile.getCarbRatio(treatment.timestamp);
-        if(insulinCarbRatio <= 0 || insulinCarbRatio > 250) {
-            UserError.Log.e(TAG, "Ignoring invalid treatment (insulinCarbRatio) " + treatment.toS());
-            return false;
-        }
-        if(treatment.insulin < 0 || treatment.insulin >= 100) {
-            UserError.Log.e(TAG, "Ignoring invalid treatment (insulin) " + treatment.toS());
-            return false;
-        }
-        return true;
+       private static boolean isValidCarbTreatment(Treatments item) {
+        if (item.carbs <= 0 || item.carbs > 1000) return false;
+        return item.insulin >= 0 && item.insulin < 100;
     }
 
-    // todo grt: change EBolus to ArrayList<InsulinInjection> when tidepool may support that
-    public static EWizard fromTreatment(final Treatments treatment) {
-        if(!IsEWizardValid(treatment)) {
-            return null;
-        }
-        
-        final EWizard result = (EWizard)new EWizard().populate(treatment.timestamp, treatment.uuid);
-        result.carbInput = treatment.carbs;
-        result.insulinCarbRatio = Profile.getCarbRatio(treatment.timestamp);
-        if (treatment.insulin > 0) {
-            result.bolus = new EBolus(treatment.insulin, treatment.insulin, treatment.timestamp, treatment.uuid);
-        } else {
-            result.bolus = new EBolus(0.0001,0.0001, treatment.timestamp, treatment.uuid); // fake insulin record
-        }
-        return result;
+    public static EWizard fromTreatment(final Treatments item) {
+        if (!isValidCarbTreatment(item)) return null;
+        final EWizard wiz = (EWizard) new EWizard().populate(item.timestamp, item.uuid);
+        wiz.carbInput = item.carbs;
+        double ratio = Profile.getCarbRatio(item.timestamp);
+        wiz.insulinCarbRatio = (ratio > 0 && ratio <= 250) ? ratio : 10;
+        double dose = item.insulin > 0 ? item.insulin : 0.0001;
+        wiz.bolus = new EBolus(dose, dose, item.timestamp, item.uuid);
+        return wiz;
     }
 
 }
