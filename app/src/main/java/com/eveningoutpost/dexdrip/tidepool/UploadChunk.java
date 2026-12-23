@@ -108,50 +108,40 @@ public class UploadChunk implements NamedSliderProcessor {
     static List<BaseElement> getTreatments(final long start, final long end) {
         List<BaseElement> result = new LinkedList<>();
         final List<Treatments> treatments = Treatments.latestForGraph(1800, start, end);
-            for (Treatments treatment : treatments) {
-            if (treatment.carbs > 0) {
-                EWizard eWizard = EWizard.fromTreatment(treatment);
-                if (eWizard != null) {
-                    result.add(eWizard);
+                   for (Treatments t : treatments) {
+            double fastInsulin = 0;
+            List<InsulinInjection> list = t.getInsulinInjections();
+            if (list != null && !list.isEmpty()) {
+                int i = 0;
+                for (InsulinInjection inj : list) {
+                    if (inj.isBasal()) {
+                        long dur = (inj.getProfile() != null && inj.getProfile().getMaxEffect() > 0)
+                                ? inj.getProfile().getMaxEffect() : Constants.DAY_IN_MS;
+                        double rate = inj.getUnits() / ((double) dur / Constants.HOUR_IN_MS);
+                        String title = (inj.getProfile() != null) ? inj.getProfile().getName() : "Basal";
+                        String uid = UUID.nameUUIDFromBytes((t.uuid + "-b-" + i).getBytes()).toString();
+                        EBasal eb = new EBasal(rate, t.timestamp, dur, uid, title);
+                        if (eb.isValid()) result.add(eb);
+                    } else {
+                        fastInsulin += inj.getUnits();
+                    }
+                    i++;
                 }
-            } else if (treatment.insulin > 0) {
-                List<InsulinInjection> injections = treatment.getInsulinInjections();
-                if (injections != null && !injections.isEmpty()) {
-                    double bolusSum = 0;
-                    int idx = 0;
-                    for (InsulinInjection inj : injections) {
-                        if (inj.isBasal()) {
-                            long durationMs = (inj.getProfile() != null && inj.getProfile().getMaxEffect() > 0)
-                                    ? inj.getProfile().getMaxEffect()
-                                    : Constants.DAY_IN_MS;
-                            double hours = (double) durationMs / Constants.HOUR_IN_MS;
-                            double hourlyRate = inj.getUnits() / hours;
-                            String insName = (inj.getProfile() != null) ? inj.getProfile().getName() : "Basal";
-                            String basalUuid = UUID.nameUUIDFromBytes((treatment.uuid + "-basal-" + idx).getBytes()).toString();
-                            EBasal eBasal = new EBasal(hourlyRate, treatment.timestamp, durationMs, basalUuid, insName);
-                            if (eBasal.isValid()) {
-                                result.add(eBasal);
-                            }
-                        } else {
-                            bolusSum += inj.getUnits();
-                        }
-                        idx++;
-                    }
-                    if (bolusSum > 0) {
-                        double origInsulin = treatment.insulin;
-                        treatment.insulin = bolusSum;
-                        EBolus eBolus = EBolus.fromTreatment(treatment);
-                        treatment.insulin = origInsulin;
-                        if (eBolus != null) {
-                            result.add(eBolus);
-                        }
-                    }
-                } else {
-                    EBolus eBolus = EBolus.fromTreatment(treatment);
-                    if (eBolus != null) {
-                        result.add(eBolus);
-                    }
-                }
+            } else {
+                fastInsulin = t.insulin;
+            }
+            if (t.carbs > 0) {
+                double saved = t.insulin;
+                t.insulin = fastInsulin;
+                EWizard ew = EWizard.fromTreatment(t);
+                t.insulin = saved;
+                if (ew != null) result.add(ew);
+            } else if (fastInsulin > 0) {
+                double saved = t.insulin;
+                t.insulin = fastInsulin;
+                EBolus eb = EBolus.fromTreatment(t);
+                t.insulin = saved;
+                if (eb != null) result.add(eb);
             }
         }
         return result;
