@@ -421,25 +421,49 @@ public static void sendTreatmentStatic(final com.eveningoutpost.dexdrip.models.T
         insertBatch(entries, "bloodtest");
     }
 
-                public void sendTreatment(final com.eveningoutpost.dexdrip.models.Treatments t) {
+              public void sendTreatment(final com.eveningoutpost.dexdrip.models.Treatments t) {
         if (!init()) return;
         List<Record> entries = new LinkedList<>();
         Instant moment = Instant.ofEpochMilli(t.timestamp);
 
         if (t.carbs > 0) {
+            double carbsG = t.carbs;
+            double protG = 0;
+            double fatG = 0;
+            String mealTitle = "xDrip Carbs";
+
+            long savedTs = com.eveningoutpost.dexdrip.utilitymodels.PersistentStore.getLong("last_food_macros_ts");
+            String savedMacros = com.eveningoutpost.dexdrip.utilitymodels.PersistentStore.getString("last_food_macros");
+            if (savedMacros != null && !savedMacros.isEmpty() && Math.abs(System.currentTimeMillis() - savedTs) < 600000L) {
+                java.util.regex.Matcher m = java.util.regex.Pattern
+                        .compile("^(.*?)\\s*\\|C:([0-9.]+)\\|P:([0-9.]+)\\|F:([0-9.]+)\\|$")
+                        .matcher(savedMacros);
+                if (m.find()) {
+                    if (m.group(1) != null && !m.group(1).trim().isEmpty()) mealTitle = m.group(1).trim();
+                    carbsG = Double.parseDouble(m.group(2));
+                    protG = Double.parseDouble(m.group(3));
+                    fatG = Double.parseDouble(m.group(4));
+                    com.eveningoutpost.dexdrip.utilitymodels.PersistentStore.setString("last_food_macros", "");
+                }
+            }
+
+            double totalKcal = (carbsG * 4.0) + (protG * 4.0) + (fatG * 9.0);
+
             entries.add(new NutritionRecord(
                     moment, null,
                     moment.plusSeconds(1), null,
                     Metadata.manualEntry(),
                     null, null, null,
-                    Energy.kilocalories(t.carbs * 4.0),
+                    Energy.kilocalories(totalKcal),
                     null,
+                    null, null, null, null, null, null, null, null, null,
+                    null, null, null, null, null, null, null, null, null,
+                    protG > 0 ? Mass.grams(protG) : null,
+                    null, null, null, null, null, null,
+                    Mass.grams(carbsG),
+                    fatG > 0 ? Mass.grams(fatG) : null,
                     null, null, null, null, null, null, null, null, null, null,
-                    null, null, null, null, null, null, null, null, null, null,
-                    null, null, null, null, null,
-                    Mass.grams(t.carbs),
-                    null, null, null, null, null, null, null, null, null, null, null,
-                    "xDrip Carbs",
+                    mealTitle,
                     MealType.MEAL_TYPE_UNKNOWN));
         }
 
