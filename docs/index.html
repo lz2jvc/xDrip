@@ -179,7 +179,7 @@
     }
     (async () => {
       try {
-        const d = await (await fetch('https://github.com')).json();
+        const d = await (await fetch('https://api.github.com/repos/lz2jvc/xDrip/releases/latest')).json();
         tag = d.tag_name || '';
         const file = (d.assets || []).find(x => x.name && x.name.endsWith('.apk'));
         if (file) document.getElementById('downloadBtn').href = file.browser_download_url;
