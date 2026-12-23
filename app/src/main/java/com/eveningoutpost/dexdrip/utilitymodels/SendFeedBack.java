@@ -49,6 +49,11 @@ public class SendFeedBack extends BaseAppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+            try {
+            startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com" + "/lz2jvc/xDrip/discussions")));
+            finish();
+            return;
+        } catch (Exception ignored) {}
         setContentView(R.layout.activity_send_feed_back);
         send_url = getString(isNative() ? R.string.qserviceurl : R.string.wserviceurl) + "/joh-feedback";
 
