@@ -421,7 +421,7 @@ public static void sendTreatmentStatic(final com.eveningoutpost.dexdrip.models.T
         insertBatch(entries, "bloodtest");
     }
 
-             public void sendTreatment(final com.eveningoutpost.dexdrip.models.Treatments t) {
+                public void sendTreatment(final com.eveningoutpost.dexdrip.models.Treatments t) {
         if (!init()) return;
         List<Record> entries = new LinkedList<>();
         Instant moment = Instant.ofEpochMilli(t.timestamp);
@@ -433,11 +433,11 @@ public static void sendTreatmentStatic(final com.eveningoutpost.dexdrip.models.T
                     Metadata.manualEntry(),
                     null, null,
                     Energy.kilocalories(t.carbs * 4.0),
-                    null, null, null, null, null, null, null,
-                    null, null, null, null, null, null, null, null, null, null,
-                    null, null, null, null, null, null, null, null, null, null,
+                    null, null,
                     Mass.grams(t.carbs),
-                    null, null, null, null, null, null, null, null, null, null, null,
+                    null, null, null, null, null, null, null, null, null, null,
+                    null, null, null, null, null, null, null, null, null, null,
+                    null, null, null, null, null, null, null, null,
                     "xDrip Carbs",
                     MealType.MEAL_TYPE_UNKNOWN));
         }
