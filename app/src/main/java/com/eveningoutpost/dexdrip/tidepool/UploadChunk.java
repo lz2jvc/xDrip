@@ -9,6 +9,7 @@ import com.eveningoutpost.dexdrip.models.BloodTest;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.Profile;
 import com.eveningoutpost.dexdrip.models.Treatments;
+import com.eveningoutpost.dexdrip.models.InsulinInjection;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
 import com.eveningoutpost.dexdrip.utilitymodels.PersistentStore;
@@ -107,19 +108,50 @@ public class UploadChunk implements NamedSliderProcessor {
     static List<BaseElement> getTreatments(final long start, final long end) {
         List<BaseElement> result = new LinkedList<>();
         final List<Treatments> treatments = Treatments.latestForGraph(1800, start, end);
-        for (Treatments treatment : treatments) {
+            for (Treatments treatment : treatments) {
             if (treatment.carbs > 0) {
                 EWizard eWizard = EWizard.fromTreatment(treatment);
                 if (eWizard != null) {
                     result.add(eWizard);
                 }
             } else if (treatment.insulin > 0) {
-                EBolus eBolus = EBolus.fromTreatment(treatment);
-                if (eBolus != null) {
-                    result.add(eBolus);
+                List<InsulinInjection> injections = treatment.getInsulinInjections();
+                if (injections != null && !injections.isEmpty()) {
+                    double bolusSum = 0;
+                    int idx = 0;
+                    for (InsulinInjection inj : injections) {
+                        if (inj.isBasal()) {
+                            long durationMs = (inj.getProfile() != null && inj.getProfile().getMaxEffect() > 0)
+                                    ? inj.getProfile().getMaxEffect()
+                                    : Constants.DAY_IN_MS;
+                            double hours = (double) durationMs / Constants.HOUR_IN_MS;
+                            double hourlyRate = inj.getUnits() / hours;
+                            String insName = (inj.getProfile() != null) ? inj.getProfile().getName() : "Basal";
+                            String basalUuid = UUID.nameUUIDFromBytes((treatment.uuid + "-basal-" + idx).getBytes()).toString();
+                            EBasal eBasal = new EBasal(hourlyRate, treatment.timestamp, durationMs, basalUuid, insName);
+                            if (eBasal.isValid()) {
+                                result.add(eBasal);
+                            }
+                        } else {
+                            bolusSum += inj.getUnits();
+                        }
+                        idx++;
+                    }
+                    if (bolusSum > 0) {
+                        double origInsulin = treatment.insulin;
+                        treatment.insulin = bolusSum;
+                        EBolus eBolus = EBolus.fromTreatment(treatment);
+                        treatment.insulin = origInsulin;
+                        if (eBolus != null) {
+                            result.add(eBolus);
+                        }
+                    }
+                } else {
+                    EBolus eBolus = EBolus.fromTreatment(treatment);
+                    if (eBolus != null) {
+                        result.add(eBolus);
+                    }
                 }
-            } else {
-                // note only TODO
             }
         }
         return result;
