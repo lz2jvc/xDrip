@@ -392,93 +392,87 @@ public static void sendTreatmentStatic(final com.eveningoutpost.dexdrip.models.T
                 }));
     }
 
-    public void sendGlucose(final BgReading bg) {
-        if (init()) {
-            val list = new LinkedList<BloodGlucoseRecord>();
-            val record = new BloodGlucoseRecord(Instant.ofEpochMilli(bg.timestamp),
-                    null, BloodGlucose.milligramsPerDeciliter(bg.calculated_value),
-                    BloodGlucoseRecord.SPECIMEN_SOURCE_INTERSTITIAL_FLUID,
-                    MealType.MEAL_TYPE_UNKNOWN, BloodGlucoseRecord.RELATION_TO_MEAL_UNKNOWN, new Metadata());
-            list.add(record);
-            client.insertRecords(list, coroutines.getContinuation((result, throwable) -> {
-                try {
-                    Log.d(TAG, "Insert result: " + result.getRecordIdsList().size());
-                } catch (Exception e) {
-                    Log.e(TAG, "Got exception on insert: " + e);
-                }
-            }));
-        } else {
+     public void sendGlucose(final BgReading bg) {
+        if (!init()) {
             Log.e(TAG, "Could not send Glucose");
+            return;
         }
- }
-public void sendBloodTest(final com.eveningoutpost.dexdrip.models.BloodTest bt) {
-    if (init()) {
-        val list = new LinkedList<BloodGlucoseRecord>();
-        val record = new BloodGlucoseRecord(
+        List<Record> entries = new LinkedList<>();
+        entries.add(new BloodGlucoseRecord(
+                Instant.ofEpochMilli(bg.timestamp),
+                null,
+                Metadata.manualEntry(),
+                BloodGlucose.milligramsPerDeciliter(bg.calculated_value),
+                BloodGlucoseRecord.SPECIMEN_SOURCE_INTERSTITIAL_FLUID,
+                MealType.MEAL_TYPE_UNKNOWN,
+                BloodGlucoseRecord.RELATION_TO_MEAL_UNKNOWN));
+        insertBatch(entries, "glucose");
+    }
+
+    public void sendBloodTest(final com.eveningoutpost.dexdrip.models.BloodTest bt) {
+        if (!init()) return;
+        List<Record> entries = new LinkedList<>();
+        entries.add(new BloodGlucoseRecord(
                 Instant.ofEpochMilli(bt.timestamp),
                 null,
+                Metadata.manualEntry(),
                 BloodGlucose.milligramsPerDeciliter(bt.mgdl),
                 BloodGlucoseRecord.SPECIMEN_SOURCE_CAPILLARY_BLOOD,
                 MealType.MEAL_TYPE_UNKNOWN,
-                BloodGlucoseRecord.RELATION_TO_MEAL_UNKNOWN,
-                new Metadata());
-        list.add(record);
-        client.insertRecords(list, coroutines.getContinuation((result, throwable) -> {
-            if (throwable != null) {
-                Log.e(TAG, "Got exception on bloodtest insert: " + throwable);
-            }
-        }));
+                BloodGlucoseRecord.RELATION_TO_MEAL_UNKNOWN));
+        insertBatch(entries, "bloodtest");
     }
-}
 
-public void sendTreatment(final com.eveningoutpost.dexdrip.models.Treatments t) {
-    if (init()) {
-        val recordsToInsert = new LinkedList<Record>();
-        val time = Instant.ofEpochMilli(t.timestamp);
+    public void sendTreatment(final com.eveningoutpost.dexdrip.models.Treatments t) {
+        if (!init()) return;
+        List<Record> entries = new LinkedList<>();
+        Instant moment = Instant.ofEpochMilli(t.timestamp);
 
         if (t.carbs > 0) {
-            recordsToInsert.add(new NutritionRecord(
-                    time, null,
-                    time.plusSeconds(1), null,
+            entries.add(new NutritionRecord(
+                    moment, null,
+                    moment.plusSeconds(1), null,
+                    Metadata.manualEntry(),
                     null, null, null, null, null,
                     Mass.grams(t.carbs),
                     null, null, null, null, null, null, null, null, null, null,
                     null, null, null, null, null, null, null, null, null, null,
                     null, null, null, null, null, null, null, null,
                     "xDrip Carbs",
-                    MealType.MEAL_TYPE_UNKNOWN,
-                    new Metadata()));
+                    MealType.MEAL_TYPE_UNKNOWN));
         }
 
         if (t.insulin > 0) {
-            val injections = t.getInsulinInjections();
-            if (injections != null && !injections.isEmpty()) {
-                for (val inj : injections) {
-                    int type = inj.isBasal()
+            List<com.eveningoutpost.dexdrip.models.InsulinInjection> doses = t.getInsulinInjections();
+            if (doses != null && !doses.isEmpty()) {
+                for (com.eveningoutpost.dexdrip.models.InsulinInjection dose : doses) {
+                    int kind = dose.isBasal()
                             ? InsulinRecord.INSULIN_DELIVERY_TYPE_BASAL
                             : InsulinRecord.INSULIN_DELIVERY_TYPE_BOLUS;
-                    recordsToInsert.add(new InsulinRecord(
-                            time, null,
-                            Units.internationalUnits(inj.getUnits()),
-                            type,
-                            new Metadata()));
+                    entries.add(new InsulinRecord(
+                            moment, null,
+                            Metadata.manualEntry(),
+                            Units.internationalUnits(dose.getUnits()),
+                            kind));
                 }
             } else {
-                recordsToInsert.add(new InsulinRecord(
-                        time, null,
+                entries.add(new InsulinRecord(
+                        moment, null,
+                        Metadata.manualEntry(),
                         Units.internationalUnits(t.insulin),
-                        InsulinRecord.INSULIN_DELIVERY_TYPE_BOLUS,
-                        new Metadata()));
+                        InsulinRecord.INSULIN_DELIVERY_TYPE_BOLUS));
             }
         }
 
-        if (!recordsToInsert.isEmpty()) {
-            client.insertRecords(recordsToInsert, coroutines.getContinuation((result, throwable) -> {
-                if (throwable != null) {
-                    Log.e(TAG, "Got exception on treatment insert: " + throwable);
-                }
-            }));
-        }
+        insertBatch(entries, "treatment");
     }
-  }
+
+    private void insertBatch(List<Record> entries, String label) {
+        if (entries.isEmpty()) return;
+        client.insertRecords(entries, coroutines.getContinuation((res, err) -> {
+            if (err != null) {
+                Log.e(TAG, "HealthConnect insert error (" + label + "): " + err);
+            }
+        }));
+    }
 }
