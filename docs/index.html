@@ -162,39 +162,35 @@
     </footer>
   </div>
 
-  <script>
-    let currentLang = 'bg';
-    let latestTag = '';
-
+   <script>
+    let lang = 'bg', tag = '', rawNotes = '';
+    const renderNotes = () => {
+      const el = document.getElementById('releaseNotes');
+      if (!rawNotes) { el.textContent = lang === 'bg' ? 'Вижте промените в GitHub.' : 'See changes on GitHub.'; return; }
+      const splitTag = '## 🇬🇧 English', pos = rawNotes.indexOf(splitTag);
+      el.textContent = pos === -1 ? rawNotes : (lang === 'bg' ? rawNotes.slice(0, pos).replace(/^##\s*🇧🇬\s*Български\s*/i, '').replace(/---\s*$/, '') : rawNotes.slice(pos + splitTag.length)).trim();
+    };
     function toggleLang() {
-      currentLang = currentLang === 'bg' ? 'en' : 'bg';
-      document.getElementById('langToggle').textContent = currentLang === 'bg' ? 'English' : 'Български';
-      document.querySelectorAll('[data-bg]').forEach(el => {
-        el.textContent = el.getAttribute('data-' + currentLang);
-      });
-      if (latestTag) {
-        document.getElementById('versionInfo').textContent =
-          (currentLang === 'bg' ? 'Последна версия: ' : 'Latest version: ') + latestTag;
-      }
+      lang = lang === 'bg' ? 'en' : 'bg';
+      document.getElementById('langToggle').textContent = lang === 'bg' ? 'English' : 'Български';
+      document.querySelectorAll('[data-bg]').forEach(n => n.textContent = n.getAttribute('data-' + lang));
+      if (tag) document.getElementById('versionInfo').textContent = (lang === 'bg' ? 'Последна версия: ' : 'Latest version: ') + tag;
+      renderNotes();
     }
-    async function loadLatest() {
-      const api = 'https://api.github.com' + '/repos/lz2jvc/xDrip/releases/latest';
+    (async () => {
       try {
-        const res = await fetch(api);
-        const rel = await res.json();
-        latestTag = rel.tag_name || '';
-        const apk = (rel.assets || []).find(f => f.name && f.name.endsWith('.apk'));
-        if (apk) document.getElementById('downloadBtn').href = apk.browser_download_url;
-        document.getElementById('versionInfo').textContent =
-          (currentLang === 'bg' ? 'Последна версия: ' : 'Latest version: ') + latestTag;
-        document.getElementById('releaseNotes').textContent =
-          (rel.body || '').trim() || (currentLang === 'bg' ? 'Вижте промените в GitHub.' : 'See changes on GitHub.');
-      } catch (err) {
+        const d = await (await fetch('https://github.com')).json();
+        tag = d.tag_name || '';
+        const file = (d.assets || []).find(x => x.name && x.name.endsWith('.apk'));
+        if (file) document.getElementById('downloadBtn').href = file.browser_download_url;
+        document.getElementById('versionInfo').textContent = (lang === 'bg' ? 'Последна версия: ' : 'Latest version: ') + tag;
+        rawNotes = (d.body || '').trim();
+        renderNotes();
+      } catch (e) {
         document.getElementById('versionInfo').textContent = 'GitHub Latest Release';
-        document.getElementById('releaseNotes').textContent = 'github.com' + '/lz2jvc/xDrip/releases/latest';
+        document.getElementById('releaseNotes').textContent = 'https://github.com';
       }
-    }
-    loadLatest();
+    })();
   </script>
 </body>
 </html>
