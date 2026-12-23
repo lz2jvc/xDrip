@@ -26,9 +26,7 @@ import androidx.health.connect.client.records.HeartRateRecord;
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord;
 import androidx.health.connect.client.records.HeightRecord;
 import androidx.health.connect.client.records.HydrationRecord;
-import androidx.health.connect.client.records.InsulinRecord;
 import androidx.health.connect.client.units.Mass;
-import androidx.health.connect.client.units.Units;
 import androidx.health.connect.client.records.NutritionRecord;
 import androidx.health.connect.client.records.PowerRecord;
 import androidx.health.connect.client.records.Record;
@@ -96,9 +94,7 @@ public class HealthGamut {
             HealthPermission.getWritePermission(createKotlinClass(BloodGlucoseRecord.class)),
             HealthPermission.getReadPermission(createKotlinClass(HydrationRecord.class)),
             HealthPermission.getReadPermission(createKotlinClass(NutritionRecord.class)),
-            HealthPermission.getWritePermission(createKotlinClass(NutritionRecord.class)),
-            HealthPermission.getReadPermission(createKotlinClass(InsulinRecord.class)),
-            HealthPermission.getWritePermission(createKotlinClass(InsulinRecord.class))
+            HealthPermission.getWritePermission(createKotlinClass(NutritionRecord.class))
     };
 
     private static final String[] minimalPermissionList = {
