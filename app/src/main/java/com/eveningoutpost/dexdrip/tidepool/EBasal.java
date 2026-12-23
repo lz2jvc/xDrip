@@ -26,11 +26,19 @@ public class EBasal extends BaseElement {
         type = "basal";
     }
 
-    EBasal(double rate, long timeStart, long duration, String uuid) {
+        EBasal(double rate, long timeStart, long duration, String uuid) {
         this.timestamp = timeStart;
         this.rate = rate;
         this.duration = duration;
         populate(timeStart, uuid);
+    }
+
+    EBasal(double rate, long timeStart, long duration, String uuid, String scheduleName) {
+        this(rate, timeStart, duration, uuid);
+        this.deliveryType = "scheduled";
+        if (scheduleName != null && !scheduleName.isEmpty()) {
+            this.scheduleName = scheduleName;
+        }
     }
 
     boolean isValid() {
