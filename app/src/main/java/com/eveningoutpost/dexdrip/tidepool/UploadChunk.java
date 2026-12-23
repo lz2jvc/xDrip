@@ -108,7 +108,8 @@ public class UploadChunk implements NamedSliderProcessor {
     static List<BaseElement> getTreatments(final long start, final long end) {
         List<BaseElement> result = new LinkedList<>();
         final List<Treatments> treatments = Treatments.latestForGraph(1800, start, end);
-          for (Treatments t : treatments) {
+                  List<EBasal> basals = new LinkedList<>();
+        for (Treatments t : treatments) {
             double fastInsulin = 0;
             List<InsulinInjection> list = t.getInsulinInjections();
             if (list != null && !list.isEmpty()) {
@@ -122,7 +123,7 @@ public class UploadChunk implements NamedSliderProcessor {
                         String title = (inj.getProfile() != null) ? inj.getProfile().getName() : "Basal";
                         String uid = UUID.nameUUIDFromBytes((t.uuid + "-b-" + i).getBytes()).toString();
                         EBasal eb = new EBasal(rate, t.timestamp, dur, uid, title);
-                        if (eb.isValid()) result.add(eb);
+                        if (eb.isValid()) basals.add(eb);
                     } else {
                         fastInsulin += inj.getUnits();
                     }
@@ -145,6 +146,21 @@ public class UploadChunk implements NamedSliderProcessor {
                 if (eb != null) result.add(eb);
             }
         }
+        basals.sort((a, b) -> Long.compare(a.timestamp, b.timestamp));
+        for (int i = 0; i < basals.size(); i++) {
+            EBasal cur = basals.get(i);
+            if (i + 1 < basals.size()) {
+                long gap = basals.get(i + 1).timestamp - cur.timestamp;
+                if (gap <= 0) continue;
+                if (cur.duration > gap) {
+                    double units = cur.rate * ((double) cur.duration / Constants.HOUR_IN_MS);
+                    cur.duration = gap;
+                    cur.rate = Math.round((units / ((double) cur.duration / Constants.HOUR_IN_MS)) * 1000.0) / 1000.0;
+                }
+            }
+            if (cur.isValid()) result.add(cur);
+        }
+        
         return result;
     }
 
