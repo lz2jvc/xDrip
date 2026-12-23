@@ -154,8 +154,9 @@ public class UploadChunk implements NamedSliderProcessor {
                 if (gap <= 0) continue;
                 if (cur.duration > gap) {
                     double units = cur.rate * ((double) cur.duration / Constants.HOUR_IN_MS);
+                    if (units <= 1.0 && gap < Constants.HOUR_IN_MS) continue;
                     cur.duration = gap;
-                    cur.rate = Math.round((units / ((double) cur.duration / Constants.HOUR_IN_MS)) * 1000.0) / 1000.0;
+                    cur.rate = Math.min(35.0, Math.round((units / ((double) cur.duration / Constants.HOUR_IN_MS)) * 1000.0) / 1000.0);
                 }
             }
             if (cur.isValid()) result.add(cur);
