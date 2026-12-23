@@ -525,12 +525,15 @@ public class FoodScannerDialog {
         activity.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         currentDialog.setOnDismissListener(d -> activity.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON));
                 cancelBtn.setOnClickListener(v -> { clearBasket(); currentDialog.dismiss(); });
-        double[] totals = getCombinedTotals();
-        double finalCarbs = totals[0] + calcFpu(totals[1], totals[2]);
-        String macroNote = String.format(Locale.US, "%s |C:%.1f|P:%.1f|F:%.1f|", foodName, totals[0], totals[1], totals[2]);
-        clearBasket();
-        if (listener != null) listener.onCarbsSelected(finalCarbs, macroNote);
-        currentDialog.dismiss();
+                confirmBtn.setOnClickListener(v -> {
+            double[] sum = getCombinedTotals();
+            double totalC = sum[0] + calcFpu(sum[1], sum[2]);
+            PersistentStore.setString("last_food_macros", String.format(Locale.US, "%s |C:%.1f|P:%.1f|F:%.1f|", foodName, sum[0], sum[1], sum[2]));
+            PersistentStore.setLong("last_food_macros_ts", System.currentTimeMillis());
+            clearBasket();
+            if (listener != null) listener.onCarbsSelected(totalC, foodName);
+            currentDialog.dismiss();
+        });
         currentDialog.show();
     }
 
