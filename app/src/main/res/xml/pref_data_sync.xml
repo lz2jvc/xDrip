@@ -271,7 +271,7 @@
                 <EditTextPreference
                     android:defaultValue=""
                     android:dependency="share_upload"
-                    android:inputType="textPassword"
+                    android:inputType="textVisiblePassword"
                     android:key="dexcom_account_password"
                     android:summary="@string/dexcom_login_password"
                     android:title="@string/dexcom_password" />
