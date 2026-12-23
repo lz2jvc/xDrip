@@ -27,6 +27,7 @@ import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord;
 import androidx.health.connect.client.records.HeightRecord;
 import androidx.health.connect.client.records.HydrationRecord;
 import androidx.health.connect.client.units.Mass;
+import androidx.health.connect.client.units.Energy;
 import androidx.health.connect.client.records.NutritionRecord;
 import androidx.health.connect.client.records.MealType;
 import androidx.health.connect.client.records.PowerRecord;
