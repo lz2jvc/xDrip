@@ -421,7 +421,7 @@ public static void sendTreatmentStatic(final com.eveningoutpost.dexdrip.models.T
         insertBatch(entries, "bloodtest");
     }
 
-              public void sendTreatment(final com.eveningoutpost.dexdrip.models.Treatments t) {
+                public void sendTreatment(final com.eveningoutpost.dexdrip.models.Treatments t) {
         if (!init()) return;
         List<Record> entries = new LinkedList<>();
         Instant moment = Instant.ofEpochMilli(t.timestamp);
@@ -431,49 +431,20 @@ public static void sendTreatmentStatic(final com.eveningoutpost.dexdrip.models.T
                     moment, null,
                     moment.plusSeconds(1), null,
                     Metadata.manualEntry(),
-                    null, // 1. biotin
-                    null, // 2. caffeine
-                    null, // 3. calcium
-                    Energy.kilocalories(t.carbs * 4.0), // 4. energy
-                    null, // 5. energyFromFat
-                    null, // 6. chloride
-                    Mass.grams(t.carbs), // 7. totalCarbohydrate
-                    null, // 8. cholesterol
-                    null, // 9. chromium
-                    null, // 10. copper
-                    null, // 11. dietaryFiber
-                    null, // 12. folate
-                    null, // 13. folicAcid
-                    null, // 14. iodine
-                    null, // 15. iron
-                    null, // 16. magnesium
-                    null, // 17. manganese
-                    null, // 18. molybdenum
-                    null, // 19. monounsaturatedFat
-                    null, // 20. niacin
-                    null, // 21. pantothenicAcid
-                    null, // 22. phosphorus
-                    null, // 23. polyunsaturatedFat
-                    null, // 24. potassium
-                    null, // 25. protein
-                    null, // 26. riboflavin
-                    null, // 27. saturatedFat
-                    null, // 28. selenium
-                    null, // 29. sodium
-                    null, // 30. sugar
-                    null, // 31. thiamin
-                    null, // 32. totalFat
-                    null, // 33. transFat
-                    null, // 34. unsaturatedFat
-                    null, // 35. vitaminA
-                    null, // 36. vitaminB12 / C / D / E / K / zinc
-                    null, // 37. vitaminC / D / E / K / zinc
+                    null, null, null,
+                    Energy.kilocalories(t.carbs * 4.0),
+                    null,
+                    null, null, null, null, null, null, null, null, null, null,
+                    null, null, null, null, null, null, null, null, null, null,
+                    null, null, null, null, null,
+                    Mass.grams(t.carbs),
+                    null, null, null, null, null, null, null, null, null, null, null,
                     "xDrip Carbs",
                     MealType.MEAL_TYPE_UNKNOWN));
         }
 
         insertBatch(entries, "treatment");
-    }    
+    }
     
     private void insertBatch(List<Record> entries, String label) {
         if (entries.isEmpty()) return;
