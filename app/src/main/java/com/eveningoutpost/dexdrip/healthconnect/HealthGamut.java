@@ -466,7 +466,8 @@ public static void sendTreatmentStatic(final com.eveningoutpost.dexdrip.models.T
                     null, // 33. transFat
                     null, // 34. unsaturatedFat
                     null, // 35. vitaminA
-                    null, // 36. vitaminB12 / C / D / E / K / zinc (последен 36-ти)
+                    null, // 36. vitaminB12 / C / D / E / K / zinc
+                    null, // 37. vitaminC / D / E / K / zinc
                     "xDrip Carbs",
                     MealType.MEAL_TYPE_UNKNOWN));
         }
