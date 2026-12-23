@@ -116,10 +116,10 @@ public class UploadChunk implements NamedSliderProcessor {
                 int i = 0;
                 for (InsulinInjection inj : list) {
                     if (inj.isBasal()) {
-                        long rawDur = (inj.getProfile() != null && inj.getProfile().getMaxEffect() > 0)
-                                ? inj.getProfile().getMaxEffect() : Constants.DAY_IN_MS;
+                        long rawDur = (inj.getProfile() != null && inj.getProfile().getMaxEffect() >= Constants.HOUR_IN_MS)
+                        ? inj.getProfile().getMaxEffect() : Constants.DAY_IN_MS;
                         long dur = Math.min(rawDur, Constants.DAY_IN_MS);
-                        double rate = Math.round((inj.getUnits() / ((double) dur / Constants.HOUR_IN_MS)) * 1000.0) / 1000.0;
+                        double rate = Math.min(35.0, Math.round((inj.getUnits() / ((double) dur / Constants.HOUR_IN_MS)) * 1000.0) / 1000.0);
                         String title = (inj.getProfile() != null) ? inj.getProfile().getName() : "Basal";
                         String uid = UUID.nameUUIDFromBytes((t.uuid + "-b-" + i).getBytes()).toString();
                         EBasal eb = new EBasal(rate, t.timestamp, dur, uid, title);
