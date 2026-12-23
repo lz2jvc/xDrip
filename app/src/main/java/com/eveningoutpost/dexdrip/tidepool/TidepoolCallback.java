@@ -36,9 +36,12 @@ class TidepoolCallback<T> implements Callback<T> {
                 onSuccess.run();
             }
         } else {
-            final String msg = name + " was not successful: " + response.code() + " " + response.message();
+            String errBody = "";
+            try { if (response.errorBody() != null) errBody = " -> " + response.errorBody().string(); } catch (Exception ignored) {}
+            final String msg = name + " was not successful: " + response.code() + " " + response.message() + errBody;
             UserError.Log.e(TidepoolUploader.TAG, msg);
             status(msg);
+
             if (onFailure != null) {
                 onFailure.run();
             }

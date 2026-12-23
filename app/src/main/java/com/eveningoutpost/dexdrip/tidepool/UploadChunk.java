@@ -9,6 +9,7 @@ import com.eveningoutpost.dexdrip.models.BloodTest;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.Profile;
 import com.eveningoutpost.dexdrip.models.Treatments;
+import com.eveningoutpost.dexdrip.models.InsulinInjection;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
 import com.eveningoutpost.dexdrip.utilitymodels.PersistentStore;
@@ -107,21 +108,60 @@ public class UploadChunk implements NamedSliderProcessor {
     static List<BaseElement> getTreatments(final long start, final long end) {
         List<BaseElement> result = new LinkedList<>();
         final List<Treatments> treatments = Treatments.latestForGraph(1800, start, end);
-        for (Treatments treatment : treatments) {
-            if (treatment.carbs > 0) {
-                EWizard eWizard = EWizard.fromTreatment(treatment);
-                if (eWizard != null) {
-                    result.add(eWizard);
-                }
-            } else if (treatment.insulin > 0) {
-                EBolus eBolus = EBolus.fromTreatment(treatment);
-                if (eBolus != null) {
-                    result.add(eBolus);
+                  List<EBasal> basals = new LinkedList<>();
+        for (Treatments t : treatments) {
+            double fastInsulin = 0;
+            List<InsulinInjection> list = t.getInsulinInjections();
+            if (list != null && !list.isEmpty()) {
+                int i = 0;
+                for (InsulinInjection inj : list) {
+                    if (inj.isBasal()) {
+                        long rawDur = (inj.getProfile() != null && inj.getProfile().getMaxEffect() >= Constants.HOUR_IN_MS)
+                        ? inj.getProfile().getMaxEffect() : Constants.DAY_IN_MS;
+                        long dur = Math.min(rawDur, Constants.DAY_IN_MS);
+                        double rate = Math.min(35.0, Math.round((inj.getUnits() / ((double) dur / Constants.HOUR_IN_MS)) * 1000.0) / 1000.0);
+                        String title = (inj.getProfile() != null) ? inj.getProfile().getName() : "Basal";
+                        String uid = UUID.nameUUIDFromBytes((t.uuid + "-b-" + i).getBytes()).toString();
+                        EBasal eb = new EBasal(rate, t.timestamp, dur, uid, title);
+                        if (eb.isValid()) basals.add(eb);
+                    } else {
+                        fastInsulin += inj.getUnits();
+                    }
+                    i++;
                 }
             } else {
-                // note only TODO
+                fastInsulin = t.insulin;
+            }
+            if (t.carbs > 0) {
+                double saved = t.insulin;
+                t.insulin = fastInsulin;
+                EWizard ew = EWizard.fromTreatment(t);
+                t.insulin = saved;
+                if (ew != null) result.add(ew);
+            } else if (fastInsulin > 0) {
+                double saved = t.insulin;
+                t.insulin = fastInsulin;
+                EBolus eb = EBolus.fromTreatment(t);
+                t.insulin = saved;
+                if (eb != null) result.add(eb);
             }
         }
+        basals.sort((a, b) -> Long.compare(a.timestamp, b.timestamp));
+        for (int i = 0; i < basals.size(); i++) {
+            EBasal cur = basals.get(i);
+            if (i + 1 < basals.size()) {
+                long gap = basals.get(i + 1).timestamp - cur.timestamp;
+                if (gap <= 0) continue;
+                    if (cur.duration > gap) {
+                    if (gap < Constants.HOUR_IN_MS) continue;
+                    double units = cur.rate * ((double) cur.duration / Constants.HOUR_IN_MS);
+                    cur.duration = gap;
+                    cur.rate = Math.min(35.0, Math.round((units / ((double) cur.duration / Constants.HOUR_IN_MS)) * 1000.0) / 1000.0);
+                }
+            }
+            if (cur.isValid()) result.add(cur);
+        }
+        
         return result;
     }
 

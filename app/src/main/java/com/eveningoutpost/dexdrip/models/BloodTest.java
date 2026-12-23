@@ -161,6 +161,7 @@ public class BloodTest extends Model {
             bt.state = STATE_VALID;
             bt.source = source;
             bt.saveit();
+            com.eveningoutpost.dexdrip.healthconnect.HealthGamut.sendBloodTestStatic(bt);
             if (UploaderQueue.newEntry("insert", bt) != null) {
                 SyncService.startSyncService(3000); // sync in 3 seconds
             }

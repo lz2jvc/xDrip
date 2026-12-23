@@ -26,8 +26,10 @@ import androidx.health.connect.client.records.HeartRateRecord;
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord;
 import androidx.health.connect.client.records.HeightRecord;
 import androidx.health.connect.client.records.HydrationRecord;
-import androidx.health.connect.client.records.MealType;
+import androidx.health.connect.client.units.Mass;
+import androidx.health.connect.client.units.Energy;
 import androidx.health.connect.client.records.NutritionRecord;
+import androidx.health.connect.client.records.MealType;
 import androidx.health.connect.client.records.PowerRecord;
 import androidx.health.connect.client.records.Record;
 import androidx.health.connect.client.records.RestingHeartRateRecord;
@@ -263,7 +265,17 @@ public class HealthGamut {
     public static void sendGlucoseStatic(final BgReading bg) {
         new HealthGamut(xdrip.getAppContext()).sendGlucose(bg);
     }
+public static void sendBloodTestStatic(final com.eveningoutpost.dexdrip.models.BloodTest bt) {
+    if (bt != null && HealthConnectEntry.sendEnabled()) {
+        new HealthGamut(xdrip.getAppContext()).sendBloodTest(bt);
+    }
+}
 
+public static void sendTreatmentStatic(final com.eveningoutpost.dexdrip.models.Treatments t) {
+    if (t != null && HealthConnectEntry.sendEnabled()) {
+        new HealthGamut(xdrip.getAppContext()).sendTreatment(t);
+    }
+}
     public void getAllDataIfEnabled() {
         if (HealthConnectEntry.receiveEnabled()) {
             getAllData();
@@ -378,23 +390,92 @@ public class HealthGamut {
                 }));
     }
 
-    public void sendGlucose(final BgReading bg) {
-        if (init()) {
-            val list = new LinkedList<BloodGlucoseRecord>();
-            val record = new BloodGlucoseRecord(Instant.ofEpochMilli(bg.timestamp),
-                    null, BloodGlucose.milligramsPerDeciliter(bg.calculated_value),
-                    BloodGlucoseRecord.SPECIMEN_SOURCE_INTERSTITIAL_FLUID,
-                    MealType.MEAL_TYPE_UNKNOWN, BloodGlucoseRecord.RELATION_TO_MEAL_UNKNOWN, new Metadata());
-            list.add(record);
-            client.insertRecords(list, coroutines.getContinuation((result, throwable) -> {
-                try {
-                    Log.d(TAG, "Insert result: " + result.getRecordIdsList().size());
-                } catch (Exception e) {
-                    Log.e(TAG, "Got exception on insert: " + e);
-                }
-            }));
-        } else {
+     public void sendGlucose(final BgReading bg) {
+        if (!init()) {
             Log.e(TAG, "Could not send Glucose");
+            return;
         }
+        List<Record> entries = new LinkedList<>();
+        entries.add(new BloodGlucoseRecord(
+                Instant.ofEpochMilli(bg.timestamp),
+                null,
+                Metadata.manualEntry(),
+                BloodGlucose.milligramsPerDeciliter(bg.calculated_value),
+                BloodGlucoseRecord.SPECIMEN_SOURCE_INTERSTITIAL_FLUID,
+                MealType.MEAL_TYPE_UNKNOWN,
+                BloodGlucoseRecord.RELATION_TO_MEAL_UNKNOWN));
+        insertBatch(entries, "glucose");
+    }
+
+    public void sendBloodTest(final com.eveningoutpost.dexdrip.models.BloodTest bt) {
+        if (!init()) return;
+        List<Record> entries = new LinkedList<>();
+        entries.add(new BloodGlucoseRecord(
+                Instant.ofEpochMilli(bt.timestamp),
+                null,
+                Metadata.manualEntry(),
+                BloodGlucose.milligramsPerDeciliter(bt.mgdl),
+                BloodGlucoseRecord.SPECIMEN_SOURCE_CAPILLARY_BLOOD,
+                MealType.MEAL_TYPE_UNKNOWN,
+                BloodGlucoseRecord.RELATION_TO_MEAL_UNKNOWN));
+        insertBatch(entries, "bloodtest");
+    }
+
+              public void sendTreatment(final com.eveningoutpost.dexdrip.models.Treatments t) {
+        if (!init()) return;
+        List<Record> entries = new LinkedList<>();
+        Instant moment = Instant.ofEpochMilli(t.timestamp);
+
+        if (t.carbs > 0) {
+            double carbsG = t.carbs;
+            double protG = 0;
+            double fatG = 0;
+            String mealTitle = "xDrip Carbs";
+
+            long savedTs = com.eveningoutpost.dexdrip.utilitymodels.PersistentStore.getLong("last_food_macros_ts");
+            String savedMacros = com.eveningoutpost.dexdrip.utilitymodels.PersistentStore.getString("last_food_macros");
+            if (savedMacros != null && !savedMacros.isEmpty() && Math.abs(System.currentTimeMillis() - savedTs) < 600000L) {
+                java.util.regex.Matcher m = java.util.regex.Pattern
+                        .compile("^(.*?)\\s*\\|C:([0-9.]+)\\|P:([0-9.]+)\\|F:([0-9.]+)\\|$")
+                        .matcher(savedMacros);
+                if (m.find()) {
+                    if (m.group(1) != null && !m.group(1).trim().isEmpty()) mealTitle = m.group(1).trim();
+                    carbsG = Double.parseDouble(m.group(2));
+                    protG = Double.parseDouble(m.group(3));
+                    fatG = Double.parseDouble(m.group(4));
+                    com.eveningoutpost.dexdrip.utilitymodels.PersistentStore.setString("last_food_macros", "");
+                }
+            }
+
+            double totalKcal = (carbsG * 4.0) + (protG * 4.0) + (fatG * 9.0);
+
+            entries.add(new NutritionRecord(
+                    moment, null,
+                    moment.plusSeconds(1), null,
+                    Metadata.manualEntry(),
+                    null, null, null,
+                    Energy.kilocalories(totalKcal),
+                    null,
+                    null, null, null, null, null, null, null, null, null,
+                    null, null, null, null, null, null, null, null, null,
+                    protG > 0 ? Mass.grams(protG) : null,
+                    null, null, null, null, null, null,
+                    Mass.grams(carbsG),
+                    fatG > 0 ? Mass.grams(fatG) : null,
+                    null, null, null, null, null, null, null, null, null, null,
+                    mealTitle,
+                    MealType.MEAL_TYPE_UNKNOWN));
+        }
+
+        insertBatch(entries, "treatment");
+    }
+    
+    private void insertBatch(List<Record> entries, String label) {
+        if (entries.isEmpty()) return;
+        client.insertRecords(entries, coroutines.getContinuation((res, err) -> {
+            if (err != null) {
+                Log.e(TAG, "HealthConnect insert error (" + label + "): " + err);
+            }
+        }));
     }
 }

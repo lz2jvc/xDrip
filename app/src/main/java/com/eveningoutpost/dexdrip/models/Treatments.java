@@ -523,6 +523,9 @@ public class Treatments extends Model {
     private static void pushTreatmentSync(final Treatments treatment, boolean is_new, String suggested_uuid) {
 
         BackgroundQueue.postDelayed(() -> {
+                if (suggested_uuid == null && is_new) {
+                com.eveningoutpost.dexdrip.healthconnect.HealthGamut.sendTreatmentStatic(treatment);
+            }
             if (Home.get_master_or_follower()) {
                 GcmActivity.pushTreatmentAsync(treatment);
             }

@@ -525,17 +525,11 @@ public class FoodScannerDialog {
         activity.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         currentDialog.setOnDismissListener(d -> activity.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON));
                 cancelBtn.setOnClickListener(v -> { clearBasket(); currentDialog.dismiss(); });
-        confirmBtn.setOnClickListener(v -> {
+                confirmBtn.setOnClickListener(v -> {
             double[] sum = getCombinedTotals();
             double totalC = sum[0] + calcFpu(sum[1], sum[2]);
-            if (!isSavedInFavs && getBasket().length() == 0) {
-                try {
-                    JSONObject obj = new JSONObject();
-                    obj.put("name", foodName); obj.put("portion", portionGrams);
-                    obj.put("c100", carbsPer100); obj.put("p100", protPer100); obj.put("f100", fatPer100);
-                    PersistentStore.setString(PREF_LAST_UNSAVED, obj.toString());
-                } catch (Exception ignored) {}
-            }
+            PersistentStore.setString("last_food_macros", String.format(Locale.US, "%s |C:%.1f|P:%.1f|F:%.1f|", foodName, sum[0], sum[1], sum[2]));
+            PersistentStore.setLong("last_food_macros_ts", System.currentTimeMillis());
             clearBasket();
             if (listener != null) listener.onCarbsSelected(totalC, foodName);
             currentDialog.dismiss();
