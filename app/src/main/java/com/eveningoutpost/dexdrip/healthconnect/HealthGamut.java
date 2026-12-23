@@ -410,8 +410,7 @@ public static void sendTreatmentStatic(final com.eveningoutpost.dexdrip.models.T
         } else {
             Log.e(TAG, "Could not send Glucose");
         }
-    }
-}
+ }
 public void sendBloodTest(final com.eveningoutpost.dexdrip.models.BloodTest bt) {
     if (init()) {
         val list = new LinkedList<BloodGlucoseRecord>();
