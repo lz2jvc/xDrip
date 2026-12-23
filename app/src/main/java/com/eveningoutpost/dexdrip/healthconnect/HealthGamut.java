@@ -438,28 +438,6 @@ public static void sendTreatmentStatic(final com.eveningoutpost.dexdrip.models.T
                     MealType.MEAL_TYPE_UNKNOWN));
         }
 
-        if (t.insulin > 0) {
-            List<com.eveningoutpost.dexdrip.models.InsulinInjection> doses = t.getInsulinInjections();
-            if (doses != null && !doses.isEmpty()) {
-                for (com.eveningoutpost.dexdrip.models.InsulinInjection dose : doses) {
-                    int kind = dose.isBasal()
-                            ? InsulinRecord.INSULIN_DELIVERY_TYPE_BASAL
-                            : InsulinRecord.INSULIN_DELIVERY_TYPE_BOLUS;
-                    entries.add(new InsulinRecord(
-                            moment, null,
-                            Metadata.manualEntry(),
-                            Units.internationalUnits(dose.getUnits()),
-                            kind));
-                }
-            } else {
-                entries.add(new InsulinRecord(
-                        moment, null,
-                        Metadata.manualEntry(),
-                        Units.internationalUnits(t.insulin),
-                        InsulinRecord.INSULIN_DELIVERY_TYPE_BOLUS));
-            }
-        }
-
         insertBatch(entries, "treatment");
     }
 
