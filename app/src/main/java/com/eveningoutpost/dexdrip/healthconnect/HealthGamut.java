@@ -26,7 +26,9 @@ import androidx.health.connect.client.records.HeartRateRecord;
 import androidx.health.connect.client.records.HeartRateVariabilityRmssdRecord;
 import androidx.health.connect.client.records.HeightRecord;
 import androidx.health.connect.client.records.HydrationRecord;
-import androidx.health.connect.client.records.MealType;
+import androidx.health.connect.client.records.InsulinRecord;
+import androidx.health.connect.client.units.Mass;
+import androidx.health.connect.client.units.Units;
 import androidx.health.connect.client.records.NutritionRecord;
 import androidx.health.connect.client.records.PowerRecord;
 import androidx.health.connect.client.records.Record;
@@ -94,7 +96,9 @@ public class HealthGamut {
             HealthPermission.getWritePermission(createKotlinClass(BloodGlucoseRecord.class)),
             HealthPermission.getReadPermission(createKotlinClass(HydrationRecord.class)),
             HealthPermission.getReadPermission(createKotlinClass(NutritionRecord.class)),
-            HealthPermission.getWritePermission(createKotlinClass(NutritionRecord.class))
+            HealthPermission.getWritePermission(createKotlinClass(NutritionRecord.class)),
+            HealthPermission.getReadPermission(createKotlinClass(InsulinRecord.class)),
+            HealthPermission.getWritePermission(createKotlinClass(InsulinRecord.class))
     };
 
     private static final String[] minimalPermissionList = {
@@ -263,7 +267,17 @@ public class HealthGamut {
     public static void sendGlucoseStatic(final BgReading bg) {
         new HealthGamut(xdrip.getAppContext()).sendGlucose(bg);
     }
+public static void sendBloodTestStatic(final com.eveningoutpost.dexdrip.models.BloodTest bt) {
+    if (bt != null && HealthConnectEntry.sendEnabled()) {
+        new HealthGamut(xdrip.getAppContext()).sendBloodTest(bt);
+    }
+}
 
+public static void sendTreatmentStatic(final com.eveningoutpost.dexdrip.models.Treatments t) {
+    if (t != null && HealthConnectEntry.sendEnabled()) {
+        new HealthGamut(xdrip.getAppContext()).sendTreatment(t);
+    }
+}
     public void getAllDataIfEnabled() {
         if (HealthConnectEntry.receiveEnabled()) {
             getAllData();
@@ -395,6 +409,76 @@ public class HealthGamut {
             }));
         } else {
             Log.e(TAG, "Could not send Glucose");
+        }
+    }
+}
+public void sendBloodTest(final com.eveningoutpost.dexdrip.models.BloodTest bt) {
+    if (init()) {
+        val list = new LinkedList<BloodGlucoseRecord>();
+        val record = new BloodGlucoseRecord(
+                Instant.ofEpochMilli(bt.timestamp),
+                null,
+                BloodGlucose.milligramsPerDeciliter(bt.mgdl),
+                BloodGlucoseRecord.SPECIMEN_SOURCE_CAPILLARY_BLOOD,
+                MealType.MEAL_TYPE_UNKNOWN,
+                BloodGlucoseRecord.RELATION_TO_MEAL_UNKNOWN,
+                new Metadata());
+        list.add(record);
+        client.insertRecords(list, coroutines.getContinuation((result, throwable) -> {
+            if (throwable != null) {
+                Log.e(TAG, "Got exception on bloodtest insert: " + throwable);
+            }
+        }));
+    }
+}
+
+public void sendTreatment(final com.eveningoutpost.dexdrip.models.Treatments t) {
+    if (init()) {
+        val recordsToInsert = new LinkedList<Record>();
+        val time = Instant.ofEpochMilli(t.timestamp);
+
+        if (t.carbs > 0) {
+            recordsToInsert.add(new NutritionRecord(
+                    time, null,
+                    time.plusSeconds(1), null,
+                    null, null, null, null, null,
+                    Mass.grams(t.carbs),
+                    null, null, null, null, null, null, null, null, null, null,
+                    null, null, null, null, null, null, null, null, null, null,
+                    null, null, null, null, null, null, null, null,
+                    "xDrip Carbs",
+                    MealType.MEAL_TYPE_UNKNOWN,
+                    new Metadata()));
+        }
+
+        if (t.insulin > 0) {
+            val injections = t.getInsulinInjections();
+            if (injections != null && !injections.isEmpty()) {
+                for (val inj : injections) {
+                    int type = inj.isBasal()
+                            ? InsulinRecord.INSULIN_DELIVERY_TYPE_BASAL
+                            : InsulinRecord.INSULIN_DELIVERY_TYPE_BOLUS;
+                    recordsToInsert.add(new InsulinRecord(
+                            time, null,
+                            Units.internationalUnits(inj.getUnits()),
+                            type,
+                            new Metadata()));
+                }
+            } else {
+                recordsToInsert.add(new InsulinRecord(
+                        time, null,
+                        Units.internationalUnits(t.insulin),
+                        InsulinRecord.INSULIN_DELIVERY_TYPE_BOLUS,
+                        new Metadata()));
+            }
+        }
+
+        if (!recordsToInsert.isEmpty()) {
+            client.insertRecords(recordsToInsert, coroutines.getContinuation((result, throwable) -> {
+                if (throwable != null) {
+                    Log.e(TAG, "Got exception on treatment insert: " + throwable);
+                }
+            }));
         }
     }
 }
