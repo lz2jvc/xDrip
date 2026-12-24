@@ -194,7 +194,7 @@ public class TidepoolUploader {
                 datasetCall.enqueue(new TidepoolCallback<List<MDatasetReply>>(session, "Get Open Datasets", () -> {
                         if (PersistentStore.getBoolean("tidepool-force-rewrite") && session.datasetReply != null) {
                         PersistentStore.setBoolean("tidepool-force-rewrite", false);
-                        session.service.closeDataSet(session.token, session.datasetReply.getUploadId(), new MCloseDatasetRequest().getBody()).enqueue(new TidepoolCallback<>(session, "Close Old", null));
+                        session.service.deleteDataSet(session.token, session.datasetReply.getUploadId()).enqueue(new TidepoolCallback<>(session, "Delete Old", null));
                         session.datasetReply = null;
                     }
                         long openedAt = PersistentStore.getLong("tidepool-dataset-opened");
