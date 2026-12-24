@@ -192,6 +192,11 @@ public class TidepoolUploader {
                         session.authReply.userid, BuildConfig.APPLICATION_ID, 1);
 
                 datasetCall.enqueue(new TidepoolCallback<List<MDatasetReply>>(session, "Get Open Datasets", () -> {
+                        if (PersistentStore.getBoolean("tidepool-force-rewrite") && session.datasetReply != null) {
+                        PersistentStore.setBoolean("tidepool-force-rewrite", false);
+                        session.service.closeDataSet(session.token, session.datasetReply.getUploadId(), new MCloseDatasetRequest().getBody()).enqueue(new TidepoolCallback<>(session, "Close Old", null));
+                        session.datasetReply = null;
+                    }
                         long openedAt = PersistentStore.getLong("tidepool-dataset-opened");
                         int currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
                         boolean isNightWindow = (currentHour == 4);
