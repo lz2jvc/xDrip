@@ -357,7 +357,6 @@ public class TidepoolUploader {
         Inevitable.task("tidepool-rewrite", 12000, () -> {
             UploadChunk.rewindLastEnd(resetTime);
             PersistentStore.setLong("tidepool-dataset-opened", resetTime);
-            PersistentStore.setLong("tidepool-dataset-opened", startPoint);
             PersistentStore.setBoolean("tidepool-force-rewrite", true);
             doLogin(false);
         });
