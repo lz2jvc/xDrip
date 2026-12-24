@@ -9,6 +9,7 @@ import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.utilitymodels.Inevitable;
 import com.eveningoutpost.dexdrip.utilitymodels.PersistentStore;
+import java.util.Calendar;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.store.FastStore;
@@ -192,7 +193,9 @@ public class TidepoolUploader {
 
                 datasetCall.enqueue(new TidepoolCallback<List<MDatasetReply>>(session, "Get Open Datasets", () -> {
                         long openedAt = PersistentStore.getLong("tidepool-dataset-opened");
-                    if (session.datasetReply != null && (openedAt == 0 || JoH.msSince(openedAt) > Constants.DAY_IN_MS * 3)) {
+                        int currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+                        boolean isNightWindow = (currentHour == 4);
+                        if (session.datasetReply != null && (openedAt == 0 || (JoH.msSince(openedAt) > Constants.DAY_IN_MS * 3 && isNightWindow))) {
                         session.service.closeDataSet(session.token, session.datasetReply.getUploadId(), new MCloseDatasetRequest().getBody()).enqueue(new TidepoolCallback<>(session, "Close Old", null));
                         session.datasetReply = null;
                     }
