@@ -2258,5 +2258,7 @@
     <string name="label_raw_prefix">Сурова: </string>
     <string name="label_official_prefix">Официална: </string>
     <string name="label_incoming_prefix">Входяща: </string>
+    <string name="label_aged_raw_prefix">Изгладена сурова: </string>
+    <string name="label_backfilled_prefix">Попълнена: </string>
 
 </resources>
