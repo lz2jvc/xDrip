@@ -764,6 +764,7 @@ public class Treatments extends Model {
             }
 
             thistreat.delete();
+            com.eveningoutpost.dexdrip.tidepool.TidepoolUploader.rewriteRecentData(thistreat.timestamp);
             Home.staticRefreshBGCharts();
         }
     }
