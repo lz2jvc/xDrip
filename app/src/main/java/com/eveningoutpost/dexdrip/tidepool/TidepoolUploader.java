@@ -344,14 +344,14 @@ public class TidepoolUploader {
         Call<MDatasetReply> call = session.service.deleteDataSet(session.token, "bogus");
         call.enqueue(new TidepoolCallback<>(session, "Delete Data", null));
     }
-      public static void rewriteRecentData(final long deletedTimestamp) {
+          public static void rewriteRecentData(final long deletedTimestamp) {
         if (!TidepoolEntry.enabled()) return;
         long openedAt = PersistentStore.getLong("tidepool-dataset-opened");
         if (openedAt > 0 && deletedTimestamp < openedAt) return;
+        long startPoint = (openedAt > 0) ? Math.max(openedAt, deletedTimestamp - Constants.HOUR_IN_MS) : (JoH.tsl() - Constants.DAY_IN_MS * 3);
         Inevitable.task("tidepool-rewrite", 12000, () -> {
-            long fallbackStart = JoH.tsl() - Constants.DAY_IN_MS * 3;
-            long rewindTo = (openedAt > 0) ? Math.max(openedAt, deletedTimestamp - Constants.HOUR_IN_MS) : Math.min(fallbackStart, deletedTimestamp - Constants.HOUR_IN_MS);
-            UploadChunk.rewindLastEnd(rewindTo);
+            UploadChunk.rewindLastEnd(startPoint);
+            PersistentStore.setLong("tidepool-dataset-opened", startPoint);
             PersistentStore.setBoolean("tidepool-force-rewrite", true);
             doLogin(false);
         });
