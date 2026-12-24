@@ -891,6 +891,7 @@ public class Treatments extends Model {
             Log.d(TAG, "Saving treatment result: " + x);
             if (from_interactive) {
             com.eveningoutpost.dexdrip.tidepool.UploadChunk.rewindLastEnd(mytreatment.timestamp - Constants.MINUTE_IN_MS);
+            com.eveningoutpost.dexdrip.tidepool.TidepoolUploader.doLogin(false);
             pushTreatmentSync(mytreatment);
         }
             // TODO review if this is correct place for new notes only
