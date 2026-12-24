@@ -142,10 +142,10 @@ public class BgReadingTable extends BaseListActivity implements NavigationDrawer
         final boolean hasAgedRaw = bgReading.age_adjusted_raw_value > 0
                 && ((isCurrentSource && DexCollectionType.offersRawValues())
                 || bgReading.age_adjusted_raw_value != bgReading.raw_data);
-        tag.raw_data_value.setText(hasAgedRaw ? "Aged raw: " + JoH.qs(bgReading.age_adjusted_raw_value, 2) : "");
+                tag.raw_data_value.setText(hasAgedRaw ? context.getString(R.string.label_aged_raw_prefix) + JoH.qs(bgReading.age_adjusted_raw_value, 2) : "");
         final String sourceInfo = (bgReading.source_info != null) ? bgReading.source_info : "";
         if (bgReading.isBackfilled()) {
-            tag.raw_data_slope.setText(("Backfilled " + sourceInfo).trim());
+                tag.raw_data_slope.setText((context.getString(R.string.label_backfilled_prefix) + sourceInfo).trim());
         } else if (bgReading.isRawAvailable()) {
             final String label = !isCurrentSource
                     ? context.getString(R.string.label_incoming_prefix)
