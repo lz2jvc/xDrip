@@ -2254,5 +2254,11 @@
     <string name="delete_insulin_only">Изтрий само инсулина</string>
     <string name="delete_entire_treatment">Изтрий целия запис</string>
     <string name="share_app">Сподели xDrip 2 с приятел</string>
+    <string name="axis_x_official_value">Официална стойност</string>
+    <string name="label_raw_prefix">Сурова: </string>
+    <string name="label_official_prefix">Официална: </string>
+    <string name="label_incoming_prefix">Входяща: </string>
+    <string name="label_aged_raw_prefix">Изгладена сурова: </string>
+    <string name="label_backfilled_prefix">Попълнена: </string>
 
 </resources>

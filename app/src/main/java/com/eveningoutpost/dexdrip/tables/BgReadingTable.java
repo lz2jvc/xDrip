@@ -23,6 +23,7 @@ import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.utilitymodels.BgGraphBuilder;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
+import com.eveningoutpost.dexdrip.utilitymodels.PersistentStore;
 import com.eveningoutpost.dexdrip.utils.DexCollectionType;
 
 import java.util.ArrayList;
@@ -137,16 +138,24 @@ public class BgReadingTable extends BaseListActivity implements NavigationDrawer
             tag.raw_data_id.setText(BgGraphBuilder.unitized_string_with_units_static(bgReading.calculated_value)
                     + "  " + JoH.qs(bgReading.calculated_value, 1)
                     + " " + (!bgReading.isBackfilled() ? bgReading.slopeArrow() : ""));
-            tag.raw_data_value.setText(bgReading.age_adjusted_raw_value > 0 ? "Aged raw: " + JoH.qs(bgReading.age_adjusted_raw_value, 2) : "");
-
-            final String sourceInfo = (bgReading.source_info != null) ? bgReading.source_info : "";
-            if (bgReading.isBackfilled()) {
-                tag.raw_data_slope.setText(("Backfilled " + sourceInfo).trim());
-            } else if (bgReading.isRawAvailable()) {
-                tag.raw_data_slope.setText(("Raw: " + JoH.qs(bgReading.raw_data, 2) + " " + sourceInfo).trim());
-            } else {
-                tag.raw_data_slope.setText(sourceInfo);
-            }
+                    final boolean isCurrentSource = bgReading.timestamp >= PersistentStore.getLong("last_collector_change");
+        final boolean hasAgedRaw = bgReading.age_adjusted_raw_value > 0
+                && ((isCurrentSource && DexCollectionType.offersRawValues())
+                || bgReading.age_adjusted_raw_value != bgReading.raw_data);
+                tag.raw_data_value.setText(hasAgedRaw ? context.getString(R.string.label_aged_raw_prefix) + JoH.qs(bgReading.age_adjusted_raw_value, 2) : "");
+        final String sourceInfo = (bgReading.source_info != null) ? bgReading.source_info : "";
+        if (bgReading.isBackfilled()) {
+                tag.raw_data_slope.setText((context.getString(R.string.label_backfilled_prefix) + sourceInfo).trim());
+        } else if (bgReading.isRawAvailable()) {
+            final String label = !isCurrentSource
+                    ? context.getString(R.string.label_incoming_prefix)
+                    : (DexCollectionType.offersRawValues()
+                            ? context.getString(R.string.label_raw_prefix)
+                            : context.getString(R.string.label_official_prefix));
+            tag.raw_data_slope.setText((label + JoH.qs(bgReading.raw_data, 2) + " " + sourceInfo).trim());
+        } else {
+            tag.raw_data_slope.setText(sourceInfo);
+        }
 
             tag.raw_data_timestamp.setText(new Date(bgReading.timestamp).toString());
 

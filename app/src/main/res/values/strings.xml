@@ -2046,7 +2046,13 @@
     <string name="show_graphical_trend_arrow">Show Graphical Trend Arrow</string>
     <string name="no_alert_in_silent_mode">No Alert in Silent mode</string>
     <string name="calibration_slope_intercept">slope = %1$s intercept = %2$s</string>
-    <string name="axis_x_raw_value">Raw Value</string>
+    <string name="axis_x_raw_value">Raw value</string>
+    <string name="label_raw_prefix">Raw: </string>
+    <string name="label_official_prefix">Official: </string>
+    <string name="label_incoming_prefix">Incoming: </string>
+    <string name="label_aged_raw_prefix">Aged raw: </string>
+    <string name="label_backfilled_prefix">Backfilled </string>
+    <string name="axis_x_official_value">Official value</string>
     <string name="axis_y_glucose_mgdl_mmol">Glucose + %s</string>
     <string name="set_home_network">Set Home Network</string>
     <string name="my_home_network_is">My Home WiFi Network name is:\n\n%s</string>
