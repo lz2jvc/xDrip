@@ -2050,6 +2050,8 @@
     <string name="label_raw_prefix">Raw: </string>
     <string name="label_official_prefix">Official: </string>
     <string name="label_incoming_prefix">Incoming: </string>
+    <string name="label_aged_raw_prefix">Aged raw: </string>
+    <string name="label_backfilled_prefix">Backfilled </string>
     <string name="axis_x_official_value">Official value</string>
     <string name="axis_y_glucose_mgdl_mmol">Glucose + %s</string>
     <string name="set_home_network">Set Home Network</string>
