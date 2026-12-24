@@ -1,19 +1,24 @@
 package com.eveningoutpost.dexdrip.tidepool;
 
 import com.google.gson.annotations.Expose;
+import java.util.HashMap;
+import java.util.Map;
 
 public class ENote extends BaseElement {
 
     @Expose
-    public String activityType;
+    public Map<String, Object> dose;
 
     @Expose
-    public String activityTypeOther;
+    public Map<String, Object> formulation;
 
     public ENote(final long timestamp, final String uuid, final String text) {
-        this.type = "physicalActivity";
-        this.activityType = "other";
-        this.activityTypeOther = (text != null && text.length() > 100) ? text.substring(0, 100) : text;
+        this.type = "insulin";
+        this.dose = new HashMap<>();
+        this.dose.put("total", 0.0);
+        this.dose.put("units", "Units");
+        this.formulation = new HashMap<>();
+        this.formulation.put("name", text);
         populate(timestamp, uuid);
     }
 }
