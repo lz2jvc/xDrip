@@ -158,7 +158,5 @@ public class NavDrawerBuilder {
 
         this.nav_drawer_options.add(context.getString(R.string.settings));
         this.nav_drawer_intents.add(new Intent(context, Preferences.class));
-        this.nav_drawer_options.add(context.getString(R.string.share_app));
-        this.nav_drawer_intents.add(new Intent(context, Home.class).putExtra("share_app_action", true));
     }
 }
