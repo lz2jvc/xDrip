@@ -192,10 +192,14 @@ public class TidepoolUploader {
                         session.authReply.userid, BuildConfig.APPLICATION_ID, 1);
 
                 datasetCall.enqueue(new TidepoolCallback<List<MDatasetReply>>(session, "Get Open Datasets", () -> {
-                        if (PersistentStore.getBoolean("tidepool-force-rewrite") && session.datasetReply != null) {
-                        PersistentStore.setBoolean("tidepool-force-rewrite", false);
-                        session.service.deleteDataSet(session.token, session.datasetReply.getUploadId()).enqueue(new TidepoolCallback<>(session, "Delete Old", () -> doLogin(false)));
-return;
+                       if (PersistentStore.getBoolean("tidepool-force-rewrite") && session.datasetReply != null) {
+                       PersistentStore.setBoolean("tidepool-force-rewrite", false);
+                       session.service.deleteDataSet(session.token, session.datasetReply.getUploadId()).enqueue(new TidepoolCallback<>(session, "Delete Old", () -> {
+                       PersistentStore.setLong("tidepool-dataset-opened", JoH.tsl());
+                       status("New data set");
+                       session.service.openDataSet(session.token, session.authReply.userid, new MOpenDatasetRequest().getBody()).enqueue(new TidepoolCallback<>(session, "Open New Dataset", () -> doUpload(session)).setOnFailure(TidepoolUploader::releaseWakeLock));
+                       }).setOnFailure(TidepoolUploader::releaseWakeLock));
+                    return;
                     }
                         long openedAt = PersistentStore.getLong("tidepool-dataset-opened");
                         int currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
