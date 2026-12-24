@@ -717,6 +717,7 @@ public class Treatments extends Model {
                 delete_by_uuid(t.uuid, true);
             } else {
                 t.save();
+                com.eveningoutpost.dexdrip.tidepool.TidepoolUploader.rewriteRecentData(t.timestamp);
                 pushTreatmentSync(t, false, null);
             }
         }
@@ -743,6 +744,7 @@ public class Treatments extends Model {
                 delete_by_uuid(t.uuid, true);
             } else {
                 t.save();
+                com.eveningoutpost.dexdrip.tidepool.TidepoolUploader.rewriteRecentData(t.timestamp);
                 pushTreatmentSync(t, false, null);
                 Home.staticRefreshBGCharts();
             }
