@@ -8,6 +8,7 @@ import com.eveningoutpost.dexdrip.BuildConfig;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.utilitymodels.Inevitable;
+import com.eveningoutpost.dexdrip.utilitymodels.Constants;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.store.FastStore;
 
@@ -323,5 +324,26 @@ public class TidepoolUploader {
         Call<MDatasetReply> call = session.service.deleteDataSet(session.token, "bogus");
         call.enqueue(new TidepoolCallback<>(session, "Delete Data", null));
     }
-
+    public static void rewriteRecentData(final long deletedTimestamp) {
+        if (!TidepoolEntry.enabled()) return;
+        if (JoH.msSince(deletedTimestamp) > Constants.DAY_IN_MS * 2) return;
+        Inevitable.task("tidepool-rewrite", 4000, () -> {
+            final Session session = new Session(MAuthRequest.getAuthRequestHeader(), SESSION_TOKEN_HEADER);
+            if (session.authReply == null || session.authReply.userid == null) {
+                doLogin(false);
+                return;
+            }
+            session.service.getOpenDataSets(session.token, session.authReply.userid, BuildConfig.APPLICATION_ID, 1)
+                .enqueue(new TidepoolCallback<>(session, "Find Dataset", () -> {
+                    long rewindTo = Math.min(deletedTimestamp - Constants.HOUR_IN_MS, JoH.tsl() - Constants.DAY_IN_MS * 2);
+                    UploadChunk.rewindLastEnd(rewindTo);
+                    if (session.datasetReply != null) {
+                        session.service.deleteDataSet(session.token, session.datasetReply.getUploadId())
+                            .enqueue(new TidepoolCallback<>(session, "Delete Dataset", () -> doLogin(false)));
+                    } else {
+                        doLogin(false);
+                    }
+                }));
+        });
+    }
 }
