@@ -206,8 +206,6 @@ public class TidepoolUploader {
                         }).setOnFailure(TidepoolUploader::releaseWakeLock));
                         return;
                     }
-
-                    }
                         long openedAt = PersistentStore.getLong("tidepool-dataset-opened");
                         int currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
                         boolean isNightWindow = (currentHour == 4);
