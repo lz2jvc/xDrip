@@ -20,10 +20,6 @@ import com.eveningoutpost.dexdrip.utils.NamedSliderProcessor;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.UUID;
-import com.eveningoutpost.dexdrip.insulin.ExponentialInsulin;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
 import lombok.val;
 
 /**
@@ -135,27 +131,6 @@ public class UploadChunk implements NamedSliderProcessor {
                                        } else {
                         fastInsulin += inj.getUnits();
                     }
-                    if (inj.getUnits() > 0) {
-                        long effectMs = (inj.getProfile() != null && inj.getProfile().getMaxEffect() > 0)
-                                ? inj.getProfile().getMaxEffect() : (inj.isBasal() ? Constants.DAY_IN_MS : Constants.HOUR_IN_MS * 4);
-                        String insName = (inj.getProfile() != null) ? inj.getProfile().getName() : (inj.isBasal() ? "Basal" : "Bolus");
-                        SimpleDateFormat hhmm = new SimpleDateFormat("HH:mm", Locale.US);
-                        String startStr = hhmm.format(new Date(t.timestamp));
-                        double hoursVal = Math.round((effectMs / (double) Constants.HOUR_IN_MS) * 10.0) / 10.0;
-                        String modelTag = Boolean.TRUE.equals(ExponentialInsulin.useExponentialModel()) ? " [Bi-Exp]" : " [Linear]";
-                        String timeRange = inj.isBasal()
-                                ? (startStr + " (" + hoursVal + "h)")
-                                : (startStr + " -> " + hhmm.format(new Date(t.timestamp + effectMs)) + " (" + hoursVal + "h)");
-                        String rateTag = "";
-                        if (inj.isBasal()) {
-                            long dur = Math.min(effectMs, Constants.DAY_IN_MS);
-                            double rateVal = Math.round((inj.getUnits() / ((double) dur / Constants.HOUR_IN_MS)) * 100.0) / 100.0;
-                            rateTag = " (" + rateVal + " U/hr)";
-                        }
-                        String noteText = timeRange + " | " + insName + ": " + inj.getUnits() + " U" + rateTag + modelTag;
-                        String noteUid = UUID.nameUUIDFromBytes((t.uuid + "-note-" + i).getBytes()).toString();
-                        result.add(new ENote(t.timestamp, noteUid, noteText));
-                    }
                     i++;
                 }
             } else {
@@ -167,15 +142,6 @@ public class UploadChunk implements NamedSliderProcessor {
                 EWizard ew = EWizard.fromTreatment(t);
                 t.insulin = saved;
                 if (ew != null) result.add(ew);
-                double absRate = 30;
-                try { absRate = Double.parseDouble(Pref.getString("profile_carb_absorption_default", "30").replace(",", ".")); } catch (Exception ignored) {}
-                long carbMs = (absRate > 0) ? (long) ((t.carbs / absRate) * Constants.HOUR_IN_MS) : (Constants.HOUR_IN_MS * 3);
-                SimpleDateFormat hhmm = new SimpleDateFormat("HH:mm", Locale.US);
-                double carbHours = Math.round((carbMs / (double) Constants.HOUR_IN_MS) * 10.0) / 10.0;
-                String modelTag = Boolean.TRUE.equals(ExponentialInsulin.useExponentialModel()) ? " [Bi-Exp]" : " [Linear]";
-                String carbNote = hhmm.format(new Date(t.timestamp)) + " -> " + hhmm.format(new Date(t.timestamp + carbMs)) + " (" + carbHours + "h) | Carbs: " + t.carbs + " g" + modelTag;
-                String carbUid = UUID.nameUUIDFromBytes((t.uuid + "-carb-note").getBytes()).toString();
-                result.add(new ENote(t.timestamp, carbUid, carbNote));
             } else if (fastInsulin > 0) {
 
                 double saved = t.insulin;
@@ -217,26 +183,32 @@ public class UploadChunk implements NamedSliderProcessor {
         }
         return -1;
     }
-    static List<EActivity> getActivities(final long start, final long end) {
+        static List<EActivity> getActivities(final long start, final long end) {
         final List<EActivity> activities = new LinkedList<>();
         final List<StepCounter> raw = StepCounter.latestForGraph(5000, start - Constants.DAY_IN_MS, end);
-        if (raw == null || raw.isEmpty()) return activities;
-        final List<StepCounter> stepsList = StepCounter.deltaListFromMovementList(raw);
         int runningDayTotal = 0;
         long currentDayKey = -1;
-        for (StepCounter sc : stepsList) {
-            long dayKey = sc.timestamp / Constants.DAY_IN_MS;
-            if (dayKey != currentDayKey) {
-                currentDayKey = dayKey;
-                runningDayTotal = 0;
+        if (raw != null && !raw.isEmpty()) {
+            final List<StepCounter> stepsList = StepCounter.deltaListFromMovementList(raw);
+            for (StepCounter sc : stepsList) {
+                long dayKey = sc.timestamp / Constants.DAY_IN_MS;
+                if (dayKey != currentDayKey) {
+                    currentDayKey = dayKey;
+                    runningDayTotal = 0;
+                }
+                if (sc.metric > 0) {
+                    runningDayTotal += sc.metric;
+                }
+                if (sc.timestamp >= start && sc.timestamp <= end && sc.metric >= 150) {
+                    String uid = UUID.nameUUIDFromBytes(("tidepool-steps-" + sc.timestamp).getBytes()).toString();
+                    activities.add(new EActivity(sc.timestamp, uid, sc.metric, runningDayTotal));
+                }
             }
-            if (sc.metric > 0) {
-                runningDayTotal += sc.metric;
-            }
-            if (sc.timestamp >= start && sc.timestamp <= end && sc.metric >= 150) {
-                String uid = UUID.nameUUIDFromBytes(("tidepool-steps-" + sc.timestamp).getBytes()).toString();
-                activities.add(new EActivity(sc.timestamp, uid, sc.metric, runningDayTotal));
-            }
+        }
+        if (activities.isEmpty()) {
+            long markerTs = Math.min(end, JoH.tsl());
+            String uid = UUID.nameUUIDFromBytes(("tidepool-steps-zero-" + (markerTs / Constants.DAY_IN_MS)).getBytes()).toString();
+            activities.add(new EActivity(markerTs, uid, 0, StepCounter.getDailyTotal()));
         }
         return activities;
     }
