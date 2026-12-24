@@ -8,6 +8,7 @@ import com.eveningoutpost.dexdrip.BuildConfig;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.utilitymodels.Inevitable;
+import com.eveningoutpost.dexdrip.utilitymodels.PersistentStore;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.store.FastStore;
@@ -190,6 +191,12 @@ public class TidepoolUploader {
                         session.authReply.userid, BuildConfig.APPLICATION_ID, 1);
 
                 datasetCall.enqueue(new TidepoolCallback<List<MDatasetReply>>(session, "Get Open Datasets", () -> {
+                        long openedAt = PersistentStore.getLong("tidepool-dataset-opened");
+                    if (session.datasetReply != null && (openedAt == 0 || JoH.msSince(openedAt) > Constants.DAY_IN_MS * 3)) {
+                        session.service.closeDataSet(session.token, session.datasetReply.getUploadId(), new MCloseDatasetRequest().getBody()).enqueue(new TidepoolCallback<>(session, "Close Old", null));
+                        session.datasetReply = null;
+                    }
+                    
                     if (session.datasetReply == null) {
                         status("New data set");
                         if (fromUi) {
