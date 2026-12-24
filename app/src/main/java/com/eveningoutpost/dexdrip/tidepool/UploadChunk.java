@@ -9,6 +9,7 @@ import com.eveningoutpost.dexdrip.models.BloodTest;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.Profile;
 import com.eveningoutpost.dexdrip.models.Treatments;
+import com.eveningoutpost.dexdrip.models.StepCounter;
 import com.eveningoutpost.dexdrip.models.InsulinInjection;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
@@ -16,11 +17,9 @@ import com.eveningoutpost.dexdrip.utilitymodels.PersistentStore;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.utils.LogSlider;
 import com.eveningoutpost.dexdrip.utils.NamedSliderProcessor;
-
 import java.util.LinkedList;
 import java.util.List;
 import java.util.UUID;
-
 import lombok.val;
 
 /**
@@ -72,7 +71,7 @@ public class UploadChunk implements NamedSliderProcessor {
         records.addAll(getBloodTests(start, end));
         records.addAll(getBasals(start, end));
         records.addAll(getBgReadings(start, end));
-
+        records.addAll(getActivities(start, end));
         return JoH.defaultGsonInstance().toJson(records);
     }
 
@@ -104,7 +103,12 @@ public class UploadChunk implements NamedSliderProcessor {
             UserError.Log.e(TAG, "Cannot set last end to: " + dateTimeText(when) + " vs " + dateTimeText(getLastEnd()));
         }
     }
-
+    public static void rewindLastEnd(final long targetTime) {
+        if (targetTime < getLastEnd()) {
+            PersistentStore.setLong(LAST_UPLOAD_END_PREF, targetTime);
+            UserError.Log.d(TAG, "Rewinding last end to: " + dateTimeText(targetTime));
+        }
+    }
     static List<BaseElement> getTreatments(final long start, final long end) {
         List<BaseElement> result = new LinkedList<>();
         final List<Treatments> treatments = Treatments.latestForGraph(1800, start, end);
@@ -124,7 +128,7 @@ public class UploadChunk implements NamedSliderProcessor {
                         String uid = UUID.nameUUIDFromBytes((t.uuid + "-b-" + i).getBytes()).toString();
                         EBasal eb = new EBasal(rate, t.timestamp, dur, uid, title);
                         if (eb.isValid()) basals.add(eb);
-                    } else {
+                                       } else {
                         fastInsulin += inj.getUnits();
                     }
                     i++;
@@ -132,13 +136,14 @@ public class UploadChunk implements NamedSliderProcessor {
             } else {
                 fastInsulin = t.insulin;
             }
-            if (t.carbs > 0) {
+              if (t.carbs > 0) {
                 double saved = t.insulin;
                 t.insulin = fastInsulin;
                 EWizard ew = EWizard.fromTreatment(t);
                 t.insulin = saved;
                 if (ew != null) result.add(ew);
             } else if (fastInsulin > 0) {
+
                 double saved = t.insulin;
                 t.insulin = fastInsulin;
                 EBolus eb = EBolus.fromTreatment(t);
@@ -153,10 +158,8 @@ public class UploadChunk implements NamedSliderProcessor {
                 long gap = basals.get(i + 1).timestamp - cur.timestamp;
                 if (gap <= 0) continue;
                     if (cur.duration > gap) {
-                    if (gap < Constants.HOUR_IN_MS) continue;
-                    double units = cur.rate * ((double) cur.duration / Constants.HOUR_IN_MS);
+                    if (gap < Constants.HOUR_IN_MS) continue;     
                     cur.duration = gap;
-                    cur.rate = Math.min(35.0, Math.round((units / ((double) cur.duration / Constants.HOUR_IN_MS)) * 1000.0) / 1000.0);
                 }
             }
             if (cur.isValid()) result.add(cur);
@@ -180,7 +183,36 @@ public class UploadChunk implements NamedSliderProcessor {
         }
         return -1;
     }
-
+        static List<EActivity> getActivities(final long start, final long end) {
+        final List<EActivity> activities = new LinkedList<>();
+        final List<StepCounter> raw = StepCounter.latestForGraph(5000, start - Constants.DAY_IN_MS, end);
+        int runningDayTotal = 0;
+        long currentDayKey = -1;
+        if (raw != null && !raw.isEmpty()) {
+            final List<StepCounter> stepsList = StepCounter.deltaListFromMovementList(raw);
+            for (StepCounter sc : stepsList) {
+                long dayKey = sc.timestamp / Constants.DAY_IN_MS;
+                if (dayKey != currentDayKey) {
+                    currentDayKey = dayKey;
+                    runningDayTotal = 0;
+                }
+                if (sc.metric > 0) {
+                    runningDayTotal += sc.metric;
+                }
+                if (sc.timestamp >= start && sc.timestamp <= end && sc.metric >= 150) {
+                    String uid = UUID.nameUUIDFromBytes(("tidepool-steps-" + sc.timestamp).getBytes()).toString();
+                    activities.add(new EActivity(sc.timestamp, uid, sc.metric, runningDayTotal));
+                }
+            }
+        }
+        if (activities.isEmpty()) {
+            long markerTs = Math.min(end, JoH.tsl());
+            String uid = UUID.nameUUIDFromBytes(("tidepool-steps-zero-" + (markerTs / Constants.DAY_IN_MS)).getBytes()).toString();
+            activities.add(new EActivity(markerTs, uid, 0, StepCounter.getDailyTotal()));
+        }
+        return activities;
+    }
+    
     static List<EBloodGlucose> getBloodTests(final long start, final long end) {
         return EBloodGlucose.fromBloodTests(BloodTest.latestForGraph(1800, start, end));
     }

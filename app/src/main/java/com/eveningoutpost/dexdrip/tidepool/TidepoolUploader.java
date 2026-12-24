@@ -8,6 +8,9 @@ import com.eveningoutpost.dexdrip.BuildConfig;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.utilitymodels.Inevitable;
+import com.eveningoutpost.dexdrip.utilitymodels.PersistentStore;
+import java.util.Calendar;
+import com.eveningoutpost.dexdrip.utilitymodels.Constants;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.store.FastStore;
 
@@ -181,7 +184,7 @@ public class TidepoolUploader {
 
 
     public static void startSession(final Session session, boolean fromUi) {
-        if (JoH.ratelimit("tidepool-start-session", 60)) {
+        if (JoH.ratelimit("tidepool-start-session", 10)) {
             extendWakeLock(30000);
             if (session.authReply.userid != null) {
                 // See if we already have an open data set to write to
@@ -189,7 +192,30 @@ public class TidepoolUploader {
                         session.authReply.userid, BuildConfig.APPLICATION_ID, 1);
 
                 datasetCall.enqueue(new TidepoolCallback<List<MDatasetReply>>(session, "Get Open Datasets", () -> {
+                    boolean forceRewrite = PersistentStore.getBoolean("tidepool-force-rewrite");
+                    if (forceRewrite) {
+                        PersistentStore.setBoolean("tidepool-force-rewrite", false);
+                    }
+                    if (forceRewrite && session.datasetReply != null) {
+                        session.service.deleteDataSet(session.token, session.datasetReply.getUploadId()).enqueue(new TidepoolCallback<MDatasetReply>(session, "Delete Old", () -> {
+                            if (PersistentStore.getLong("tidepool-dataset-opened") == 0) {
+                                PersistentStore.setLong("tidepool-dataset-opened", JoH.tsl());
+                            }
+                            status("New data set");
+                            session.service.openDataSet(session.token, session.authReply.userid, new MOpenDatasetRequest().getBody()).enqueue(new TidepoolCallback<MDatasetReply>(session, "Open New Dataset", () -> doUpload(session)).setOnFailure(TidepoolUploader::releaseWakeLock));
+                        }).setOnFailure(TidepoolUploader::releaseWakeLock));
+                        return;
+                    }
+                        long openedAt = PersistentStore.getLong("tidepool-dataset-opened");
+                        int currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+                        boolean isNightWindow = (currentHour == 4);
+                        if (session.datasetReply != null && (openedAt == 0 || (JoH.msSince(openedAt) > Constants.DAY_IN_MS * 3 && isNightWindow))) {
+                        session.service.closeDataSet(session.token, session.datasetReply.getUploadId(), new MCloseDatasetRequest().getBody()).enqueue(new TidepoolCallback<>(session, "Close Old", null));
+                        session.datasetReply = null;
+                    }
+                    
                     if (session.datasetReply == null) {
+                        PersistentStore.setLong("tidepool-dataset-opened", JoH.tsl());
                         status("New data set");
                         if (fromUi) {
                             JoH.static_toast_long("Creating new data set - all good");
@@ -323,5 +349,16 @@ public class TidepoolUploader {
         Call<MDatasetReply> call = session.service.deleteDataSet(session.token, "bogus");
         call.enqueue(new TidepoolCallback<>(session, "Delete Data", null));
     }
-
+          public static void rewriteRecentData(final long deletedTimestamp) {
+        if (!TidepoolEntry.enabled()) return;
+        long openedAt = PersistentStore.getLong("tidepool-dataset-opened");
+        if (openedAt > 0 && deletedTimestamp < openedAt) return;
+        long resetTime = (openedAt > 0) ? openedAt : (JoH.tsl() - Constants.DAY_IN_MS * 3);
+        Inevitable.task("tidepool-rewrite", 12000, () -> {
+            UploadChunk.rewindLastEnd(resetTime);
+            if (openedAt == 0) PersistentStore.setLong("tidepool-dataset-opened", JoH.tsl());
+            PersistentStore.setBoolean("tidepool-force-rewrite", true);
+            doLogin(false);
+        });
+    }
 }

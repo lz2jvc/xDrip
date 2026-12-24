@@ -717,6 +717,7 @@ public class Treatments extends Model {
                 delete_by_uuid(t.uuid, true);
             } else {
                 t.save();
+                com.eveningoutpost.dexdrip.tidepool.TidepoolUploader.rewriteRecentData(t.timestamp);
                 pushTreatmentSync(t, false, null);
             }
         }
@@ -743,6 +744,7 @@ public class Treatments extends Model {
                 delete_by_uuid(t.uuid, true);
             } else {
                 t.save();
+                com.eveningoutpost.dexdrip.tidepool.TidepoolUploader.rewriteRecentData(t.timestamp);
                 pushTreatmentSync(t, false, null);
                 Home.staticRefreshBGCharts();
             }
@@ -764,6 +766,7 @@ public class Treatments extends Model {
             }
 
             thistreat.delete();
+            com.eveningoutpost.dexdrip.tidepool.TidepoolUploader.rewriteRecentData(thistreat.timestamp);
             Home.staticRefreshBGCharts();
         }
     }
@@ -887,8 +890,10 @@ public class Treatments extends Model {
             long x = mytreatment.save();
             Log.d(TAG, "Saving treatment result: " + x);
             if (from_interactive) {
-                pushTreatmentSync(mytreatment);
-            }
+            com.eveningoutpost.dexdrip.tidepool.UploadChunk.rewindLastEnd(mytreatment.timestamp - Constants.MINUTE_IN_MS);
+            com.eveningoutpost.dexdrip.tidepool.TidepoolUploader.doLogin(false);
+            pushTreatmentSync(mytreatment);
+        }
             // TODO review if this is correct place for new notes only
             evaluateNotesForNotification(mytreatment);
             Home.staticRefreshBGChartsOnIdle();
