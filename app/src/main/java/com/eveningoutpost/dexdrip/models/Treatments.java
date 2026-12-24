@@ -890,8 +890,9 @@ public class Treatments extends Model {
             long x = mytreatment.save();
             Log.d(TAG, "Saving treatment result: " + x);
             if (from_interactive) {
-                pushTreatmentSync(mytreatment);
-            }
+            com.eveningoutpost.dexdrip.tidepool.UploadChunk.rewindLastEnd(mytreatment.timestamp - Constants.MINUTE_IN_MS);
+            pushTreatmentSync(mytreatment);
+        }
             // TODO review if this is correct place for new notes only
             evaluateNotesForNotification(mytreatment);
             Home.staticRefreshBGChartsOnIdle();
