@@ -183,7 +183,7 @@ public class TidepoolUploader {
 
 
     public static void startSession(final Session session, boolean fromUi) {
-        if (JoH.ratelimit("tidepool-start-session", 60)) {
+        if (JoH.ratelimit("tidepool-start-session", 10)) {
             extendWakeLock(30000);
             if (session.authReply.userid != null) {
                 // See if we already have an open data set to write to
