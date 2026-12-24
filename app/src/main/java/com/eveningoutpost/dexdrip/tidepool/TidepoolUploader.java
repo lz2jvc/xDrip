@@ -196,7 +196,6 @@ public class TidepoolUploader {
                         PersistentStore.setBoolean("tidepool-force-rewrite", false);
                         session.service.deleteDataSet(session.token, session.datasetReply.getUploadId()).enqueue(new TidepoolCallback<>(session, "Delete Old", () -> doLogin(false)));
 return;
-                        session.datasetReply = null;
                     }
                         long openedAt = PersistentStore.getLong("tidepool-dataset-opened");
                         int currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
@@ -345,7 +344,7 @@ return;
         if (!TidepoolEntry.enabled()) return;
         long openedAt = PersistentStore.getLong("tidepool-dataset-opened");
         if (openedAt > 0 && deletedTimestamp < openedAt) return;
-        Inevitable.task("tidepool-rewrite", 3000, () -> {
+        Inevitable.task("tidepool-rewrite", 12000, () -> {
             long fallbackStart = JoH.tsl() - Constants.DAY_IN_MS * 3;
             long rewindTo = (openedAt > 0) ? Math.max(openedAt, deletedTimestamp - Constants.HOUR_IN_MS) : Math.min(fallbackStart, deletedTimestamp - Constants.HOUR_IN_MS);
             UploadChunk.rewindLastEnd(rewindTo);
