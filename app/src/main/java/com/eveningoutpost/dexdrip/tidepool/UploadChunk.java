@@ -166,7 +166,8 @@ public class UploadChunk implements NamedSliderProcessor {
                 EWizard ew = EWizard.fromTreatment(t);
                 t.insulin = saved;
                 if (ew != null) result.add(ew);
-                double absRate = Profile.getCarbAbsorptionRate(t.timestamp);
+                double absRate = 30;
+                try { absRate = Double.parseDouble(Pref.getString("profile_carb_absorption_default", "30").replace(",", ".")); } catch (Exception ignored) {}
                 long carbMs = (absRate > 0) ? (long) ((t.carbs / absRate) * Constants.HOUR_IN_MS) : (Constants.HOUR_IN_MS * 3);
                 SimpleDateFormat hhmm = new SimpleDateFormat("HH:mm", Locale.US);
                 double carbHours = Math.round((carbMs / (double) Constants.HOUR_IN_MS) * 10.0) / 10.0;
