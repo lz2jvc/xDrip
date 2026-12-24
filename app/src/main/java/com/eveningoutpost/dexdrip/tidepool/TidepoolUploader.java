@@ -197,12 +197,12 @@ public class TidepoolUploader {
                         PersistentStore.setBoolean("tidepool-force-rewrite", false);
                     }
                     if (forceRewrite && session.datasetReply != null) {
-                        session.service.deleteDataSet(session.token, session.datasetReply.getUploadId()).enqueue(new TidepoolCallback<>(session, "Delete Old", () -> {
+                        session.service.deleteDataSet(session.token, session.datasetReply.getUploadId()).enqueue(new TidepoolCallback<MDatasetReply>(session, "Delete Old", () -> {
                             if (PersistentStore.getLong("tidepool-dataset-opened") == 0) {
                                 PersistentStore.setLong("tidepool-dataset-opened", JoH.tsl());
                             }
                             status("New data set");
-                            session.service.openDataSet(session.token, session.authReply.userid, new MOpenDatasetRequest().getBody()).enqueue(new TidepoolCallback<>(session, "Open New Dataset", () -> doUpload(session)).setOnFailure(TidepoolUploader::releaseWakeLock));
+                            session.service.openDataSet(session.token, session.authReply.userid, new MOpenDatasetRequest().getBody()).enqueue(new TidepoolCallback<MDatasetReply>(session, "Open New Dataset", () -> doUpload(session)).setOnFailure(TidepoolUploader::releaseWakeLock));
                         }).setOnFailure(TidepoolUploader::releaseWakeLock));
                         return;
                     }
