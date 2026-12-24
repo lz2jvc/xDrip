@@ -340,28 +340,14 @@ public class TidepoolUploader {
         Call<MDatasetReply> call = session.service.deleteDataSet(session.token, "bogus");
         call.enqueue(new TidepoolCallback<>(session, "Delete Data", null));
     }
-    public static void rewriteRecentData(final long deletedTimestamp) {
+      public static void rewriteRecentData(final long deletedTimestamp) {
         if (!TidepoolEntry.enabled()) return;
-        if (JoH.msSince(deletedTimestamp) > Constants.DAY_IN_MS * 2) return;
-        Inevitable.task("tidepool-rewrite", 4000, () -> {
-            final Session session = new Session(MAuthRequest.getAuthRequestHeader(), SESSION_TOKEN_HEADER);
-            if (session.authReply == null || session.authReply.userid == null) {
-                doLogin(false);
-                return;
-            }
-            session.service.getOpenDataSets(session.token, session.authReply.userid, BuildConfig.APPLICATION_ID, 1)
-                .enqueue(new TidepoolCallback<>(session, "Find Dataset", () -> {
-                    long openedAt = PersistentStore.getLong("tidepool-dataset-opened");
-                    if (openedAt > 0 && deletedTimestamp < openedAt) return;
-                    long rewindTo = Math.max(openedAt, deletedTimestamp - Constants.HOUR_IN_MS);
-                    UploadChunk.rewindLastEnd(rewindTo);
-                    if (session.datasetReply != null) {
-                        session.service.deleteDataSet(session.token, session.datasetReply.getUploadId())
-                            .enqueue(new TidepoolCallback<>(session, "Delete Dataset", () -> doLogin(false)));
-                    } else {
-                        doLogin(false);
-                    }
-                }));
+        long openedAt = PersistentStore.getLong("tidepool-dataset-opened");
+        if (openedAt > 0 && deletedTimestamp < openedAt) return;
+        Inevitable.task("tidepool-rewrite", 3000, () -> {
+            UploadChunk.rewindLastEnd(Math.max(openedAt, deletedTimestamp - Constants.HOUR_IN_MS));
+            PersistentStore.setBoolean("tidepool-force-rewrite", true);
+            doLogin(false);
         });
     }
 }
