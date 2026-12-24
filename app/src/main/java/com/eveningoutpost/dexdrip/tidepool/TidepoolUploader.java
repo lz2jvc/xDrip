@@ -198,6 +198,7 @@ public class TidepoolUploader {
                     }
                     
                     if (session.datasetReply == null) {
+                        PersistentStore.setLong("tidepool-dataset-opened", JoH.tsl());
                         status("New data set");
                         if (fromUi) {
                             JoH.static_toast_long("Creating new data set - all good");
@@ -342,7 +343,9 @@ public class TidepoolUploader {
             }
             session.service.getOpenDataSets(session.token, session.authReply.userid, BuildConfig.APPLICATION_ID, 1)
                 .enqueue(new TidepoolCallback<>(session, "Find Dataset", () -> {
-                    long rewindTo = Math.min(deletedTimestamp - Constants.HOUR_IN_MS, JoH.tsl() - Constants.DAY_IN_MS * 2);
+                    long openedAt = PersistentStore.getLong("tidepool-dataset-opened");
+                    if (openedAt > 0 && deletedTimestamp < openedAt) return;
+                    long rewindTo = Math.max(openedAt, deletedTimestamp - Constants.HOUR_IN_MS);
                     UploadChunk.rewindLastEnd(rewindTo);
                     if (session.datasetReply != null) {
                         session.service.deleteDataSet(session.token, session.datasetReply.getUploadId())
