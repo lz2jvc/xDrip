@@ -172,7 +172,20 @@ public enum DexCollectionType {
     public static boolean hasLibre(DexCollectionType t) {
         return usesLibre.contains(t);
     }
+    public static boolean offersRawValues() {
+        return offersRawValues(getDexCollectionType());
+    }
 
+    public static boolean offersRawValues(DexCollectionType type) {
+        if (hasLibre(type)) {
+            if (Pref.getBooleanDefaultFalse("external_blukon_algorithm")
+                    || !Pref.getString("calibrate_external_libre_2_algorithm_type", "calibrate_raw").equals("calibrate_raw")) {
+                return false;
+            }
+        }
+        return offersRawValues.contains(type);
+    }
+    
     /** Whether the collector's sensor is scanned with NFC, so the NFC settings apply to it. */
     public static boolean hasNfcScan(DexCollectionType t) {
         return hasLibre(t) || t == Li3;
