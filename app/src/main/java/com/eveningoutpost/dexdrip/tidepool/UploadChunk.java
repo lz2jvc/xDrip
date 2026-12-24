@@ -160,13 +160,22 @@ public class UploadChunk implements NamedSliderProcessor {
             } else {
                 fastInsulin = t.insulin;
             }
-            if (t.carbs > 0) {
+              if (t.carbs > 0) {
                 double saved = t.insulin;
                 t.insulin = fastInsulin;
                 EWizard ew = EWizard.fromTreatment(t);
                 t.insulin = saved;
                 if (ew != null) result.add(ew);
+                double absRate = Profile.getCarbAbsorptionRate(t.timestamp);
+                long carbMs = (absRate > 0) ? (long) ((t.carbs / absRate) * Constants.HOUR_IN_MS) : (Constants.HOUR_IN_MS * 3);
+                SimpleDateFormat hhmm = new SimpleDateFormat("HH:mm", Locale.US);
+                double carbHours = Math.round((carbMs / (double) Constants.HOUR_IN_MS) * 10.0) / 10.0;
+                String modelTag = Boolean.TRUE.equals(ExponentialInsulin.useExponentialModel()) ? " [Bi-Exp]" : " [Linear]";
+                String carbNote = hhmm.format(new Date(t.timestamp)) + " -> " + hhmm.format(new Date(t.timestamp + carbMs)) + " (" + carbHours + "h) | Carbs: " + t.carbs + " g" + modelTag;
+                String carbUid = UUID.nameUUIDFromBytes((t.uuid + "-carb-note").getBytes()).toString();
+                result.add(new ENote(t.timestamp, carbUid, carbNote));
             } else if (fastInsulin > 0) {
+
                 double saved = t.insulin;
                 t.insulin = fastInsulin;
                 EBolus eb = EBolus.fromTreatment(t);
