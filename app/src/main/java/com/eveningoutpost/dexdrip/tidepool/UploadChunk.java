@@ -131,8 +131,29 @@ public class UploadChunk implements NamedSliderProcessor {
                         String uid = UUID.nameUUIDFromBytes((t.uuid + "-b-" + i).getBytes()).toString();
                         EBasal eb = new EBasal(rate, t.timestamp, dur, uid, title);
                         if (eb.isValid()) basals.add(eb);
-                    } else {
+                                       } else {
                         fastInsulin += inj.getUnits();
+                    }
+                    if (inj.getUnits() > 0) {
+                        long effectMs = (inj.getProfile() != null && inj.getProfile().getMaxEffect() > 0)
+                                ? inj.getProfile().getMaxEffect() : (inj.isBasal() ? Constants.DAY_IN_MS : Constants.HOUR_IN_MS * 4);
+                        String insName = (inj.getProfile() != null) ? inj.getProfile().getName() : (inj.isBasal() ? "Basal" : "Bolus");
+                        SimpleDateFormat hhmm = new SimpleDateFormat("HH:mm", Locale.US);
+                        String startStr = hhmm.format(new Date(t.timestamp));
+                        double hoursVal = Math.round((effectMs / (double) Constants.HOUR_IN_MS) * 10.0) / 10.0;
+                        String modelTag = Boolean.TRUE.equals(ExponentialInsulin.useExponentialModel()) ? " [Bi-Exp]" : " [Linear]";
+                        String timeRange = inj.isBasal()
+                                ? (startStr + " (" + hoursVal + "h)")
+                                : (startStr + " -> " + hhmm.format(new Date(t.timestamp + effectMs)) + " (" + hoursVal + "h)");
+                        String rateTag = "";
+                        if (inj.isBasal()) {
+                            long dur = Math.min(effectMs, Constants.DAY_IN_MS);
+                            double rateVal = Math.round((inj.getUnits() / ((double) dur / Constants.HOUR_IN_MS)) * 100.0) / 100.0;
+                            rateTag = " (" + rateVal + " U/hr)";
+                        }
+                        String noteText = timeRange + " | " + insName + ": " + inj.getUnits() + " U" + rateTag + modelTag;
+                        String noteUid = UUID.nameUUIDFromBytes((t.uuid + "-note-" + i).getBytes()).toString();
+                        result.add(new ENote(t.timestamp, noteUid, noteText));
                     }
                     i++;
                 }
