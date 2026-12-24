@@ -104,7 +104,12 @@ public class UploadChunk implements NamedSliderProcessor {
             UserError.Log.e(TAG, "Cannot set last end to: " + dateTimeText(when) + " vs " + dateTimeText(getLastEnd()));
         }
     }
-
+    public static void rewindLastEnd(final long targetTime) {
+        if (targetTime < getLastEnd()) {
+            PersistentStore.setLong(LAST_UPLOAD_END_PREF, targetTime);
+            UserError.Log.d(TAG, "Rewinding last end to: " + dateTimeText(targetTime));
+        }
+    }
     static List<BaseElement> getTreatments(final long start, final long end) {
         List<BaseElement> result = new LinkedList<>();
         final List<Treatments> treatments = Treatments.latestForGraph(1800, start, end);
@@ -153,10 +158,8 @@ public class UploadChunk implements NamedSliderProcessor {
                 long gap = basals.get(i + 1).timestamp - cur.timestamp;
                 if (gap <= 0) continue;
                     if (cur.duration > gap) {
-                    if (gap < Constants.HOUR_IN_MS) continue;
-                    double units = cur.rate * ((double) cur.duration / Constants.HOUR_IN_MS);
+                    if (gap < Constants.HOUR_IN_MS) continue;     
                     cur.duration = gap;
-                    cur.rate = Math.min(35.0, Math.round((units / ((double) cur.duration / Constants.HOUR_IN_MS)) * 1000.0) / 1000.0);
                 }
             }
             if (cur.isValid()) result.add(cur);
