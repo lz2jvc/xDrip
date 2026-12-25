@@ -2260,5 +2260,15 @@
     <string name="label_incoming_prefix">Входяща: </string>
     <string name="label_aged_raw_prefix">Изгладена сурова: </string>
     <string name="label_backfilled_prefix">Попълнена: </string>
+    <string name="steps_walk_label">Ходене</string>
+    <string name="steps_min_short">мин</string>
+    <string name="steps_short">крачки</string>
+    <string name="steps_dialog_title">Активност и крачки за днес</string>
+    <string name="steps_daily_total_fmt">Общо за деня: %1$d крачки • %2$d m • %3$d kcal</string>
+    <string name="steps_no_walks_today">Няма записани разходки над 100 крачки за днес.</string>
+    <string name="steps_pace_fast">Бързо</string>
+    <string name="steps_pace_moderate">Умерено</string>
+    <string name="steps_pace_light">Леко</string>
+    <string name="steps_close">Затвори</string>
 
 </resources>
