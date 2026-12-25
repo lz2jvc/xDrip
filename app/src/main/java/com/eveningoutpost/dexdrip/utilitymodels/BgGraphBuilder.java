@@ -536,7 +536,8 @@ public class BgGraphBuilder {
                     final PointValue this_point = new HPointValue((double) pm.timestamp / FUZZER, ypos);
                     final double time_delta = this_point.getX() - last_point.getX();
                     if (time_delta > 1) {
-
+                        last_point.setLabel(xdrip.gs(R.string.steps_walk_label));
+                        this_point.setLabel(xdrip.gs(R.string.steps_walk_label));
                         final List<PointValue> new_points = new ArrayList<>();
                         new_points.add(last_point);
                         new_points.add(this_point);
@@ -2487,7 +2488,7 @@ public class BgGraphBuilder {
             String baseMsg = (alternate.length() > 0)
                     ? (timeFormat.format(time) + "    " + alternate)
                     : (timeFormat.format(time) + "      " + (Math.round(pointValue.getY() * 10) / 10d) + " " + unit() + filtered);
-            if (walkInfo != null && alternate.startsWith("Ходене")) {
+                   if (walkInfo != null && alternate.equals(xdrip.gs(R.string.steps_walk_label))) {
                 message = walkInfo;
             } else if (walkInfo != null) {
                 message = baseMsg + "\n" + walkInfo;
@@ -2572,8 +2573,8 @@ public class BgGraphBuilder {
             int mins = Math.max(5, (int) Math.round((cumEnd - sStart) / 60000.0));
             long meters = Math.round(cumSteps * 0.75);
             long kcal = Math.round(cumSteps * 0.04);
-            return "Ходене " + fmt.format(new Date(sStart)) + "–" + fmt.format(new Date(cumEnd))
-                    + " (" + mins + " мин) • +" + cumSteps + " кр. • " + meters + " m • " + kcal + " kcal";
+            return xdrip.gs(R.string.steps_walk_label) + " " + fmt.format(new Date(sStart)) + "–" + fmt.format(new Date(cumEnd))
+            + " (" + mins + " " + xdrip.gs(R.string.steps_min_short) + ") • +" + cumSteps + " " + xdrip.gs(R.string.steps_short) + " • " + meters + " m • " + kcal + " kcal";
         } catch (Exception e) {
             return null;
         }
