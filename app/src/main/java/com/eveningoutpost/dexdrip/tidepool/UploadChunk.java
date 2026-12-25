@@ -183,62 +183,47 @@ public class UploadChunk implements NamedSliderProcessor {
         }
         return -1;
     }
-        static List<EActivity> getActivities(final long start, final long end) {
-        final List<EActivity> activities = new LinkedList<>();
-        final List<StepCounter> raw = StepCounter.latestForGraph(5000, start - Constants.DAY_IN_MS, end);
-        int runningDayTotal = 0;
-        long currentDayKey = -1;
-        if (raw != null && !raw.isEmpty()) {
-            final List<StepCounter> stepsList = StepCounter.deltaListFromMovementList(raw);
-                        long sessionStart = 0;
-            long sessionEnd = 0;
-            int sessionSteps = 0;
-            int sessionDayTotal = 0;
+            private static void addStepSession(List<BaseElement> list, long sStart, long sEnd, int sSteps, int dayTotal) {
+        String uid = UUID.nameUUIDFromBytes(("tidepool-steps-" + sStart).getBytes()).toString();
+        list.add(new EActivity(sStart, sEnd, uid, sSteps, dayTotal));
+        String nUid = UUID.nameUUIDFromBytes(("tidepool-steps-note-" + sStart).getBytes()).toString();
+        int m = Math.max(5, (int) Math.round((sEnd - sStart) / 60000.0));
+        String txt = "Ходене (" + m + " мин): " + sSteps + " крачки • " + Math.round(sSteps * 0.75) + " m • " + Math.round(sSteps * 0.04) + " kcal";
+        list.add(new ENote(sStart, nUid, txt));
+    }
 
-            for (StepCounter sc : stepsList) {
-                long dayKey = sc.timestamp / Constants.DAY_IN_MS;
-                if (dayKey != currentDayKey) {
-                    if (sessionSteps >= 150 && sessionStart >= start && sessionStart <= end) {
-                        String uid = UUID.nameUUIDFromBytes(("tidepool-steps-" + sessionStart).getBytes()).toString();
-                        activities.add(new EActivity(sessionStart, sessionEnd, uid, sessionSteps, sessionDayTotal));
-                    }
-                    sessionStart = 0;
-                    sessionSteps = 0;
-                    currentDayKey = dayKey;
-                    runningDayTotal = 0;
+    static List<BaseElement> getActivities(final long start, final long end) {
+        final List<BaseElement> activities = new LinkedList<>();
+        final List<StepCounter> raw = StepCounter.latestForGraph(5000, start - Constants.DAY_IN_MS, end);
+        int daySum = 0;
+        long curDay = -1;
+        if (raw != null && !raw.isEmpty()) {
+            long sStart = 0, sEnd = 0;
+            int sSteps = 0, sDay = 0;
+            for (StepCounter sc : StepCounter.deltaListFromMovementList(raw)) {
+                long dk = sc.timestamp / Constants.DAY_IN_MS;
+                if (dk != curDay) {
+                    if (sSteps >= 100 && sStart >= start && sStart <= end) addStepSession(activities, sStart, sEnd, sSteps, sDay);
+                    sStart = 0; sSteps = 0; curDay = dk; daySum = 0;
                 }
                 if (sc.metric > 0) {
-                    runningDayTotal += sc.metric;
-                    if (sessionStart == 0) {
-                        sessionStart = sc.timestamp;
-                        sessionEnd = sc.timestamp + Constants.MINUTE_IN_MS * 5;
-                        sessionSteps = sc.metric;
-                        sessionDayTotal = runningDayTotal;
-                    } else if (sc.timestamp - sessionEnd <= Constants.MINUTE_IN_MS * 15) {
-                        sessionEnd = sc.timestamp + Constants.MINUTE_IN_MS * 5;
-                        sessionSteps += sc.metric;
-                        sessionDayTotal = runningDayTotal;
+                    daySum += sc.metric;
+                    if (sStart == 0) {
+                        sStart = sc.timestamp; sEnd = sc.timestamp + Constants.MINUTE_IN_MS * 5; sSteps = sc.metric; sDay = daySum;
+                    } else if (sc.timestamp - sEnd <= Constants.MINUTE_IN_MS * 15) {
+                        sEnd = sc.timestamp + Constants.MINUTE_IN_MS * 5; sSteps += sc.metric; sDay = daySum;
                     } else {
-                        if (sessionSteps >= 150 && sessionStart >= start && sessionStart <= end) {
-                            String uid = UUID.nameUUIDFromBytes(("tidepool-steps-" + sessionStart).getBytes()).toString();
-                            activities.add(new EActivity(sessionStart, sessionEnd, uid, sessionSteps, sessionDayTotal));
-                        }
-                        sessionStart = sc.timestamp;
-                        sessionEnd = sc.timestamp + Constants.MINUTE_IN_MS * 5;
-                        sessionSteps = sc.metric;
-                        sessionDayTotal = runningDayTotal;
+                        if (sSteps >= 100 && sStart >= start && sStart <= end) addStepSession(activities, sStart, sEnd, sSteps, sDay);
+                        sStart = sc.timestamp; sEnd = sc.timestamp + Constants.MINUTE_IN_MS * 5; sSteps = sc.metric; sDay = daySum;
                     }
                 }
             }
-            if (sessionSteps >= 150 && sessionStart >= start && sessionStart <= end) {
-                String uid = UUID.nameUUIDFromBytes(("tidepool-steps-" + sessionStart).getBytes()).toString();
-                activities.add(new EActivity(sessionStart, sessionEnd, uid, sessionSteps, sessionDayTotal));
-            }
+            if (sSteps >= 100 && sStart >= start && sStart <= end) addStepSession(activities, sStart, sEnd, sSteps, sDay);
         }
         if (activities.isEmpty()) {
-            long markerTs = Math.min(end, JoH.tsl());
-            String uid = UUID.nameUUIDFromBytes(("tidepool-steps-zero-" + (markerTs / Constants.DAY_IN_MS)).getBytes()).toString();
-            activities.add(new EActivity(markerTs, markerTs, uid, 0, StepCounter.getDailyTotal()));
+            long ts = Math.min(end, JoH.tsl());
+            String uid = UUID.nameUUIDFromBytes(("tidepool-steps-zero-" + (ts / Constants.DAY_IN_MS)).getBytes()).toString();
+            activities.add(new EActivity(ts, ts, uid, 0, StepCounter.getDailyTotal()));
         }
         return activities;
     }
