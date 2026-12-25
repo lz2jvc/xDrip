@@ -39,8 +39,8 @@ public class EActivity extends BaseElement {
 
         if (steps > 0) {
             this.distance = new HashMap<>();
-            this.distance.put("units", "kilometers");
-            this.distance.put("value", Math.round(steps * 0.075) / 100.0);
+            this.distance.put("units", "meters");
+            this.distance.put("value", Math.round(steps * 0.75));
 
             this.energy = new HashMap<>();
             this.energy.put("units", "kilocalories");
