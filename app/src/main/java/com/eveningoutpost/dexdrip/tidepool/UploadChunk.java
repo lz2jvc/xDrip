@@ -190,25 +190,55 @@ public class UploadChunk implements NamedSliderProcessor {
         long currentDayKey = -1;
         if (raw != null && !raw.isEmpty()) {
             final List<StepCounter> stepsList = StepCounter.deltaListFromMovementList(raw);
+                        long sessionStart = 0;
+            long sessionEnd = 0;
+            int sessionSteps = 0;
+            int sessionDayTotal = 0;
+
             for (StepCounter sc : stepsList) {
                 long dayKey = sc.timestamp / Constants.DAY_IN_MS;
                 if (dayKey != currentDayKey) {
+                    if (sessionSteps >= 150 && sessionStart >= start && sessionStart <= end) {
+                        String uid = UUID.nameUUIDFromBytes(("tidepool-steps-" + sessionStart).getBytes()).toString();
+                        activities.add(new EActivity(sessionStart, sessionEnd, uid, sessionSteps, sessionDayTotal));
+                    }
+                    sessionStart = 0;
+                    sessionSteps = 0;
                     currentDayKey = dayKey;
                     runningDayTotal = 0;
                 }
                 if (sc.metric > 0) {
                     runningDayTotal += sc.metric;
+                    if (sessionStart == 0) {
+                        sessionStart = sc.timestamp;
+                        sessionEnd = sc.timestamp + Constants.MINUTE_IN_MS * 5;
+                        sessionSteps = sc.metric;
+                        sessionDayTotal = runningDayTotal;
+                    } else if (sc.timestamp - sessionEnd <= Constants.MINUTE_IN_MS * 15) {
+                        sessionEnd = sc.timestamp + Constants.MINUTE_IN_MS * 5;
+                        sessionSteps += sc.metric;
+                        sessionDayTotal = runningDayTotal;
+                    } else {
+                        if (sessionSteps >= 150 && sessionStart >= start && sessionStart <= end) {
+                            String uid = UUID.nameUUIDFromBytes(("tidepool-steps-" + sessionStart).getBytes()).toString();
+                            activities.add(new EActivity(sessionStart, sessionEnd, uid, sessionSteps, sessionDayTotal));
+                        }
+                        sessionStart = sc.timestamp;
+                        sessionEnd = sc.timestamp + Constants.MINUTE_IN_MS * 5;
+                        sessionSteps = sc.metric;
+                        sessionDayTotal = runningDayTotal;
+                    }
                 }
-                if (sc.timestamp >= start && sc.timestamp <= end && sc.metric >= 150) {
-                    String uid = UUID.nameUUIDFromBytes(("tidepool-steps-" + sc.timestamp).getBytes()).toString();
-                    activities.add(new EActivity(sc.timestamp, uid, sc.metric, runningDayTotal));
-                }
+            }
+            if (sessionSteps >= 150 && sessionStart >= start && sessionStart <= end) {
+                String uid = UUID.nameUUIDFromBytes(("tidepool-steps-" + sessionStart).getBytes()).toString();
+                activities.add(new EActivity(sessionStart, sessionEnd, uid, sessionSteps, sessionDayTotal));
             }
         }
         if (activities.isEmpty()) {
             long markerTs = Math.min(end, JoH.tsl());
             String uid = UUID.nameUUIDFromBytes(("tidepool-steps-zero-" + (markerTs / Constants.DAY_IN_MS)).getBytes()).toString();
-            activities.add(new EActivity(markerTs, uid, 0, StepCounter.getDailyTotal()));
+            activities.add(new EActivity(markerTs, markerTs, uid, 0, StepCounter.getDailyTotal()));
         }
         return activities;
     }
