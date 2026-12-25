@@ -316,7 +316,20 @@ public class UploadChunk implements NamedSliderProcessor {
         throw new RuntimeException("name not matched in interpolate");
     }
 
-    private static int getLatencySliderValue(final int position) {
+        private static int getLatencySliderValue(final int position) {
         return (int) LogSlider.calc(0, 300, 15, MAX_LATENCY_THRESHOLD_MINUTES, position);
     }
+
+    public static class ENote extends BaseElement {
+        @com.google.gson.annotations.Expose
+        public String messagetext;
+
+        public ENote(final long timestamp, final String uuid, final String text) {
+            this.type = "note";
+            this.messagetext = text;
+            populate(timestamp, uuid);
+        }
+    }
+
 }
+
