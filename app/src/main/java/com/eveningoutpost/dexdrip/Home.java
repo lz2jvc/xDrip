@@ -430,6 +430,12 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         this.currentBgValueText = (TextView) findViewById(R.id.currentBgValueRealTime);
         this.bpmButton = (Button) findViewById(R.id.bpmButton);
         this.stepsButton = (Button) findViewById(R.id.walkButton);
+        this.stepsButton.setOnLongClickListener(v -> {
+            Pref.setBoolean("show_pebble_movement_line", !Pref.getBoolean("show_pebble_movement_line", true));
+            staticRefreshBGCharts();
+            WidgetUpdateService.staticRefreshWidgets();
+            return true;
+        });
 
         extraStatusLineText.setText("");
         dexbridgeBattery.setText("");
@@ -2366,10 +2372,97 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         return Home.is_holo;
     }
 
-    public void toggleStepsVisibility(View v) {
-        Pref.setBoolean("show_pebble_movement_line", !Pref.getBoolean("show_pebble_movement_line", true));
-        staticRefreshBGCharts();
-        WidgetUpdateService.staticRefreshWidgets();
+        public void toggleStepsVisibility(View v) {
+        showDailyStepsDialog();
+    }
+
+    private void showDailyStepsDialog() {
+        try {
+            Calendar cal = Calendar.getInstance();
+            cal.set(Calendar.HOUR_OF_DAY, 0);
+            cal.set(Calendar.MINUTE, 0);
+            cal.set(Calendar.SECOND, 0);
+            cal.set(Calendar.MILLISECOND, 0);
+            long dayStart = cal.getTimeInMillis();
+            long now = JoH.tsl();
+
+            int totalSteps = StepCounter.getDailyTotal();
+            long totalMeters = Math.round(totalSteps * 0.75);
+            long totalKcal = Math.round(totalSteps * 0.04);
+
+            StringBuilder sb = new StringBuilder();
+            sb.append(getString(R.string.steps_daily_total_fmt, totalSteps, totalMeters, totalKcal)).append("\n\n");
+
+            List<StepCounter> raw = StepCounter.latestForGraph(5000, dayStart, now);
+            int count = 0;
+            if (raw != null && !raw.isEmpty()) {
+                List<StepCounter> list = StepCounter.deltaListFromMovementList(raw);
+                SimpleDateFormat fmt = new SimpleDateFormat("HH:mm", Locale.getDefault());
+                long sStart = 0, sEnd = 0;
+                int sSteps = 0;
+
+                for (StepCounter sc : list) {
+                    if (sc.metric <= 0) continue;
+                    if (sStart == 0) {
+                        sStart = sc.timestamp;
+                        sEnd = sc.timestamp + MINUTE_IN_MS * 5;
+                        sSteps = sc.metric;
+                    } else if (sc.timestamp - sEnd <= MINUTE_IN_MS * 15) {
+                        sEnd = sc.timestamp + MINUTE_IN_MS * 5;
+                        sSteps += sc.metric;
+                    } else {
+                        if (sSteps >= 100) {
+                            count++;
+                            appendWalkRow(sb, count, fmt, sStart, sEnd, sSteps);
+                        }
+                        sStart = sc.timestamp;
+                        sEnd = sc.timestamp + MINUTE_IN_MS * 5;
+                        sSteps = sc.metric;
+                    }
+                }
+                if (sSteps >= 100) {
+                    count++;
+                    appendWalkRow(sb, count, fmt, sStart, sEnd, sSteps);
+                }
+            }
+
+            if (count == 0) {
+                sb.append(getString(R.string.steps_no_walks_today));
+            }
+
+            android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+            TextView tv = new TextView(this);
+            tv.setText(sb.toString().trim());
+            tv.setTextSize(15);
+            tv.setPadding(48, 32, 48, 24);
+            tv.setTextIsSelectable(true);
+            scroll.addView(tv);
+
+            AlertDialog alert = new AlertDialog.Builder(this)
+                    .setTitle(R.string.steps_dialog_title)
+                    .setView(scroll)
+                    .setCancelable(false)
+                    .setPositiveButton(R.string.steps_close, (d, w) -> d.dismiss())
+                    .create();
+            alert.show();
+        } catch (Exception e) {
+            UserError.Log.e(TAG, "Error showing daily steps dialog: " + e);
+        }
+    }
+
+    private void appendWalkRow(StringBuilder sb, int idx, SimpleDateFormat fmt, long sStart, long sEnd, int steps) {
+        int mins = Math.max(5, (int) Math.round((sEnd - sStart) / 60000.0));
+        double pace = (double) steps / mins;
+        String paceLabel = getString((pace >= 110) ? R.string.steps_pace_fast : ((pace >= 65) ? R.string.steps_pace_moderate : R.string.steps_pace_light));
+        long meters = Math.round(steps * 0.75);
+        long kcal = Math.round(steps * 0.04);
+        sb.append(idx).append(". ")
+          .append(fmt.format(new Date(sStart))).append(" – ").append(fmt.format(new Date(sEnd)))
+          .append(" (").append(mins).append(" ").append(getString(R.string.steps_min_short)).append(")\n")
+          .append("    ").append(steps).append(" ").append(getString(R.string.steps_short)).append(" • ")
+          .append(meters).append(" m • ")
+          .append(kcal).append(" kcal • ")
+          .append(paceLabel).append("\n\n");
     }
 
     public void sourceWizardButtonClick(View v) {
