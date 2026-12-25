@@ -183,17 +183,13 @@ public class UploadChunk implements NamedSliderProcessor {
         }
         return -1;
     }
-            private static void addStepSession(List<BaseElement> list, long sStart, long sEnd, int sSteps, int dayTotal) {
+             private static void addStepSession(List<EActivity> list, long sStart, long sEnd, int sSteps, int dayTotal) {
         String uid = UUID.nameUUIDFromBytes(("tidepool-steps-" + sStart).getBytes()).toString();
         list.add(new EActivity(sStart, sEnd, uid, sSteps, dayTotal));
-        String nUid = UUID.nameUUIDFromBytes(("tidepool-steps-note-" + sStart).getBytes()).toString();
-        int m = Math.max(5, (int) Math.round((sEnd - sStart) / 60000.0));
-        String txt = "Ходене (" + m + " мин): " + sSteps + " крачки • " + Math.round(sSteps * 0.75) + " m • " + Math.round(sSteps * 0.04) + " kcal";
-        list.add(new ENote(sStart, nUid, txt));
     }
 
-    static List<BaseElement> getActivities(final long start, final long end) {
-        final List<BaseElement> activities = new LinkedList<>();
+    static List<EActivity> getActivities(final long start, final long end) {
+        final List<EActivity> activities = new LinkedList<>();
         final List<StepCounter> raw = StepCounter.latestForGraph(5000, start - Constants.DAY_IN_MS, end);
         int daySum = 0;
         long curDay = -1;
@@ -318,17 +314,6 @@ public class UploadChunk implements NamedSliderProcessor {
 
         private static int getLatencySliderValue(final int position) {
         return (int) LogSlider.calc(0, 300, 15, MAX_LATENCY_THRESHOLD_MINUTES, position);
-    }
-
-    public static class ENote extends BaseElement {
-        @com.google.gson.annotations.Expose
-        public String messagetext;
-
-        public ENote(final long timestamp, final String uuid, final String text) {
-            this.type = "note";
-            this.messagetext = text;
-            populate(timestamp, uuid);
-        }
     }
 
 }
