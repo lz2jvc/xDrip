@@ -3945,14 +3945,23 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         message, 15000)
         .setAction(buttonString, mOnClickListener);
 
-        // Disable ALL CAPS on the action button
+        // Disable ALL CAPS and add a clean rounded border to the action button
         Button b = snackbar.getView().findViewById(com.google.android.material.R.id.snackbar_action);
-        if (b != null) b.setAllCaps(false);
+        if (b != null) {
+            b.setAllCaps(false);
+            android.graphics.drawable.GradientDrawable border = new android.graphics.drawable.GradientDrawable();
+            border.setCornerRadius(16f);
+            border.setStroke(2, b.getCurrentTextColor());
+            border.setColor(Color.parseColor("#1AFFFFFF"));
+            b.setBackground(border);
+            b.setPadding(24, 10, 24, 10);
+        }
 
-        // Maximum number of lines to wrap into
+             // Maximum number of lines to wrap into
         TextView t = snackbar.getView().findViewById(com.google.android.material.R.id.snackbar_text);
         if (t != null) t.setMaxLines(5);
 
+        snackbar.getView().setOnClickListener(v -> snackbar.dismiss());
         snackbar.show();
     }
 
