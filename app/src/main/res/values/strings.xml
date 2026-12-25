@@ -2313,5 +2313,15 @@
     <string name="delete_insulin_only">Delete insulin only</string>
     <string name="delete_entire_treatment">Delete entire treatment</string>
     <string name="share_app">Share xDrip 2 with a friend</string>
+    <string name="steps_walk_label">Walk</string>
+    <string name="steps_min_short">min</string>
+    <string name="steps_short">steps</string>
+    <string name="steps_dialog_title">Activity &amp; Steps Today</string>
+    <string name="steps_daily_total_fmt">Daily total: %1$d steps • %2$d m • %3$d kcal</string>
+    <string name="steps_no_walks_today">No walks over 100 steps recorded today.</string>
+    <string name="steps_pace_fast">Fast</string>
+    <string name="steps_pace_moderate">Moderate</string>
+    <string name="steps_pace_light">Light</string>
+    <string name="steps_close">Close</string>
 
 </resources>
