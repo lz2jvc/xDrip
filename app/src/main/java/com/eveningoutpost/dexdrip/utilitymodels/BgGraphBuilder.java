@@ -554,11 +554,13 @@ public class BgGraphBuilder {
                             Log.d(TAG, "Delta-Line: " + JoH.dateTimeText(pm.timestamp) + " time delta: " + time_delta + "  total: " + (pm.metric + accumulator) + " lsize: " + stroke_size + " / " + (int) stroke_size);
                         accumulator = 0;
 
-                        if (this_line.getStrokeWidth() > 0) {
+                         if (this_line.getStrokeWidth() > 0) {
                             stepsLines.add(this_line);
-                            this_line.setHasPoints(false);
+                            this_line.setHasPoints(true);
+                            this_line.setPointRadius(Math.max(4, (int) (stroke_size / 2)));
                             this_line.setHasLines(true);
                         } else {
+                                                   
                             if (d) Log.d(TAG, "Delta skip: " + JoH.dateTimeText(pm.timestamp));
                         }
                         if (d)
@@ -2481,10 +2483,16 @@ public class BgGraphBuilder {
             if (alternate.length() == 0 && pointValue.getLabelAsChars() != null && pointValue.getLabelAsChars().length > 0) {
     alternate = String.valueOf(pointValue.getLabelAsChars());
 }
-            if (alternate.length() > 0) {
-                message = timeFormat.format(time) + "    " + alternate;
+                        String walkInfo = getStepWalkInfoAt(time);
+            String baseMsg = (alternate.length() > 0)
+                    ? (timeFormat.format(time) + "    " + alternate)
+                    : (timeFormat.format(time) + "      " + (Math.round(pointValue.getY() * 10) / 10d) + " " + unit() + filtered);
+            if (walkInfo != null && alternate.startsWith("Ходене")) {
+                message = walkInfo;
+            } else if (walkInfo != null) {
+                message = baseMsg + "\n" + walkInfo;
             } else {
-                message = timeFormat.format(time) + "      " + (Math.round(pointValue.getY() * 10) / 10d) + " " + unit() + filtered;
+                message = baseMsg;
             }
             final String fuuid = uuid;
             switch (type) {
@@ -2517,6 +2525,57 @@ public class BgGraphBuilder {
         @Override
         public void onValueDeselected() {
             // do nothing
+        }
+    }
+    public static String getStepWalkInfoAt(long targetTs) {
+        try {
+            long dayStart = targetTs - Constants.DAY_IN_MS;
+            List<StepCounter> raw = StepCounter.latestForGraph(5000, dayStart, targetTs + Constants.MINUTE_IN_MS * 20);
+            if (raw == null || raw.isEmpty()) return null;
+            List<StepCounter> list = StepCounter.deltaListFromMovementList(raw);
+            long sStart = 0, sEnd = 0;
+            int sSteps = 0, cumSteps = 0;
+            long cumEnd = 0;
+            boolean found = false;
+
+            for (StepCounter sc : list) {
+                if (sc.metric <= 0) continue;
+                if (sStart == 0) {
+                    sStart = sc.timestamp;
+                    sEnd = sc.timestamp + Constants.MINUTE_IN_MS * 5;
+                    sSteps = sc.metric;
+                } else if (sc.timestamp - sEnd <= Constants.MINUTE_IN_MS * 15) {
+                    sEnd = sc.timestamp + Constants.MINUTE_IN_MS * 5;
+                    sSteps += sc.metric;
+                } else {
+                    if (sSteps >= 100 && targetTs >= sStart - Constants.MINUTE_IN_MS * 5 && targetTs <= sEnd + Constants.MINUTE_IN_MS * 5) {
+                        found = true;
+                        break;
+                    }
+                    sStart = sc.timestamp;
+                    sEnd = sc.timestamp + Constants.MINUTE_IN_MS * 5;
+                    sSteps = sc.metric;
+                }
+                if (targetTs >= sStart - Constants.MINUTE_IN_MS * 5) {
+                    if (sc.timestamp <= targetTs + Constants.MINUTE_IN_MS * 5) {
+                        cumSteps = sSteps;
+                        cumEnd = Math.max(sStart + Constants.MINUTE_IN_MS * 5, Math.min(sEnd, targetTs));
+                    }
+                }
+            }
+            if (!found && sSteps >= 100 && targetTs >= sStart - Constants.MINUTE_IN_MS * 5 && targetTs <= sEnd + Constants.MINUTE_IN_MS * 5) {
+                found = true;
+            }
+            if (!found || cumSteps <= 0) return null;
+
+            SimpleDateFormat fmt = new SimpleDateFormat("HH:mm", Locale.getDefault());
+            int mins = Math.max(5, (int) Math.round((cumEnd - sStart) / 60000.0));
+            long meters = Math.round(cumSteps * 0.75);
+            long kcal = Math.round(cumSteps * 0.04);
+            return "Ходене " + fmt.format(new Date(sStart)) + "–" + fmt.format(new Date(cumEnd))
+                    + " (" + mins + " мин) • +" + cumSteps + " кр. • " + meters + " m • " + kcal + " kcal";
+        } catch (Exception e) {
+            return null;
         }
     }
 
