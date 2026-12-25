@@ -31,7 +31,7 @@ public class EActivity extends BaseElement {
 
         int mins = Math.max(5, (int) Math.round((endTs - startTs) / 60000.0));
         double pace = (double) steps / mins;
-        this.reportedIntensity = (pace >= 110) ? "high" : ((pace >= 65) ? "moderate" : "low");
+        this.reportedIntensity = (pace >= 110) ? "high" : ((pace >= 65) ? "medium" : "low");
 
         this.duration = new HashMap<>();
         this.duration.put("units", "minutes");
