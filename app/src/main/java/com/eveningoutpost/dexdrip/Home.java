@@ -3939,11 +3939,11 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
 
     public static void snackBar(int buttonString, String message, View.OnClickListener mOnClickListener, Activity activity) {
 
-        // Store Snackbar in a variable
+         // Store Snackbar in a variable
         Snackbar snackbar = Snackbar.make(
-                        activity.findViewById(android.R.id.content),
-                        message, Snackbar.LENGTH_LONG)
-                .setAction(buttonString, mOnClickListener);
+        activity.findViewById(android.R.id.content),
+        message, 15000)
+        .setAction(buttonString, mOnClickListener);
 
         // Disable ALL CAPS on the action button
         Button b = snackbar.getView().findViewById(com.google.android.material.R.id.snackbar_action);
