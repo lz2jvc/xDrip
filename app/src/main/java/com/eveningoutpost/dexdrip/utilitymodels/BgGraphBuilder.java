@@ -1849,8 +1849,22 @@ public class BgGraphBuilder {
                                     yPosition = (float) activityheight;
                                     yPosition = clampNonGlucoseY(yPosition + windowBottomOffset);
                                     PointValue av = new HPointValue((double) fuzzed_timestamp, yPosition);
-                                    String rapidName = (InsulinManager.getProfile(0) != null) ? InsulinManager.getProfile(0).getName() : "";
-                                    av.setLabel(String.format("%.2f u/h %s", iob.jActivity, rapidName).trim());
+                                    String rapidName = (InsulinManager.getBolusProfile() != null) ? InsulinManager.getBolusProfile().getName() : "";
+                                    String basalName = (InsulinManager.getBasalProfile() != null) ? InsulinManager.getBasalProfile().getName() : "";
+                                    boolean hasRapid = iob.rapidActivity >= 0.01;
+                                    boolean hasBasal = iob.basalActivity >= 0.01 && !basalName.isEmpty();
+
+                                    if (hasRapid && hasBasal) {
+                                        av.setLabel(String.format("%.2f u/h %s\n              %.2f u/h %s",
+                                                iob.rapidActivity, rapidName, iob.basalActivity, basalName).trim());
+                                    } else if (hasRapid) {
+                                        av.setLabel(String.format("%.2f u/h %s", iob.rapidActivity, rapidName).trim());
+                                    } else if (hasBasal) {
+                                        av.setLabel(String.format("%.2f u/h %s", iob.basalActivity, basalName).trim());
+                                    } else {
+                                        av.setLabel(String.format("%.2f u/h %s", iob.jActivity, rapidName).trim());
+                                    }
+
                                     activityValues.add(av);
                                 }
 
