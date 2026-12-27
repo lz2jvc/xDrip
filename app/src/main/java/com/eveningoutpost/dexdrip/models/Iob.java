@@ -11,6 +11,6 @@ public class Iob {
     public double rawCarbImpact = 0;
     public double jCarbImpact = 0;
     public double jActivity = 0;
+    public double rapidActivity = 0;
+    public double basalActivity = 0;
 }
-
-
