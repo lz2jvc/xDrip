@@ -3958,24 +3958,29 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         }
 
              // Maximum number of lines to wrap into
-        TextView t = snackbar.getView().findViewById(com.google.android.material.R.id.snackbar_text);
-if (t != null) {
-    t.setMaxLines(7);
-    t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-    t.setGravity(android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL);
-    if (message != null && message.contains("\n")) {
-        int nlIdx = message.indexOf('\n');
-        String firstLine = message.substring(0, nlIdx);
-        int splitIdx = firstLine.indexOf("    ");
-        if (splitIdx > 0) {
-            String prefix = firstLine.substring(0, splitIdx + 4);
-            int indentPx = Math.round(t.getPaint().measureText(prefix));
-            android.text.SpannableString ss = new android.text.SpannableString(message);
-            ss.setSpan(new android.text.style.LeadingMarginSpan.Standard(indentPx, indentPx),
-            nlIdx + 1, message.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            t.setText(ss);
+            TextView t = snackbar.getView().findViewById(com.google.android.material.R.id.snackbar_text);
+        if (t != null) {
+            t.setMaxLines(8);
+            t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+            t.setGravity(android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL);
+            if (message != null && (message.contains("\n") || message.contains("\t"))) {
+                String firstLine = message.contains("\n") ? message.substring(0, message.indexOf('\n')) : message;
+                int splitIdx = firstLine.indexOf("    ");
+                int indentPx = (splitIdx > 0) ? Math.round(t.getPaint().measureText(firstLine.substring(0, splitIdx + 4))) : 0;
+                int tabStopPx = indentPx + Math.round(t.getPaint().measureText("00,00 u/h   "));
+                android.text.SpannableString ss = new android.text.SpannableString(message);
+                int nlIdx = message.indexOf('\n');
+                if (nlIdx >= 0 && indentPx > 0) {
+                    ss.setSpan(new android.text.style.LeadingMarginSpan.Standard(indentPx, indentPx),
+                            nlIdx + 1, message.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                }
+                if (message.contains("\t")) {
+                    ss.setSpan(new android.text.style.TabStopSpan.Standard(tabStopPx),
+                            0, message.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                }
+                t.setText(ss);
+            }
         }
-    }
 }
         
         snackbar.getView().setOnClickListener(v -> snackbar.dismiss());
