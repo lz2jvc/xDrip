@@ -1855,8 +1855,9 @@ public class BgGraphBuilder {
                                     boolean hasBasal = iob.basalActivity >= 0.01 && !basalName.isEmpty();
 
                                     if (hasRapid && hasBasal) {
-                                        av.setLabel(String.format("%.2f u/h %s\n              %.2f u/h %s",
-                                                iob.rapidActivity, rapidName, iob.basalActivity, basalName).trim());
+                                    av.setLabel(String.format("%.2f u/h %s\n%.2f u/h %s",
+                                   iob.rapidActivity, rapidName, iob.basalActivity, basalName).trim());
+                                    }
                                     } else if (hasRapid) {
                                         av.setLabel(String.format("%.2f u/h %s", iob.rapidActivity, rapidName).trim());
                                     } else if (hasBasal) {
