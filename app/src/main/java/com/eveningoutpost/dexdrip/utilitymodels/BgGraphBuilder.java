@@ -1846,18 +1846,18 @@ public class BgGraphBuilder {
                                     float yPosition = (float) height;
                                     yPosition = clampNonGlucoseY(yPosition + windowBottomOffset);
                                     PointValue pv = new HPointValue((double) fuzzed_timestamp, yPosition);
-                                    String iobRapidName = (InsulinManager.getBolusProfile() != null) ? InsulinManager.getBolusProfile().getName() : "";
+                                                                        String iobRapidName = (InsulinManager.getBolusProfile() != null) ? InsulinManager.getBolusProfile().getName() : "";
                                     String iobBasalName = (InsulinManager.getBasalProfile() != null) ? InsulinManager.getBasalProfile().getName() : "";
                                     boolean hasRapidIob = iob.rapidIob >= 0.01;
                                     boolean hasBasalIob = iob.basalIob >= 0.01 && !iobBasalName.isEmpty();
 
                                     if (hasRapidIob && hasBasalIob) {
-                                        pv.setLabel(String.format("%.2f u\t%s\n%.2f u\t%s",
+                                        pv.setLabel(String.format("%.2f u  %s\n%.2f u  %s",
                                                 iob.rapidIob, iobRapidName, iob.basalIob, iobBasalName).trim());
                                     } else if (hasRapidIob) {
-                                        pv.setLabel(String.format("%.2f u\t%s", iob.rapidIob, iobRapidName).trim());
+                                        pv.setLabel(String.format("%.2f u  %s", iob.rapidIob, iobRapidName).trim());
                                     } else if (hasBasalIob) {
-                                        pv.setLabel(String.format("%.2f u\t%s", iob.basalIob, iobBasalName).trim());
+                                        pv.setLabel(String.format("%.2f u  %s", iob.basalIob, iobBasalName).trim());
                                     } else {
                                         pv.setLabel(String.format("%.2f u", iob.iob));
                                     }
@@ -1874,16 +1874,15 @@ public class BgGraphBuilder {
                                     boolean hasBasal = iob.basalActivity >= 0.01 && !basalName.isEmpty();
 
                                     if (hasRapid && hasBasal) {
-                                        av.setLabel(String.format("%.2f u/h\t%s\n%.2f u/h\t%s",
+                                        av.setLabel(String.format("%.2f u/h  %s\n%.2f u/h  %s",
                                                 iob.rapidActivity, rapidName, iob.basalActivity, basalName).trim());
                                     } else if (hasRapid) {
-                                        av.setLabel(String.format("%.2f u/h\t%s", iob.rapidActivity, rapidName).trim());
+                                        av.setLabel(String.format("%.2f u/h  %s", iob.rapidActivity, rapidName).trim());
                                     } else if (hasBasal) {
-                                        av.setLabel(String.format("%.2f u/h\t%s", iob.basalActivity, basalName).trim());
+                                        av.setLabel(String.format("%.2f u/h  %s", iob.basalActivity, basalName).trim());
                                     } else {
-                                        av.setLabel(String.format("%.2f u/h\t%s", iob.jActivity, rapidName).trim());
+                                        av.setLabel(String.format("%.2f u/h  %s", iob.jActivity, rapidName).trim());
                                     }
-
                                     activityValues.add(av);
                                 }
 
@@ -2528,17 +2527,25 @@ public class BgGraphBuilder {
                 bgCurves.add(inRangeValues);
                 bgCurves.add(highValues);
                 bgCurves.add(lowValues);
+                PointValue closestBg = null;
+                double bestBgDist = Double.MAX_VALUE;
                 for (List<PointValue> curve : bgCurves) {
                     for (PointValue pt : curve) {
-                        if (Math.abs(pt.getX() - tapX) <= 12.0 && Math.abs(pt.getY() - tapY) <= yTolerance) {
-                            String bgLbl = (Math.round(pt.getY() * 10) / 10d) + " " + unit();
-                            if (!combinedLabels.contains(bgLbl)) {
-                                combinedLabels.add(bgLbl);
+                        double dx = Math.abs(pt.getX() - tapX);
+                        double dy = Math.abs(pt.getY() - tapY);
+                        if (dx <= 12.0 && dy <= yTolerance) {
+                            double dist = dx + (dy / bgScale());
+                            if (dist < bestBgDist) {
+                                bestBgDist = dist;
+                                closestBg = pt;
                             }
-                            break;
                         }
                     }
                 }
+                if (closestBg != null) {
+                    combinedLabels.add((Math.round(closestBg.getY() * 10) / 10d) + " " + unit());
+                }
+
                 List<List<PointValue>> allCurves = new ArrayList<>();
                 allCurves.add(polyBgValues);
                 allCurves.add(predictedBgValues);
