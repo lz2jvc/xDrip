@@ -2543,7 +2543,7 @@ public class BgGraphBuilder {
                         } else if (idx + 1 < curve.size()) {
                             PointValue nextPt = curve.get(idx + 1);
                             double x1 = pt.getX(), x2 = nextPt.getX();
-                            if (x2 > x1 && (x2 - x1) <= 45.0 && tapX >= x1 && tapX <= x2) {
+                            if (x2 > x1 && (x2 - x1) <= 35.0 && tapX >= x1 && tapX <= x2) {
                                 double interpY = pt.getY() + (nextPt.getY() - pt.getY()) * ((tapX - x1) / (x2 - x1));
                                 double interpDy = Math.abs(interpY - tapY);
                                 if (interpDy <= yTolerance) {
