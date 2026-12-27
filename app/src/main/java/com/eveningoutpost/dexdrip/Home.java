@@ -3971,8 +3971,8 @@ if (t != null) {
             String prefix = firstLine.substring(0, splitIdx + 4);
             int indentPx = Math.round(t.getPaint().measureText(prefix));
             android.text.SpannableString ss = new android.text.SpannableString(message);
-            ss.setSpan(new android.text.style.LeadingMarginSpan.Standard(0, indentPx),
-                    0, message.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            ss.setSpan(new android.text.style.LeadingMarginSpan.Standard(indentPx, indentPx),
+            nlIdx + 1, message.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             t.setText(ss);
         }
     }
