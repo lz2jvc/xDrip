@@ -2506,7 +2506,7 @@ public class BgGraphBuilder {
                 if (type == 0 && pveNoteIsEmpty(pointValue)) {
                 List<String> combinedLabels = new ArrayList<>();
                 double tapX = pointValue.getX();
-                float tapY = pointValue.getY();
+                double tapY = pointValue.getY();
                 float yTolerance = (float) (1.5 * bgScale());
                 List<List<PointValue>> allCurves = new ArrayList<>();
                 allCurves.add(polyBgValues);
