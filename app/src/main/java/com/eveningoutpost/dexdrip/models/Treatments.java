@@ -1078,24 +1078,41 @@ public class Treatments extends Model {
         );
     }
 
-       private static Iob calcTreatment(final Treatments treatment, final long time, final boolean useBasal) {
+           private static Iob calcTreatment(final Treatments treatment, final long time, final boolean useBasal) {
         final Iob response = new Iob();
         Pair<Double, Double> result;
         if (MultipleInsulins.isEnabled()) {
             result = calculateIobActivityFromTreatmentAtTime(treatment, time, useBasal);
             response.iob = result.first;
             response.jActivity = result.second;
+            if (treatment.insulin > 0) {
+                List<InsulinInjection> list = treatment.getInsulinInjections();
+                if (list == null || list.isEmpty()) {
+                    list = convertLegacyDoseToBolusInjectionList(treatment.insulin);
+                }
+                for (final InsulinInjection inj : list) {
+                    if (inj.getUnits() > 0) {
+                        double act = inj.getUnits() * abs(inj.getProfile().calculateActivity((time - treatment.timestamp) / MINUTE_IN_MS));
+                        if (act < 0) act = 0;
+                        if (inj.isBasal()) {
+                            if (useBasal) response.basalActivity += act;
+                        } else {
+                            response.rapidActivity += act;
+                        }
+                    }
+                }
+            }
         } else if (ExponentialInsulin.useExponentialModel()) {
             result = calculateOrefIobActivityFromTreatmentAtTime(treatment, time);
             response.iob = result.first;
             response.jActivity = result.second;
+            response.rapidActivity = result.second;
         } else {
             result = calculateLegacyIobActivityFromTreatmentAtTime(treatment, time);
             response.iob = result.first;
         }
         return response;
     }
-
 
     // requires stepms granularity which we should already have
     private static double timesliceIactivityAtTime(Map<Long, Iob> timeslices, long thistime) {
@@ -1121,17 +1138,18 @@ public class Treatments extends Model {
         timeslices.put(thistime, tempiob);
     }
 
-    private static void timesliceInsulinWriter(Map<Long, Iob> timeslices, Iob thisiob, long thistime) {
+        private static void timesliceInsulinWriter(Map<Long, Iob> timeslices, Iob thisiob, long thistime) {
         if (thisiob.iob > 0) {
             if (timeslices.containsKey(thistime)) {
                 Iob tempiob = timeslices.get(thistime);
                 tempiob.iob += thisiob.iob;
                 tempiob.jActivity += thisiob.jActivity;
+                tempiob.rapidActivity += thisiob.rapidActivity;
+                tempiob.basalActivity += thisiob.basalActivity;
                 timeslices.put(thistime, tempiob);
             } else {
                 thisiob.timestamp = (long) thistime;
-                //   thisiob.date = new Date((long)thistime);
-                timeslices.put(thistime, thisiob); // first entry at timeslice so put the record in as is
+                timeslices.put(thistime, thisiob);
             }
         }
     }
@@ -1188,8 +1206,10 @@ tendtime = mytime + maxDurationMs;
                 do {
 
                     calcreply = calcTreatment(thisTreatment, mytime, useBasal);
-                    calcreply.jActivity *= step_minutes;    // has to be multiplied because derivation function of IOB calculates a step_minutes lower activity as the "old" logic
-                    calcreply.jActivity *= Profile.getSensitivity(mytime);
+                    final double mult = step_minutes * Profile.getSensitivity(mytime);
+                    calcreply.jActivity *= mult;
+                    calcreply.rapidActivity *= mult;
+                    calcreply.basalActivity *= mult;
 
                     if (mytime >= startTime) {
                         timesliceInsulinWriter(timeslices, calcreply, mytime);
