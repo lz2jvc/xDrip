@@ -6,6 +6,8 @@ package com.eveningoutpost.dexdrip.models;
 public class Iob {
     public long timestamp;
     public double iob = 0;
+    public double rapidIob = 0;
+    public double basalIob = 0;
     public CobCalc cobCalc;
     public double cob = 0;
     public double rawCarbImpact = 0;
