@@ -1078,7 +1078,7 @@ public class Treatments extends Model {
         );
     }
 
-           private static Iob calcTreatment(final Treatments treatment, final long time, final boolean useBasal) {
+        private static Iob calcTreatment(final Treatments treatment, final long time, final boolean useBasal) {
         final Iob response = new Iob();
         Pair<Double, Double> result;
         if (MultipleInsulins.isEnabled()) {
@@ -1092,11 +1092,18 @@ public class Treatments extends Model {
                 }
                 for (final InsulinInjection inj : list) {
                     if (inj.getUnits() > 0) {
-                        double act = inj.getUnits() * abs(inj.getProfile().calculateActivity((time - treatment.timestamp) / MINUTE_IN_MS));
+                        double mins = (time - treatment.timestamp) / MINUTE_IN_MS;
+                        double uIob = inj.getUnits() * inj.getProfile().calculateIob(mins);
+                        if (uIob < 0) uIob = 0;
+                        double act = inj.getUnits() * abs(inj.getProfile().calculateActivity(mins));
                         if (act < 0) act = 0;
                         if (inj.isBasal()) {
-                            if (useBasal) response.basalActivity += act;
+                            if (useBasal) {
+                                response.basalIob += uIob;
+                                response.basalActivity += act;
+                            }
                         } else {
+                            response.rapidIob += uIob;
                             response.rapidActivity += act;
                         }
                     }
@@ -1105,15 +1112,17 @@ public class Treatments extends Model {
         } else if (ExponentialInsulin.useExponentialModel()) {
             result = calculateOrefIobActivityFromTreatmentAtTime(treatment, time);
             response.iob = result.first;
+            response.rapidIob = result.first;
             response.jActivity = result.second;
             response.rapidActivity = result.second;
         } else {
             result = calculateLegacyIobActivityFromTreatmentAtTime(treatment, time);
             response.iob = result.first;
+            response.rapidIob = result.first;
         }
         return response;
     }
-
+    
     // requires stepms granularity which we should already have
     private static double timesliceIactivityAtTime(Map<Long, Iob> timeslices, long thistime) {
         if (timeslices.containsKey(thistime)) {
@@ -1138,11 +1147,13 @@ public class Treatments extends Model {
         timeslices.put(thistime, tempiob);
     }
 
-        private static void timesliceInsulinWriter(Map<Long, Iob> timeslices, Iob thisiob, long thistime) {
+           private static void timesliceInsulinWriter(Map<Long, Iob> timeslices, Iob thisiob, long thistime) {
         if (thisiob.iob > 0) {
             if (timeslices.containsKey(thistime)) {
                 Iob tempiob = timeslices.get(thistime);
                 tempiob.iob += thisiob.iob;
+                tempiob.rapidIob += thisiob.rapidIob;
+                tempiob.basalIob += thisiob.basalIob;
                 tempiob.jActivity += thisiob.jActivity;
                 tempiob.rapidActivity += thisiob.rapidActivity;
                 tempiob.basalActivity += thisiob.basalActivity;
@@ -1152,7 +1163,7 @@ public class Treatments extends Model {
                 timeslices.put(thistime, thisiob);
             }
         }
-    }
+    } 
 
     // NEW NEW NEW
     public static List<Iob> ioBForGraph_new(long startTime) {
