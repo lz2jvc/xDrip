@@ -1093,7 +1093,7 @@ public class Treatments extends Model {
                 for (final InsulinInjection inj : list) {
                     if (inj.getUnits() > 0) {
                         double mins = (time - treatment.timestamp) / MINUTE_IN_MS;
-                        double uIob = inj.getUnits() * inj.getProfile().calculateIob(mins);
+                        double uIob = inj.getUnits() * inj.getProfile().calculateIOB(mins);
                         if (uIob < 0) uIob = 0;
                         double act = inj.getUnits() * abs(inj.getProfile().calculateActivity(mins));
                         if (act < 0) act = 0;
