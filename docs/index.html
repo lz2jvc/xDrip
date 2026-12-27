@@ -101,6 +101,22 @@
       color: var(--muted);
     }
     footer a { color: var(--accent); text-decoration: none; }
+    .doc-btn {
+  display: inline-block;
+  background: var(--card);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 9px 20px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.2s, color 0.2s;
+}
+.doc-btn:hover {
+  border-color: var(--muted);
+  color: var(--text);
+}
   </style>
 </head>
 <body>
@@ -119,6 +135,9 @@
       </a>
       <div class="version-info" id="versionInfo">Зареждане на последната версия...</div>
     </section>
+<div style="text-align: center; margin: 24px 0 20px 0;">
+  <a class="doc-btn" href="https://github.com/lz2jvc/xDrip/wiki" target="_blank" rel="noopener" data-bg="Документация" data-en="Documentation">Документация</a>
+</div>
 
     <div class="card">
       <h2 data-bg="Уникални функции в xDrip 2" data-en="Exclusive Features in xDrip 2">Уникални функции в xDrip 2</h2>
