@@ -1894,12 +1894,13 @@ public class BgGraphBuilder {
                                             polyPredict = poly.predict(iob.timestamp);
                                             if (d)
                                                 Log.d(TAG, "Poly predict: " + JoH.qs(polyPredict) + " @ " + JoH.dateTimeText(iob.timestamp));
-                                            if (show_moment_working_line) {
-                                                if (((polyPredict < highMark) || (polyPredict < initial_predicted_bg)) && (polyPredict > 0)) {
-                                                    PointValue zv = new HPointValue((double) fuzzed_timestamp, (float) polyPredict);
-                                                    polyBgValues.add(zv);
-                                                }
-                                            }
+                                           if (show_moment_working_line) {
+                                           if (((polyPredict < highMark) || (polyPredict < initial_predicted_bg)) && (polyPredict > 0)) {
+                                              PointValue zv = new HPointValue((double) fuzzed_timestamp, (float) polyPredict);
+                                              zv.setLabel((Math.round(polyPredict * 10) / 10d) + " " + unit() + " " + xdrip.gs(R.string.tooltip_trend_suffix));
+                                              polyBgValues.add(zv);
+                                             }
+                                           }
                                         } catch (Exception e) {
                                             Log.e(TAG, "Got exception with poly predict: " + e.toString());
                                         }
@@ -2515,7 +2516,7 @@ public class BgGraphBuilder {
                 allCurves.add(activityValues);
                 for (List<PointValue> curve : allCurves) {
                     for (PointValue pt : curve) {
-                        if (Math.abs(pt.getX() - tapX) <= 6.0 && Math.abs(pt.getY() - tapY) <= yTolerance) {
+                        if (Math.abs(pt.getX() - tapX) <= 12.0 && Math.abs(pt.getY() - tapY) <= yTolerance) {
                             if (pt.getLabelAsChars() != null && pt.getLabelAsChars().length > 0) {
                                 String lbl = String.valueOf(pt.getLabelAsChars());
                                 if (!combinedLabels.contains(lbl)) {
