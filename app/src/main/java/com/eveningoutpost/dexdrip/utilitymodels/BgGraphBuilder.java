@@ -2503,17 +2503,16 @@ public class BgGraphBuilder {
                         if (alternate.length() == 0 && pointValue.getLabelAsChars() != null && pointValue.getLabelAsChars().length > 0) {
                 alternate = String.valueOf(pointValue.getLabelAsChars());
             }
-            if (type == 0 && pveNoteIsEmpty(pointValue)) {
+                if (type == 0 && pveNoteIsEmpty(pointValue)) {
                 List<String> combinedLabels = new ArrayList<>();
-                if (alternate.length() > 0) combinedLabels.add(alternate);
                 double tapX = pointValue.getX();
                 float tapY = pointValue.getY();
                 float yTolerance = (float) (1.5 * bgScale());
                 List<List<PointValue>> allCurves = new ArrayList<>();
-                allCurves.add(activityValues);
-                allCurves.add(cobValues);
-                allCurves.add(predictedBgValues);
                 allCurves.add(polyBgValues);
+                allCurves.add(predictedBgValues);
+                allCurves.add(cobValues);
+                allCurves.add(activityValues);
                 for (List<PointValue> curve : allCurves) {
                     for (PointValue pt : curve) {
                         if (Math.abs(pt.getX() - tapX) <= 6.0 && Math.abs(pt.getY() - tapY) <= yTolerance) {
