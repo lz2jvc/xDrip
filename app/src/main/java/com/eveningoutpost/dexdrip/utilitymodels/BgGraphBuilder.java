@@ -1852,12 +1852,12 @@ public class BgGraphBuilder {
                                     boolean hasBasalIob = iob.basalIob >= 0.01 && !iobBasalName.isEmpty();
 
                                     if (hasRapidIob && hasBasalIob) {
-                                        pv.setLabel(String.format("%.2f u %s\n%.2f u %s",
+                                        pv.setLabel(String.format("%.2f u\t%s\n%.2f u\t%s",
                                                 iob.rapidIob, iobRapidName, iob.basalIob, iobBasalName).trim());
                                     } else if (hasRapidIob) {
-                                        pv.setLabel(String.format("%.2f u %s", iob.rapidIob, iobRapidName).trim());
+                                        pv.setLabel(String.format("%.2f u\t%s", iob.rapidIob, iobRapidName).trim());
                                     } else if (hasBasalIob) {
-                                        pv.setLabel(String.format("%.2f u %s", iob.basalIob, iobBasalName).trim());
+                                        pv.setLabel(String.format("%.2f u\t%s", iob.basalIob, iobBasalName).trim());
                                     } else {
                                         pv.setLabel(String.format("%.2f u", iob.iob));
                                     }
@@ -1874,14 +1874,14 @@ public class BgGraphBuilder {
                                     boolean hasBasal = iob.basalActivity >= 0.01 && !basalName.isEmpty();
 
                                     if (hasRapid && hasBasal) {
-                                    av.setLabel(String.format("%.2f u/h %s\n%.2f u/h %s",
-                                   iob.rapidActivity, rapidName, iob.basalActivity, basalName).trim());
+                                        av.setLabel(String.format("%.2f u/h\t%s\n%.2f u/h\t%s",
+                                                iob.rapidActivity, rapidName, iob.basalActivity, basalName).trim());
                                     } else if (hasRapid) {
-                                        av.setLabel(String.format("%.2f u/h %s", iob.rapidActivity, rapidName).trim());
+                                        av.setLabel(String.format("%.2f u/h\t%s", iob.rapidActivity, rapidName).trim());
                                     } else if (hasBasal) {
-                                        av.setLabel(String.format("%.2f u/h %s", iob.basalActivity, basalName).trim());
+                                        av.setLabel(String.format("%.2f u/h\t%s", iob.basalActivity, basalName).trim());
                                     } else {
-                                        av.setLabel(String.format("%.2f u/h %s", iob.jActivity, rapidName).trim());
+                                        av.setLabel(String.format("%.2f u/h\t%s", iob.jActivity, rapidName).trim());
                                     }
 
                                     activityValues.add(av);
@@ -2519,15 +2519,31 @@ public class BgGraphBuilder {
                         if (alternate.length() == 0 && pointValue.getLabelAsChars() != null && pointValue.getLabelAsChars().length > 0) {
                 alternate = String.valueOf(pointValue.getLabelAsChars());
             }
-                if (type == 0 && pveNoteIsEmpty(pointValue)) {
+                            if (type == 0 && pveNoteIsEmpty(pointValue)) {
                 List<String> combinedLabels = new ArrayList<>();
                 double tapX = pointValue.getX();
                 double tapY = pointValue.getY();
                 float yTolerance = (float) (1.5 * bgScale());
+                List<List<PointValue>> bgCurves = new ArrayList<>();
+                bgCurves.add(inRangeValues);
+                bgCurves.add(highValues);
+                bgCurves.add(lowValues);
+                for (List<PointValue> curve : bgCurves) {
+                    for (PointValue pt : curve) {
+                        if (Math.abs(pt.getX() - tapX) <= 12.0 && Math.abs(pt.getY() - tapY) <= yTolerance) {
+                            String bgLbl = (Math.round(pt.getY() * 10) / 10d) + " " + unit();
+                            if (!combinedLabels.contains(bgLbl)) {
+                                combinedLabels.add(bgLbl);
+                            }
+                            break;
+                        }
+                    }
+                }
                 List<List<PointValue>> allCurves = new ArrayList<>();
                 allCurves.add(polyBgValues);
                 allCurves.add(predictedBgValues);
                 allCurves.add(cobValues);
+                allCurves.add(iobValues);
                 allCurves.add(activityValues);
                 for (List<PointValue> curve : allCurves) {
                     for (PointValue pt : curve) {
