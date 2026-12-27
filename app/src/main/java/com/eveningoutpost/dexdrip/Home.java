@@ -3981,7 +3981,6 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                 t.setText(ss);
             }
         }
-}
         
         snackbar.getView().setOnClickListener(v -> snackbar.dismiss());
         snackbar.show();
