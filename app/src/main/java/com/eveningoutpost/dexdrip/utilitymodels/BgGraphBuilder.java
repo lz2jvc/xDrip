@@ -2522,7 +2522,7 @@ public class BgGraphBuilder {
                 List<String> combinedLabels = new ArrayList<>();
                 double tapX = pointValue.getX();
                 double tapY = pointValue.getY();
-                float yTolerance = (float) (0.35 * bgScale());
+                float yTolerance = (float) (0.12 * bgScale());
                 List<List<PointValue>> bgCurves = new ArrayList<>();
                 bgCurves.add(inRangeValues);
                 bgCurves.add(highValues);
@@ -2533,7 +2533,7 @@ public class BgGraphBuilder {
                     for (PointValue pt : curve) {
                         double dx = Math.abs(pt.getX() - tapX);
                         double dy = Math.abs(pt.getY() - tapY);
-                        if (dx <= 7.0 && dy <= yTolerance) {
+                        if (dx <= 5.0 && dy <= yTolerance) {
                             double dist = dx + (dy / bgScale());
                             if (dist < bestBgDist) {
                                 bestBgDist = dist;
@@ -2554,7 +2554,7 @@ public class BgGraphBuilder {
                 allCurves.add(activityValues);
                 for (List<PointValue> curve : allCurves) {
                     for (PointValue pt : curve) {
-                        if (Math.abs(pt.getX() - tapX) <= 7.0 && Math.abs(pt.getY() - tapY) <= yTolerance) {
+                        if (Math.abs(pt.getX() - tapX) <= 5.0 && Math.abs(pt.getY() - tapY) <= yTolerance) {
                             if (pt.getLabelAsChars() != null && pt.getLabelAsChars().length > 0) {
                                 String lbl = String.valueOf(pt.getLabelAsChars());
                                 if (!combinedLabels.contains(lbl)) {
