@@ -2522,7 +2522,7 @@ public class BgGraphBuilder {
                 List<String> combinedLabels = new ArrayList<>();
                 double tapX = pointValue.getX();
                 double tapY = pointValue.getY();
-                float yTolerance = (float) (0.12 * bgScale());
+                                float yTolerance = (float) (0.15 * bgScale());
                 List<List<PointValue>> bgCurves = new ArrayList<>();
                 bgCurves.add(inRangeValues);
                 bgCurves.add(highValues);
@@ -2530,14 +2530,30 @@ public class BgGraphBuilder {
                 PointValue closestBg = null;
                 double bestBgDist = Double.MAX_VALUE;
                 for (List<PointValue> curve : bgCurves) {
-                    for (PointValue pt : curve) {
+                    for (int idx = 0; idx < curve.size(); idx++) {
+                        PointValue pt = curve.get(idx);
                         double dx = Math.abs(pt.getX() - tapX);
                         double dy = Math.abs(pt.getY() - tapY);
-                        if (dx <= 5.0 && dy <= yTolerance) {
+                        if (dx <= 6.0 && dy <= yTolerance) {
                             double dist = dx + (dy / bgScale());
                             if (dist < bestBgDist) {
                                 bestBgDist = dist;
                                 closestBg = pt;
+                            }
+                        } else if (idx + 1 < curve.size()) {
+                            PointValue nextPt = curve.get(idx + 1);
+                            double x1 = pt.getX(), x2 = nextPt.getX();
+                            if (x2 > x1 && (x2 - x1) <= 15.0 && tapX >= x1 && tapX <= x2) {
+                                double interpY = pt.getY() + (nextPt.getY() - pt.getY()) * ((tapX - x1) / (x2 - x1));
+                                double interpDy = Math.abs(interpY - tapY);
+                                if (interpDy <= yTolerance) {
+                                    PointValue nearest = (Math.abs(x2 - tapX) < Math.abs(tapX - x1)) ? nextPt : pt;
+                                    double dist = Math.abs(nearest.getX() - tapX) + (interpDy / bgScale());
+                                    if (dist < bestBgDist) {
+                                        bestBgDist = dist;
+                                        closestBg = nearest;
+                                    }
+                                }
                             }
                         }
                     }
@@ -2553,8 +2569,21 @@ public class BgGraphBuilder {
                 allCurves.add(iobValues);
                 allCurves.add(activityValues);
                 for (List<PointValue> curve : allCurves) {
-                    for (PointValue pt : curve) {
-                        if (Math.abs(pt.getX() - tapX) <= 5.0 && Math.abs(pt.getY() - tapY) <= yTolerance) {
+                    for (int idx = 0; idx < curve.size(); idx++) {
+                        PointValue pt = curve.get(idx);
+                        boolean matched = Math.abs(pt.getX() - tapX) <= 6.0 && Math.abs(pt.getY() - tapY) <= yTolerance;
+                        if (!matched && curve == iobValues && idx + 1 < curve.size()) {
+                            PointValue nextPt = curve.get(idx + 1);
+                            double x1 = pt.getX(), x2 = nextPt.getX();
+                            if (x2 > x1 && (x2 - x1) <= 15.0 && tapX >= x1 && tapX <= x2) {
+                                double interpY = pt.getY() + (nextPt.getY() - pt.getY()) * ((tapX - x1) / (x2 - x1));
+                                if (Math.abs(interpY - tapY) <= yTolerance) {
+                                    matched = true;
+                                    if (Math.abs(x2 - tapX) < Math.abs(tapX - x1)) pt = nextPt;
+                                }
+                            }
+                        }
+                        if (matched) {
                             if (pt.getLabelAsChars() != null && pt.getLabelAsChars().length > 0) {
                                 String lbl = String.valueOf(pt.getLabelAsChars());
                                 if (!combinedLabels.contains(lbl)) {
@@ -2565,6 +2594,7 @@ public class BgGraphBuilder {
                         }
                     }
                 }
+                                
                 if (combinedLabels.size() > 1) {
                     StringBuilder sb = new StringBuilder();
                     for (int k = 0; k < combinedLabels.size(); k++) {
