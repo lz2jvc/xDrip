@@ -1588,13 +1588,17 @@ public class BgGraphBuilder {
 //                                plow_timestamp = plow_timestamp - FUZZER;
                                 plow_timestamp = plow_timestamp - (1000 * 30 * 5); // TODO check this! 2.5 minute accuracy on dots and low mark intercept for low_occurs at
                                 polyPredicty = poly.predict(plow_timestamp);
+                                String trendLabel = (Math.round(polyPredicty * 10) / 10d) + " " + unit() + " " + xdrip.gs(R.string.tooltip_trend_suffix);
                                 if (polyPredicty > (forecastLowMark + offset)) {
                                     PointValue zv = new HPointValue((double) (plow_timestamp / FUZZER), (float) polyPredicty);
+                                    zv.setLabel(trendLabel);
                                     polyBgValues.add(zv);
                                 } else {
                                     low_occurs_at = plow_timestamp;
                                     if (polyPredicty > lowMarkIndicator) {
-                                        polyBgValues.add(new HPointValue((double) (plow_timestamp / FUZZER), (float) polyPredicty));
+                                        PointValue zv = new HPointValue((double) (plow_timestamp / FUZZER), (float) polyPredicty);
+                                        zv.setLabel(trendLabel);
+                                        polyBgValues.add(zv);
                                     }
                                 }
                             }
@@ -1919,6 +1923,7 @@ public class BgGraphBuilder {
                                     // we should pull in actual graph upper and lower limits here
                                     if (((predictedbg_final < cob_insulin_max_draw_value) || (predictedbg_final < relaxed_predicted_bg_limit)) && (predictedbg_final > 0)) {
                                         PointValue zv = new HPointValue((double) fuzzed_timestamp, (float) predictedbg_final);
+                                        zv.setLabel((Math.round(predictedbg_final * 10) / 10d) + " " + unit() + " " + xdrip.gs(R.string.tooltip_forecast_suffix));
                                         predictedBgValues.add(zv);
                                     }
                                 }
@@ -2495,9 +2500,43 @@ public class BgGraphBuilder {
             final double ypos = pointValue.getY();
 
             final String message;
-            if (alternate.length() == 0 && pointValue.getLabelAsChars() != null && pointValue.getLabelAsChars().length > 0) {
-    alternate = String.valueOf(pointValue.getLabelAsChars());
-}
+                        if (alternate.length() == 0 && pointValue.getLabelAsChars() != null && pointValue.getLabelAsChars().length > 0) {
+                alternate = String.valueOf(pointValue.getLabelAsChars());
+            }
+            if (type == 0 && pveNoteIsEmpty(pointValue)) {
+                List<String> combinedLabels = new ArrayList<>();
+                if (alternate.length() > 0) combinedLabels.add(alternate);
+                double tapX = pointValue.getX();
+                float tapY = pointValue.getY();
+                float yTolerance = (float) (1.5 * bgScale());
+                List<List<PointValue>> allCurves = new ArrayList<>();
+                allCurves.add(activityValues);
+                allCurves.add(cobValues);
+                allCurves.add(predictedBgValues);
+                allCurves.add(polyBgValues);
+                for (List<PointValue> curve : allCurves) {
+                    for (PointValue pt : curve) {
+                        if (Math.abs(pt.getX() - tapX) <= 6.0 && Math.abs(pt.getY() - tapY) <= yTolerance) {
+                            if (pt.getLabelAsChars() != null && pt.getLabelAsChars().length > 0) {
+                                String lbl = String.valueOf(pt.getLabelAsChars());
+                                if (!combinedLabels.contains(lbl)) {
+                                    combinedLabels.add(lbl);
+                                }
+                            }
+                            break;
+                        }
+                    }
+                }
+                if (combinedLabels.size() > 1) {
+                    StringBuilder sb = new StringBuilder();
+                    for (int k = 0; k < combinedLabels.size(); k++) {
+                        if (k > 0) sb.append("\n");
+                        sb.append(combinedLabels.get(k));
+                    }
+                    alternate = sb.toString();
+                }
+            }
+            
                         String walkInfo = getStepWalkInfoAt(time);
             String baseMsg = (alternate.length() > 0)
                     ? (timeFormat.format(time) + "    " + alternate)
@@ -2537,11 +2576,16 @@ public class BgGraphBuilder {
             }
         }
 
-        @Override
+               @Override
         public void onValueDeselected() {
             // do nothing
         }
+
+        private boolean pveNoteIsEmpty(PointValue pv) {
+            return !(pv instanceof PointValueExtended) || ((PointValueExtended) pv).note == null;
+        }
     }
+
     public static String getStepWalkInfoAt(long targetTs) {
         try {
             long dayStart = targetTs - Constants.DAY_IN_MS;
