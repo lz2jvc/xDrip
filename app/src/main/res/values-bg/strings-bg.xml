@@ -2270,5 +2270,7 @@
     <string name="steps_pace_moderate">Умерено</string>
     <string name="steps_pace_light">Леко</string>
     <string name="steps_close">Затвори</string>
+    <string name="tooltip_forecast_suffix">(прогноза)</string>
+    <string name="tooltip_trend_suffix">(тенденция)</string>
 
 </resources>
