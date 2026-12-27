@@ -1138,7 +1138,7 @@ public class BgGraphBuilder {
             lines[7].setCubic(false);
             lines[7].setStrokeWidth(1);
             lines[7].setFilled(false);
-            lines[7].setPointRadius(1);
+            lines[7].setPointRadius(2);
             lines[7].setHasPoints(true);
             lines[7].setHasLabels(false);
 
@@ -1558,8 +1558,9 @@ public class BgGraphBuilder {
                             if (bgReading.timestamp > momentum_illustration_start) {
                                 double polyPredicty = poly.predict(bgReading.timestamp);
                                 //if (d) Log.d(TAG, "Poly predict: "+JoH.qs(polyPredict)+" @ "+JoH.qs(iob.timestamp));
-                                if ((polyPredicty < highMark) && (polyPredicty > 0)) {
+                                 if ((polyPredicty < highMark) && (polyPredicty > 0)) {
                                     PointValue zv = new HPointValue((double) (bgReading.timestamp / FUZZER), (float) polyPredicty);
+                                    zv.setLabel((Math.round(polyPredicty * 10) / 10d) + " " + unit() + " " + xdrip.gs(R.string.tooltip_trend_suffix));
                                     polyBgValues.add(zv);
                                 }
                             }
@@ -1845,7 +1846,21 @@ public class BgGraphBuilder {
                                     float yPosition = (float) height;
                                     yPosition = clampNonGlucoseY(yPosition + windowBottomOffset);
                                     PointValue pv = new HPointValue((double) fuzzed_timestamp, yPosition);
-                                    pv.setLabel(String.format("%.2f u", iob.iob));
+                                    String iobRapidName = (InsulinManager.getBolusProfile() != null) ? InsulinManager.getBolusProfile().getName() : "";
+                                    String iobBasalName = (InsulinManager.getBasalProfile() != null) ? InsulinManager.getBasalProfile().getName() : "";
+                                    boolean hasRapidIob = iob.rapidIob >= 0.01;
+                                    boolean hasBasalIob = iob.basalIob >= 0.01 && !iobBasalName.isEmpty();
+
+                                    if (hasRapidIob && hasBasalIob) {
+                                        pv.setLabel(String.format("%.2f u %s\n%.2f u %s",
+                                                iob.rapidIob, iobRapidName, iob.basalIob, iobBasalName).trim());
+                                    } else if (hasRapidIob) {
+                                        pv.setLabel(String.format("%.2f u %s", iob.rapidIob, iobRapidName).trim());
+                                    } else if (hasBasalIob) {
+                                        pv.setLabel(String.format("%.2f u %s", iob.basalIob, iobBasalName).trim());
+                                    } else {
+                                        pv.setLabel(String.format("%.2f u", iob.iob));
+                                    }
                                     iobValues.add(pv);
                                     double activityheight = iob.jActivity * 3; // currently scaled by profile
                                     if (activityheight > cob_insulin_max_draw_value)
