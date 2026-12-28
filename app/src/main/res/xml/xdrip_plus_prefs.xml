@@ -474,7 +474,7 @@
                     android:summary="@string/summary_show_basal_line"
                     android:title="@string/title_show_basal_line" />
                 <CheckBoxPreference
-                    android:defaultValue="false"
+                    android:defaultValue="true"
                     android:key="show_target_line"
                     android:summary="@string/display_ideal_glucose_target_line"
                     android:title="@string/show_graph_target_line" />
