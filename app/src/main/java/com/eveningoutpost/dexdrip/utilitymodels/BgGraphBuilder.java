@@ -2572,7 +2572,7 @@ public class BgGraphBuilder {
                     for (int idx = 0; idx < curve.size(); idx++) {
                         PointValue pt = curve.get(idx);
                         boolean matched = Math.abs(pt.getX() - tapX) <= 6.0 && Math.abs(pt.getY() - tapY) <= yTolerance;
-                         if (!matched && curve == iobValues && idx + 1 < curve.size()) {               
+                        if (!matched && curve == iobValues && idx + 1 < curve.size()) {
                             PointValue nextPt = curve.get(idx + 1);
                             double x1 = pt.getX(), x2 = nextPt.getX();
                             if (x2 > x1 && (x2 - x1) <= 35.0 && tapX >= (x1 - 2.0) && tapX <= (x2 + 2.0)) {
