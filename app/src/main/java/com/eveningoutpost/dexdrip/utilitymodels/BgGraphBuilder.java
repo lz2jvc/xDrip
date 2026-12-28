@@ -2577,9 +2577,10 @@ public class BgGraphBuilder {
                             double x1 = pt.getX(), x2 = nextPt.getX();
                             if (x2 > x1 && (x2 - x1) <= 35.0 && tapX >= (x1 - 2.0) && tapX <= (x2 + 2.0)) {
                                 double interpY = pt.getY() + (nextPt.getY() - pt.getY()) * ((tapX - x1) / (x2 - x1));
-                                double slope = Math.abs(nextPt.getY() - pt.getY()) / (x2 - x1);
-                                double effectiveTol = yTolerance + Math.min(0.6 * bgScale(), slope * 1.5);
-                                if (Math.abs(interpY - tapY) <= effectiveTol) {
+                                double minY = Math.min(pt.getY(), nextPt.getY()) - yTolerance;
+                                double maxY = Math.max(pt.getY(), nextPt.getY()) + yTolerance;
+                                boolean steepJump = Math.abs(nextPt.getY() - pt.getY()) > (1.5 * bgScale()) && (x2 - x1) <= 12.0;
+                                if (Math.abs(interpY - tapY) <= (yTolerance * 2.0) || (steepJump && tapY >= minY && tapY <= maxY)) {
                                     matched = true;
                                     if (Math.abs(x2 - tapX) < Math.abs(tapX - x1)) pt = nextPt;
                                 }
