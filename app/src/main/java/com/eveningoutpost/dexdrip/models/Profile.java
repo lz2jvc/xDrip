@@ -140,22 +140,43 @@ public class Profile {
     }
 
     public static void validateTargetRange() {
-        final double default_target_glucose = tolerantParseDouble(Pref.getString("plus_target_range", Double.toString(5.5 / scale_factor)));
-        if (default_target_glucose > tolerantParseDouble(Pref.getString("highValue", Double.toString(5.5 / scale_factor)))) {
-            Pref.setString("plus_target_range", JoH.qs(default_target_glucose * Constants.MGDL_TO_MMOLL, 1));
-            UserError.Log.i(TAG, "Converted initial value of target glucose to mmol");
+        final boolean doMgdl = Pref.getString("units", "mgdl").equals("mgdl");
+        final String raw = Pref.getString("plus_target_range", "");
+        double val = 0;
+        try {
+            if (raw != null && !raw.trim().isEmpty()) {
+                val = tolerantParseDouble(raw);
+            }
+        } catch (Exception ignored) {
+        }
+
+        if (doMgdl) {
+            if (val <= 1.0) {
+                Pref.setString("plus_target_range", "100");
+            } else if (val < 25.0) {
+                String converted = (Math.abs(val - 5.5) < 0.05) ? "100" : JoH.qs(Math.round(val * Constants.MMOLL_TO_MGDL), 0);
+                Pref.setString("plus_target_range", converted);
+            }
+        } else {
+            if (val <= 1.0) {
+                Pref.setString("plus_target_range", "5.5");
+            } else if (val >= 25.0) {
+                String converted = (Math.abs(val - 100.0) <= 1.5) ? "5.5" : JoH.qs(val * Constants.MGDL_TO_MMOLL, 1);
+                Pref.setString("plus_target_range", converted);
+            }
         }
     }
 
     static double getTargetRangeInMmol(long when) {
-        // return tolerantParseDouble(Home.getString("plus_target_range",Double.toString(5.5 / scale_factor)));
         return getTargetRangeInUnits(when) / scale_factor;
     }
 
     public static double getTargetRangeInUnits(double when) {
-        return tolerantParseDouble(Pref.getString("plus_target_range", Double.toString(5.5 / scale_factor)));
-        //return getTargetRangeInMmol(when) * scale_factor; // TODO deal with rounding errors here? (3 decimal places?)
+        validateTargetRange();
+        final boolean doMgdl = Pref.getString("units", "mgdl").equals("mgdl");
+        return tolerantParseDouble(Pref.getString("plus_target_range", doMgdl ? "100" : "5.5"));
     }
+
 
     static double getCarbSensitivity(long when) {
         return getCarbRatio(when) / getSensitivity(when);

@@ -2323,5 +2323,7 @@
     <string name="steps_pace_moderate">Moderate</string>
     <string name="steps_pace_light">Light</string>
     <string name="steps_close">Close</string>
+    <string name="tooltip_forecast_suffix">(forecast)</string>
+    <string name="tooltip_trend_suffix">(trend)</string>
 
 </resources>

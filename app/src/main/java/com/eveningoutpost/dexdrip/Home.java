@@ -3959,8 +3959,25 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
 
              // Maximum number of lines to wrap into
         TextView t = snackbar.getView().findViewById(com.google.android.material.R.id.snackbar_text);
-        if (t != null) t.setMaxLines(5);
-
+        if (t != null) {
+            t.setMaxLines(7);
+            t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+            t.setGravity(android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL);
+            if (message != null && message.contains("\n")) {
+                int nlIdx = message.indexOf('\n');
+                String firstLine = message.substring(0, nlIdx);
+                int splitIdx = firstLine.indexOf("    ");
+                if (splitIdx > 0) {
+                    String prefix = firstLine.substring(0, splitIdx + 4);
+                    int indentPx = Math.round(t.getPaint().measureText(prefix));
+                    android.text.SpannableString ss = new android.text.SpannableString(message);
+                    ss.setSpan(new android.text.style.LeadingMarginSpan.Standard(indentPx, indentPx),
+                            nlIdx + 1, message.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    t.setText(ss);
+                }
+            }
+        }
+        
         snackbar.getView().setOnClickListener(v -> snackbar.dismiss());
         snackbar.show();
     }
