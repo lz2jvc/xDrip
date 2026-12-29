@@ -793,7 +793,7 @@ public class BgGraphBuilder {
                 lines.add(subLine); // iob line
             }
 
-              predictive_end_time = simple ? end_time : ((end_time * FUZZER) + (60000 * 10) + (Constants.HOUR_IN_MS * (predictivehours + 1))) / FUZZER; // used first in ideal/highline
+              predictive_end_time = simple ? end_time : ((end_time * FUZZER) + (60000 * 10) + (Constants.HOUR_IN_MS * (predictivehours + 1)) + (Constants.MINUTE_IN_MS * 30)) / FUZZER; // used first in ideal/highline
 //            predictive_end_time = (new Date().getTime() + (60000 * 10) + (1000 * 60 * 60 * predictivehours)) / FUZZER; // used first in ideal/highline
 
 
@@ -1975,8 +1975,8 @@ public class BgGraphBuilder {
 
                             }
                         }
-                              if (!iobValues.isEmpty()) {
-                            final long futureEnd = ((end_time * FUZZER) + (60000 * 10) + (Constants.HOUR_IN_MS * predictivehours)) / FUZZER;
+                            if (!iobValues.isEmpty()) {
+                            final long futureEnd = ((end_time * FUZZER) + (60000 * 10) + (Constants.HOUR_IN_MS * (predictivehours + 1))) / FUZZER;
                             final PointValue lastIobPt = iobValues.get(iobValues.size() - 1);
                             if (lastIobPt.getX() < futureEnd) {
                                 iobValues.add(new HPointValue((double) futureEnd, lastIobPt.getY()));
