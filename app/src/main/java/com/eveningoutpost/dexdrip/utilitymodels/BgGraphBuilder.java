@@ -43,7 +43,6 @@ import com.eveningoutpost.dexdrip.processing.SmootherFactory;
 import com.eveningoutpost.dexdrip.store.FastStore;
 import com.eveningoutpost.dexdrip.store.KeyStore;
 import com.eveningoutpost.dexdrip.ui.classifier.NoteClassifier;
-import com.eveningoutpost.dexdrip.ui.dialog.DoseAdjustDialog;
 import com.eveningoutpost.dexdrip.ui.helpers.BitmapLoader;
 import com.eveningoutpost.dexdrip.ui.helpers.ColorUtil;
 import com.eveningoutpost.dexdrip.utils.DexCollectionType;
@@ -1677,7 +1676,7 @@ public class BgGraphBuilder {
                             }
                         }
 
-                        if (treatment.noteOnly()) {
+                        if (treatment.noteOnly() && !treatment.getUserVisibleNote().isEmpty()) {
                             if (hidePriming && treatment.isPrimingDose()) {
                                 continue;
                             }
@@ -1700,6 +1699,8 @@ public class BgGraphBuilder {
                             }
                         }
 
+
+                        if (treatment.insulin <= 0 && treatment.carbs <= 0) continue;
 
                         double height = 6 * bgScale;
                         if (treatment.insulin > 0)
@@ -1756,20 +1757,22 @@ public class BgGraphBuilder {
                         } else {
                             pv.note = treatment.getBestShortText();
                         }
-                        if (treatmentValues.size() > 0) { // not sure if this >1 is right really - needs a review
-                            PointValue lastpv = treatmentValues.get(treatmentValues.size() - 1);
-                            if (Math.abs(lastpv.getX() - pv.getX()) < ((5 * 60 * 1000) / FUZZER)) {
-                                // merge label with previous - Intelligent parsing and additions go here
-                                if (d)
-                                    Log.d(TAG, "Merge treatment difference: " + Double.toString(lastpv.getX() - pv.getX()));
-                                String lastlabel = String.valueOf(lastpv.getLabelAsChars());
+                          if (treatmentValues.size() > 0) {
+                             PointValueExtended lastpv = (PointValueExtended) treatmentValues.get(treatmentValues.size() - 1);
+                          if (Math.abs(lastpv.getX() - pv.getX()) < ((5 * 60 * 1000) / FUZZER)) {
+                              if (d)
+                                  Log.d(TAG, "Merge treatment difference: " + Double.toString(lastpv.getX() - pv.getX()));
+                                   String lastlabel = String.valueOf(lastpv.getLabelAsChars());
                                 if (lastlabel.length() > 0) {
                                     lastpv.setLabel(lastlabel + "+" + mylabel);
-                                    pv.setLabel("");
+                                    if (pv.note != null && pv.note.length() > 0 && (lastpv.note == null || !lastpv.note.contains(pv.note))) {
+                                        lastpv.note = (lastpv.note != null && lastpv.note.length() > 0) ? (lastpv.note + " " + pv.note) : pv.note;
+                                    }
+                                    continue;
                                 }
-                            }
-                        }
-                        treatmentValues.add(pv); // hover
+                          }
+                      }
+                      treatmentValues.add(pv); // hover
                         if (d)
                             Log.d(TAG, "Treatment total record: " + Double.toString(height) + " " + " timestamp: " + Long.toString(treatment.timestamp));
                     }
@@ -2632,18 +2635,21 @@ public class BgGraphBuilder {
                     };
                     Home.snackBar(R.string.blood_test, message, mBtOnClickListener, callerActivity);
                     break;
-                case PointValueExtended.AdjustableDose:
-                    Home.snackBar(R.string.Dose, message,
-                            v -> DoseAdjustDialog.show(callerActivity, fuuid), callerActivity);
-                    break;
-                default:
-                    final View.OnClickListener mOnClickListener = new View.OnClickListener() {
-                        @Override
-                        public void onClick(View v) {
-                            Home.startHomeWithExtra(xdrip.getAppContext(), Home.CREATE_TREATMENT_NOTE, time.toString(), "-1"); // Let's not enter a y position to avoid having to worry about the BG units
+                    
+                                default:
+                    final boolean hasTreatmentHere = Treatments.byTimestamp(time, (int) (5 * Constants.MINUTE_IN_MS)) != null;
+                    final View.OnClickListener mOnClickListener = v -> {
+                        if (hasTreatmentHere && callerActivity instanceof Home) {
+                            ((Home) callerActivity).showTreatmentOptionsDialog(time, -1);
+                        } else {
+                            Home.startHomeWithExtra(xdrip.getAppContext(), Home.CREATE_TREATMENT_NOTE, time.toString(), "-1");
                         }
                     };
-                    Home.snackBar(R.string.add_note, message, mOnClickListener, callerActivity);
+                         if (hasTreatmentHere) {
+                        Home.snackBar(R.string.options, message, mOnClickListener, callerActivity);
+                    } else {
+                        Home.snackBar(R.string.add_note, message, mOnClickListener, callerActivity);
+                    }
                     break;
             }
         }

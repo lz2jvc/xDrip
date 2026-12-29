@@ -60,6 +60,7 @@ public class PhoneKeypadInputActivity extends BaseActivity {
     private FoodScannerDialog foodScannerDialog = null;
 
     private final boolean multipleInsulins = MultipleInsulins.isEnabled();
+    private boolean isSubmitted = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -466,6 +467,7 @@ public class PhoneKeypadInputActivity extends BaseActivity {
 
         if (mystring.length() > 1) {
             //SendData(this, WEARABLE_VOICE_PAYLOAD, mystring.getBytes(StandardCharsets.UTF_8));
+            isSubmitted = true;
             resetValues();
             //WatchUpdaterService.receivedText(this, mystring); // reuse watch handling function to send data to home
             startHomeWithExtra(this, WatchUpdaterService.WEARABLE_VOICE_PAYLOAD, mystring); // send data to home directly
@@ -609,6 +611,10 @@ public class PhoneKeypadInputActivity extends BaseActivity {
 
     @Override
     protected void onResume() {
+        if (isSubmitted) {
+            finish();
+            return;
+        }
         insulinProfile1 = InsulinManager.getProfile(0);
         insulinProfile2 = InsulinManager.getProfile(1);
         insulinProfile3 = InsulinManager.getProfile(2);

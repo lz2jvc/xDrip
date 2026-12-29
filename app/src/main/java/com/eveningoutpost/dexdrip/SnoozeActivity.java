@@ -104,6 +104,7 @@ public class SnoozeActivity extends ActivityWithMenu {
     boolean doMgdl;
 
     NumberPicker snoozeValue;
+    private boolean snoozeCompleted = false;
 
     static final long infiniteSnoozeValueInMinutes = 5256000;//10 years
     //static final int snoozeValues[] = new int []{5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 75, 90, 105, 120, 150, 180, 240, 300, 360, 420, 480, 540, 600};
@@ -248,7 +249,11 @@ public class SnoozeActivity extends ActivityWithMenu {
     @Override
     protected void onResume() {
         super.onResume();
-        if (!openHomeAfterSnooze()) alertEndWatcher.start();
+          if (!openHomeAfterSnooze()) {
+                   alertEndWatcher.start();
+        } else if (snoozeCompleted) {
+            finish();
+        }
     }
 
     @Override
@@ -424,6 +429,7 @@ public class SnoozeActivity extends ActivityWithMenu {
             public void onClick(View v) {
                 int intValue = getTimeFromSnoozeValue(snoozeValue.getValue());
                 AlertPlayer.getPlayer().Snooze(getApplicationContext(), intValue);
+                    snoozeCompleted = true;
                 if (openHomeAfterSnooze()) { // the overlay variant skips this so the previous app is restored
                     Intent intent = new Intent(getApplicationContext(), Home.class);
                     if (ActiveBgAlert.getOnly() != null) {
@@ -528,6 +534,7 @@ public class SnoozeActivity extends ActivityWithMenu {
     }
         private void applySnooze(Dialog d, long minutes, SnoozeType snoozeType) {
         snoozeForType(minutes, snoozeType, prefs);
+        snoozeCompleted = true;
         d.dismiss();
         // also make sure the text in the Activity is changed
         displayStatus();

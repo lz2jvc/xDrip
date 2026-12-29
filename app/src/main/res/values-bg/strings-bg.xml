@@ -1814,13 +1814,11 @@
     <string name="reschedule_with_new_timing">Пренасрочване с нов тайминг?</string>
     <string name="select_new_sound_source">Изберете нов източник на звук</string>
     <string name="snooze_done">← Отлагане / Готово →</string>
-    <string name="zero_value">Нулева стойност </string>
-    <string name="adjust_dose">Регулирай доза</string>
     <string name="Dose">Доза</string>
     <string name="choose_type">Избор на тип</string>
     <string name="invalid_serial">Невалиден сериен</string>
     <string name="set_pen_to_format">Настрой Писалка %s до %s</string>
-    <string name="pen_contains_which_insulin_type">Писалка %s кой тип инсулин ползва?</string>
+    <string name="pen_contains_which_insulin_type">Писалка %s кой тип инсулин да използва?</string>
     <string name="allow_do_not_disturb_text">За да имате възможност за известия, дори когато андроид е в режим не ме безпокой, моля разрешете на xDrip достъп до системата на следваща страница</string>
     <string name="graphical_editor_for_pump_basal">Графичен редактор за помпа базални профили</string>
     <string name="basal_profile_editor">Редактор на профили за бавнодействащ инсулин</string>
@@ -2272,5 +2270,8 @@
     <string name="steps_close">Затвори</string>
     <string name="tooltip_forecast_suffix">(прогноза)</string>
     <string name="tooltip_trend_suffix">(тенденция)</string>
+    <string name="options">Опции</string>
+    <string name="delete_note">Изтрий бележката</string>
+    <string name="delete_note_only">Изтрий само бележката</string>
 
 </resources>

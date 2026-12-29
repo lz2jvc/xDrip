@@ -140,7 +140,7 @@ public class Treatments extends Model {
         return sb.toString();
     }
 
-    private void setInsulinInjections(List<InsulinInjection> i) {
+    public void setInsulinInjections(List<InsulinInjection> i) {
         // TODO possiblity here to preserve null if Multiple Injections is not enabled
         if (i == null) {
             i = new ArrayList<>();
@@ -315,10 +315,7 @@ public class Treatments extends Model {
                 }
             }
 
-            if (existing != null) {
-                if (carbs > 0) {
-                    existing.carbs += carbs;
-                }
+                if (existing != null && carbs == 0) {
                 if (insulinSum > 0) {
                     existing.insulin += insulinSum;
                     final List<InsulinInjection> combined = new ArrayList<>();
@@ -696,7 +693,7 @@ public class Treatments extends Model {
             Log.e(TAG, "Couldn't find a treatment near enough to " + JoH.dateTimeText(timestamp) + " to delete!");
         }
     }
-           public static void clearPartByTimestamp(long timestamp, int accuracy, boolean clearCarbs, boolean clearInsulin, boolean basalOnlyFilter) {
+               public static void clearPartByTimestamp(long timestamp, int accuracy, boolean clearCarbs, boolean clearInsulin, boolean clearNotes, boolean basalOnlyFilter) {
         final List<Treatments> list = new Select()
                 .from(Treatments.class)
                 .where("timestamp <= ? and timestamp >= ?", (timestamp + accuracy), (timestamp - accuracy))
@@ -713,7 +710,17 @@ public class Treatments extends Model {
                 t.insulin = 0;
                 t.setInsulinInjections(new ArrayList<>());
             }
-            if (t.carbs == 0 && t.insulin == 0 && emptyString(t.notes) && t.isEventTypeDefault()) {
+                if (clearNotes) {
+                if (t.isPenSyncedDose()) {
+                    int arrowIdx = t.notes.indexOf(" \u2192 ");
+                if (arrowIdx >= 0) {
+                    t.notes = t.notes.substring(0, arrowIdx);
+                    }
+                } else {
+                    t.notes = null;
+                }
+            }
+            if (t.carbs == 0 && t.insulin == 0 && emptyString(t.notes) && t.isEventTypeDefault() && !t.isPenSyncedDose()) {
                 delete_by_uuid(t.uuid, true);
             } else {
                 t.save();
@@ -724,8 +731,12 @@ public class Treatments extends Model {
         Home.staticRefreshBGCharts();
     }
 
+    public static void clearPartByTimestamp(long timestamp, int accuracy, boolean clearCarbs, boolean clearInsulin, boolean basalOnlyFilter) {
+        clearPartByTimestamp(timestamp, accuracy, clearCarbs, clearInsulin, false, basalOnlyFilter);
+    }
+
     public static void clearPartByTimestamp(long timestamp, int accuracy, boolean clearCarbs, boolean clearInsulin) {
-        clearPartByTimestamp(timestamp, accuracy, clearCarbs, clearInsulin, false);
+        clearPartByTimestamp(timestamp, accuracy, clearCarbs, clearInsulin, false, false);
     }
 
     public static void removeSingleInjectionByUuid(final String uuid, final int injectionIndex) {
@@ -740,7 +751,7 @@ public class Treatments extends Model {
             }
             t.insulin = newSum;
             t.setInsulinInjections(list);
-            if (t.carbs == 0 && t.insulin == 0 && emptyString(t.notes) && t.isEventTypeDefault()) {
+            if (t.carbs == 0 && t.insulin == 0 && emptyString(t.notes) && t.isEventTypeDefault() && !t.isPenSyncedDose()) {
                 delete_by_uuid(t.uuid, true);
             } else {
                 t.save();
@@ -748,6 +759,20 @@ public class Treatments extends Model {
                 pushTreatmentSync(t, false, null);
                 Home.staticRefreshBGCharts();
             }
+        }
+    }
+
+    public static void removeSingleCarbsByUuid(final String uuid) {
+        final Treatments t = byuuid(uuid);
+        if (t == null) return;
+        t.carbs = 0;
+        if (t.carbs == 0 && t.insulin == 0 && emptyString(t.notes) && t.isEventTypeDefault()) {
+            delete_by_uuid(t.uuid, true);
+        } else {
+            t.save();
+            com.eveningoutpost.dexdrip.tidepool.TidepoolUploader.rewriteRecentData(t.timestamp);
+            pushTreatmentSync(t, false, null);
+            Home.staticRefreshBGCharts();
         }
     }
     
@@ -1552,15 +1577,33 @@ tendtime = mytime + maxDurationMs;
         return null;
     }
 
+              public String getUserVisibleNote() {
+        if (notes == null || notes.isEmpty()) return "";
+        final String[] parts = notes.split(" \u2192 ");
+        final StringBuilder sb = new StringBuilder();
+        for (String part : parts) {
+            final String trimmed = part.trim();
+                if (!trimmed.isEmpty() && !trimmed.startsWith("PEN ") && !trimmed.startsWith("Priming ")) {
+                if (sb.length() > 0) sb.append(" \u2192 ");
+                sb.append(trimmed);
+            }
+        }
+        return sb.toString();
+    }
+
     public String getBestShortText() {
         if (!eventType.equals(DEFAULT_EVENT_TYPE)) {
             return eventType;
         } else {
+            final String carbsStr = (carbs > 0) ? ((JoH.qs(carbs, 1) + "g").replace(".0g", "g")) : "";
+            final String userNote = getUserVisibleNote();
             if (hasInsulinInjections()) {
-                return getInsulinInjectionsShortString()
-                        + (noteHasContent() ? (" " + notes) : "");
+                return (getInsulinInjectionsShortString().trim()
+                        + (carbsStr.isEmpty() ? "" : ("  " + carbsStr))
+                        + (userNote.isEmpty() ? "" : ("  " + userNote))).trim();
             } else {
-                return noteHasContent() ? notes : "Treatment";
+                final String base = (carbsStr + (userNote.isEmpty() ? "" : ("  " + userNote))).trim();
+                return base.isEmpty() ? "Treatment" : base;
             }
         }
     }
@@ -1626,8 +1669,8 @@ tendtime = mytime + maxDurationMs;
         return gson.toJson(this);
     }
 
-    public boolean isPenSyncedDose() {
-        return notes != null && notes.startsWith("PEN");
+        public boolean isPenSyncedDose() {
+        return notes != null && (notes.startsWith("PEN") || notes.contains("PEN "));
     }
 
     public String getPenSerial() {
