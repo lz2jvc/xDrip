@@ -710,8 +710,15 @@ public class Treatments extends Model {
                 t.insulin = 0;
                 t.setInsulinInjections(new ArrayList<>());
             }
-            if (clearNotes) {
-                t.notes = null;
+                if (clearNotes) {
+                if (t.isPenSyncedDose()) {
+                    int arrowIdx = t.notes.indexOf(" \u2192 ");
+                if (arrowIdx >= 0) {
+                    t.notes = t.notes.substring(0, arrowIdx);
+                    }
+                } else {
+                    t.notes = null;
+                }
             }
             if (t.carbs == 0 && t.insulin == 0 && emptyString(t.notes) && t.isEventTypeDefault() && !t.isPenSyncedDose()) {
                 delete_by_uuid(t.uuid, true);
@@ -1570,17 +1577,30 @@ tendtime = mytime + maxDurationMs;
         return null;
     }
 
-        public String getBestShortText() {
+           public String getUserVisibleNote() {
+        if (notes == null || notes.isEmpty()) return "";
+        if (notes.startsWith("PEN ")) {
+            int arrowIdx = notes.indexOf(" \u2192 ");
+            if (arrowIdx >= 0) {
+                return notes.substring(arrowIdx + 3).trim();
+            }
+            return "";
+        }
+        return notes.trim();
+    }
+
+    public String getBestShortText() {
         if (!eventType.equals(DEFAULT_EVENT_TYPE)) {
             return eventType;
         } else {
             final String carbsStr = (carbs > 0) ? ((JoH.qs(carbs, 1) + "g").replace(".0g", "g")) : "";
+            final String userNote = getUserVisibleNote();
             if (hasInsulinInjections()) {
                 return (getInsulinInjectionsShortString().trim()
                         + (carbsStr.isEmpty() ? "" : ("  " + carbsStr))
-                        + (noteHasContent() ? ("  " + notes) : "")).trim();
+                        + (userNote.isEmpty() ? "" : ("  " + userNote))).trim();
             } else {
-                final String base = (carbsStr + (noteHasContent() ? ("  " + notes) : "")).trim();
+                final String base = (carbsStr + (userNote.isEmpty() ? "" : ("  " + userNote))).trim();
                 return base.isEmpty() ? "Treatment" : base;
             }
         }
