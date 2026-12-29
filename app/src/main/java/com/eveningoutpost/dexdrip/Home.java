@@ -3752,10 +3752,11 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                     carbLabels.add((JoH.qs(item.carbs, 1) + "g").replace(".0g", "g"));
                     carbUuids.add(item.uuid);
                 }
-                sumInsulin += item.insulin;
-                if (item.noteHasContent()) {
-                    if (existingNote.length() > 0) existingNote += " \u2192 ";
-                    existingNote += item.notes;
+                     sumInsulin += item.insulin;
+                final String visibleNote = item.getUserVisibleNote();
+                if (!visibleNote.isEmpty()) {
+                if (existingNote.length() > 0) existingNote += " \u2192 ";
+                    existingNote += visibleNote;
                 }
                 final List<InsulinInjection> injs = item.getInsulinInjections();
                 if (injs != null && !injs.isEmpty()) {
