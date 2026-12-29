@@ -3892,9 +3892,10 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         optionsDialog.show();
         final int initialCode = actionCodes.get(0);
         final boolean initialIsDelete = (initialCode == 0 || initialCode == 1 || initialCode == 2 || initialCode == 3 || initialCode >= 100);
-        optionsDialog.getButton(AlertDialog.BUTTON_POSITIVE).setText(initialIsDelete ? gs(R.string.delete) : gs(R.string.ok))
+              optionsDialog.getButton(AlertDialog.BUTTON_POSITIVE).setText(initialIsDelete ? gs(R.string.delete) : gs(R.string.ok));
+    }
 
-    public void showNoteTextInputDialog(View myitem, final long timestamp, final double position) {
+       public void showNoteTextInputDialog(View myitem, final long timestamp, final double position) {
         showNoteTextInputDialog(myitem, timestamp, position, null);
     }
 
