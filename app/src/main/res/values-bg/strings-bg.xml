@@ -2272,5 +2272,9 @@
     <string name="steps_close">Затвори</string>
     <string name="tooltip_forecast_suffix">(прогноза)</string>
     <string name="tooltip_trend_suffix">(тенденция)</string>
+    <string name="options">Опции</string>
+    <string name="edit_note">Редактирай бележката</string>
+    <string name="delete_note">Изтрий бележката</string>
+    <string name="delete_note_only">Изтрий само бележката</string>
 
 </resources>
