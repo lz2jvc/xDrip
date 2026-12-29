@@ -793,7 +793,7 @@ public class BgGraphBuilder {
                 lines.add(subLine); // iob line
             }
 
-            predictive_end_time = simple ? end_time : ((end_time * FUZZER) + (60000 * 10) + (Constants.HOUR_IN_MS * predictivehours)) / FUZZER; // used first in ideal/highline
+              predictive_end_time = simple ? end_time : ((end_time * FUZZER) + (60000 * 10) + (Constants.HOUR_IN_MS * (predictivehours + 1))) / FUZZER; // used first in ideal/highline
 //            predictive_end_time = (new Date().getTime() + (60000 * 10) + (1000 * 60 * 60 * predictivehours)) / FUZZER; // used first in ideal/highline
 
 
@@ -2274,9 +2274,9 @@ public class BgGraphBuilder {
         if (calendar.getTimeInMillis() < (start_time * FUZZER)) {
             calendar.add(Calendar.HOUR, 1);
         }
-        while (calendar.getTimeInMillis() < ((end_time * FUZZER) + ((long) predictivehours * 60 * 60 * 1000))) {
-            xAxisValues.add(new AxisValue(((double)calendar.getTimeInMillis() / FUZZER), (timeFormat.format(calendar.getTimeInMillis())).toCharArray()));
-            calendar.add(Calendar.HOUR, 1);
+        while (calendar.getTimeInMillis() < ((end_time * FUZZER) + ((long) (predictivehours + 1) * 60 * 60 * 1000))) {
+               xAxisValues.add(new AxisValue(((double)calendar.getTimeInMillis() / FUZZER), (timeFormat.format(calendar.getTimeInMillis())).toCharArray()));
+               calendar.add(Calendar.HOUR, 1);
         }
 
         //for (int l = 0; l <= (24 + predictivehours); l++) {
