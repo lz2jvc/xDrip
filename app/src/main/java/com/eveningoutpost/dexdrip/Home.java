@@ -628,7 +628,12 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         // handle incoming extras
         final Bundle bundle = getIntent().getExtras();
         final boolean relaunch = savedInstanceState != null || (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
-        processIncomingBundle(bundle, relaunch);
+        if (!relaunch) {
+                 processIncomingBundle(bundle, false);
+      } else if (getIntent() != null) {
+                 getIntent().replaceExtras((Bundle) null);
+                 setIntent(new Intent(this, Home.class));
+    }
 
         checkBadSettings();
         // lower priority
@@ -1186,6 +1191,10 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
             } else if (bundle.getString(Home.CHOOSE_INSULIN_PEN) != null) {
                 ChooseInsulinPenDialog.show(this, bundle.getString(Home.CHOOSE_INSULIN_PEN));
             }
+            if (getIntent() != null) {
+                getIntent().replaceExtras((Bundle) null);
+                setIntent(new Intent(this, Home.class));
+           }
         }
     }
 
