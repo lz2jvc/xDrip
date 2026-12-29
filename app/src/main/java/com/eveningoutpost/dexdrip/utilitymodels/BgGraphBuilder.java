@@ -1975,6 +1975,14 @@ public class BgGraphBuilder {
 
                             }
                         }
+                              if (!iobValues.isEmpty()) {
+                            final long futureEnd = ((end_time * FUZZER) + (60000 * 10) + (Constants.HOUR_IN_MS * predictivehours)) / FUZZER;
+                            final PointValue lastIobPt = iobValues.get(iobValues.size() - 1);
+                            if (lastIobPt.getX() < futureEnd) {
+                                iobValues.add(new HPointValue((double) futureEnd, lastIobPt.getY()));
+                            }
+                        }
+
                         if (d)
                             Log.i(TAG, "Size of iob: " + Integer.toString(iobinfo.size()) + " Predictive hours: " + Integer.toString(predictivehours)
                                     + " Predicted end game change: " + JoH.qs(predictedbg - mylastbg.calculated_value_mmol())
