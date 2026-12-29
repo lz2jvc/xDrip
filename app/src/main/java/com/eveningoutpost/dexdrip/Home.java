@@ -3825,15 +3825,34 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
             }
         }
 
+                String penSerial = null;
+        if (foundList != null && MultipleInsulins.isEnabled()) {
+            for (Treatments item : foundList) {
+                if (item.isPenSyncedDose() && item.getPenSerial() != null && !item.getPenSerial().isEmpty()) {
+                    penSerial = item.getPenSerial();
+                    break;
+                }
+            }
+        }
+        if (penSerial != null) {
+            optionList.add(gs(R.string.choose_type));
+            actionCodes.add(50);
+        }
+
+        final String finalPenSerial = penSerial;
         final String finalExistingNote = existingNote;
         final String[] options = optionList.toArray(new String[0]);
+        final int[] selectedIndex = {0};
 
         new AlertDialog.Builder(this)
                 .setTitle(gs(R.string.options))
-                .setItems(options, (d, which) -> {
+                .setSingleChoiceItems(options, 0, (d, which) -> selectedIndex[0] = which)
+                .setPositiveButton(gs(R.string.ok), (d, w) -> {
                     d.dismiss();
-                    final int code = actionCodes.get(which);
-                    if (code == 10 || code == 11) {
+                    final int code = actionCodes.get(selectedIndex[0]);
+                    if (code == 50 && finalPenSerial != null) {
+                        ChooseInsulinPenDialog.show(this, finalPenSerial);
+                    } else if (code == 10 || code == 11) {
                         showNoteTextInputDialog(null, targetTs, position, code == 10 ? finalExistingNote : null);
                     } else if (code >= 200) {
                         final int carbIdx = code - 200;
