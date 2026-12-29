@@ -1760,11 +1760,14 @@ public class BgGraphBuilder {
                           if (Math.abs(lastpv.getX() - pv.getX()) < ((5 * 60 * 1000) / FUZZER)) {
                               if (d)
                                   Log.d(TAG, "Merge treatment difference: " + Double.toString(lastpv.getX() - pv.getX()));
-                              String lastlabel = String.valueOf(lastpv.getLabelAsChars());
-                              if (lastlabel.length() > 0) {
-                                  lastpv.setLabel(lastlabel + "+" + mylabel);
-                                  continue;
-                              }
+                                   String lastlabel = String.valueOf(lastpv.getLabelAsChars());
+                                if (lastlabel.length() > 0) {
+                                    lastpv.setLabel(lastlabel + "+" + mylabel);
+                                    if (pv.note != null && pv.note.length() > 0 && (lastpv.note == null || !lastpv.note.contains(pv.note))) {
+                                        lastpv.note = (lastpv.note != null && lastpv.note.length() > 0) ? (lastpv.note + " " + pv.note) : pv.note;
+                                    }
+                                    continue;
+                                }
                           }
                       }
                       treatmentValues.add(pv); // hover
