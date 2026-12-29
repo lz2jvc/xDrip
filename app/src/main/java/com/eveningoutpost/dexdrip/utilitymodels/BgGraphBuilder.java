@@ -1676,7 +1676,7 @@ public class BgGraphBuilder {
                             }
                         }
 
-                        if (treatment.noteOnly()) {
+                        if (treatment.noteOnly() && !treatment.getUserVisibleNote().isEmpty()) {
                             if (hidePriming && treatment.isPrimingDose()) {
                                 continue;
                             }
