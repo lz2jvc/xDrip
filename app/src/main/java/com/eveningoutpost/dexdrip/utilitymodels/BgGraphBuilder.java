@@ -2645,9 +2645,8 @@ public class BgGraphBuilder {
                             Home.startHomeWithExtra(xdrip.getAppContext(), Home.CREATE_TREATMENT_NOTE, time.toString(), "-1");
                         }
                     };
-                    if (hasTreatmentHere) {
-                        boolean isBg = Locale.getDefault().getLanguage().equals("bg");
-                        Home.snackBarWithText(isBg ? "Опции" : "Options", message, mOnClickListener, callerActivity);
+                         if (hasTreatmentHere) {
+                        Home.snackBar(R.string.options, message, mOnClickListener, callerActivity);
                     } else {
                         Home.snackBar(R.string.add_note, message, mOnClickListener, callerActivity);
                     }
