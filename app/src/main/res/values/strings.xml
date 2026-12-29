@@ -1874,8 +1874,6 @@
     <string name="reschedule_with_new_timing">Reschedule with new timing?</string>
     <string name="select_new_sound_source">Select new sound source</string>
     <string name="snooze_done">← Snooze / Done →</string>
-    <string name="zero_value">Zero value</string>
-    <string name="adjust_dose">Adjust Dose</string>
     <string name="Dose">Dose</string>
     <string name="choose_type">Choose Type</string>
     <string name="invalid_serial">Invalid serial</string>
