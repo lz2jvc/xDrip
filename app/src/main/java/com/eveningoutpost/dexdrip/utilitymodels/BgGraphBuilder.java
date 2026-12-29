@@ -1700,6 +1700,8 @@ public class BgGraphBuilder {
                         }
 
 
+                        if (treatment.insulin <= 0 && treatment.carbs <= 0) continue;
+
                         double height = 6 * bgScale;
                         if (treatment.insulin > 0)
                             height = treatment.insulin; // some scaling needed I think
