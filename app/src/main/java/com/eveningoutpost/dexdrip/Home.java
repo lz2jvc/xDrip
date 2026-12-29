@@ -3844,10 +3844,57 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         final String[] options = optionList.toArray(new String[0]);
         final int[] selectedIndex = {0};
 
-        new AlertDialog.Builder(this)
+                final AlertDialog optionsDialog = new AlertDialog.Builder(this)
                 .setTitle(gs(R.string.options))
-                .setSingleChoiceItems(options, 0, (d, which) -> selectedIndex[0] = which)
+                .setSingleChoiceItems(options, 0, (d, which) -> {
+                    selectedIndex[0] = which;
+                    final Button posBtn = ((AlertDialog) d).getButton(AlertDialog.BUTTON_POSITIVE);
+                    if (posBtn != null) {
+                        final int c = actionCodes.get(which);
+                        final boolean isDelete = (c == 0 || c == 1 || c == 2 || c == 3 || c >= 100);
+                        posBtn.setText(isDelete ? gs(R.string.delete) : gs(R.string.ok));
+                    }
+                })
                 .setPositiveButton(gs(R.string.ok), (d, w) -> {
+                    d.dismiss();
+                    final int code = actionCodes.get(selectedIndex[0]);
+                    if (code == 50 && finalPenSerial != null) {
+                        ChooseInsulinPenDialog.show(this, finalPenSerial);
+                    } else if (code == 10 || code == 11) {
+                        showNoteTextInputDialog(null, targetTs, position, code == 10 ? finalExistingNote : null);
+                    } else if (code >= 200) {
+                        final int carbIdx = code - 200;
+                        Treatments.removeSingleCarbsByUuid(carbUuids.get(carbIdx));
+                        staticRefreshBGCharts();
+                        JoH.static_toast_short(gs(R.string.deleted));
+                    } else if (code >= 100) {
+                        final int doseIdx = code - 100;
+                        Treatments.removeSingleInjectionByUuid(doseUuids.get(doseIdx), doseIndices.get(doseIdx));
+                        staticRefreshBGCharts();
+                        JoH.static_toast_short(gs(R.string.deleted));
+                    } else if (code == 0) {
+                        Treatments.clearPartByTimestamp(targetTs, clusterWindow, true, false, false, isBasalCluster);
+                        JoH.static_toast_short(gs(R.string.deleted));
+                    } else if (code == 1) {
+                        Treatments.clearPartByTimestamp(targetTs, clusterWindow, false, true, false, isBasalCluster);
+                        JoH.static_toast_short(gs(R.string.deleted));
+                    } else if (code == 3) {
+                        Treatments.clearPartByTimestamp(targetTs, clusterWindow, false, false, true, isBasalCluster);
+                        JoH.static_toast_short(gs(R.string.deleted));
+                    } else if (code == 2) {
+                        Treatments.clearPartByTimestamp(targetTs, clusterWindow, true, true, true, isBasalCluster);
+                        JoH.static_toast_short(gs(R.string.deleted));
+                    }
+                })
+                .setNegativeButton(getString(R.string.cancel), (d, w) -> d.dismiss())
+                .create();
+
+        optionsDialog.show();
+        final int initialCode = actionCodes.get(0);
+        final boolean initialIsDelete = (initialCode == 0 || initialCode == 1 || initialCode == 2 || initialCode == 3 || initialCode >= 100);
+        optionsDialog.getButton(AlertDialog.BUTTON_POSITIVE).setText(initialIsDelete ? gs(R.string.delete) : gs(R.string.ok));
+    }
+
                     d.dismiss();
                     final int code = actionCodes.get(selectedIndex[0]);
                     if (code == 50 && finalPenSerial != null) {
