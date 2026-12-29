@@ -2326,7 +2326,6 @@
     <string name="tooltip_forecast_suffix">(forecast)</string>
     <string name="tooltip_trend_suffix">(trend)</string>
     <string name="options">Options</string>
-    <string name="edit_note">Edit note</string>
     <string name="delete_note">Delete note</string>
     <string name="delete_note_only">Delete note only</string>
 
