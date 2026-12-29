@@ -1583,7 +1583,7 @@ tendtime = mytime + maxDurationMs;
         final StringBuilder sb = new StringBuilder();
         for (String part : parts) {
             final String trimmed = part.trim();
-            if (!trimmed.isEmpty() && !trimmed.startsWith("PEN ")) {
+                if (!trimmed.isEmpty() && !trimmed.startsWith("PEN ") && !trimmed.startsWith("Priming ")) {
                 if (sb.length() > 0) sb.append(" \u2192 ");
                 sb.append(trimmed);
             }
@@ -1669,8 +1669,8 @@ tendtime = mytime + maxDurationMs;
         return gson.toJson(this);
     }
 
-    public boolean isPenSyncedDose() {
-        return notes != null && notes.startsWith("PEN");
+        public boolean isPenSyncedDose() {
+        return notes != null && (notes.startsWith("PEN") || notes.contains("PEN "));
     }
 
     public String getPenSerial() {
