@@ -3729,7 +3729,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
             showNoteTextInputDialog(null, timestamp, position);
             return;
         }
-        final boolean isBg = Locale.getDefault().getLanguage().equals("bg");
+            
         final long targetTs = anchor.timestamp;
         final int clusterWindow = (int) (5 * MINUTE_IN_MS);
         final boolean isBasalCluster = anchor.isBasalOnly();
@@ -3781,16 +3781,16 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         final List<String> optionList = new ArrayList<>();
         final List<Integer> actionCodes = new ArrayList<>();
 
-        if (hasNotes) {
-            optionList.add(isBg ? "Редактирай бележката" : "Edit note");
+                if (hasNotes) {
+            optionList.add(gs(R.string.edit_note));
             actionCodes.add(10);
         } else {
-            optionList.add(isBg ? "Добави бележка" : "Add note");
+            optionList.add(gs(R.string.add_note));
             actionCodes.add(11);
         }
 
         if (isPureNoteOnly) {
-            optionList.add(isBg ? "Изтрий бележката" : "Delete note");
+            optionList.add(gs(R.string.delete_note));
             actionCodes.add(3);
         } else {
             if (showIndividualDoses) {
@@ -3814,7 +3814,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
             }
 
             if (hasNotes) {
-                optionList.add(isBg ? "Изтрий само бележката" : "Delete note only");
+                optionList.add(gs(R.string.delete_note_only));
                 actionCodes.add(3);
             }
 
@@ -3829,7 +3829,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         final String[] options = optionList.toArray(new String[0]);
 
         new AlertDialog.Builder(this)
-                .setTitle(isBg ? "Опции за записа" : "Record options")
+                .setTitle(gs(R.string.options))
                 .setItems(options, (d, which) -> {
                     d.dismiss();
                     final int code = actionCodes.get(which);
@@ -3897,9 +3897,8 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
             Home.staticRefreshBGCharts();
 
             if (treatment_text.length() > 0) {
-                final View.OnClickListener mOnClickListener = v -> showTreatmentOptionsDialog(timestamp, -1);
-                boolean isBg = Locale.getDefault().getLanguage().equals("bg");
-                Home.snackBarWithText(isBg ? "Опции" : "Options", getString(R.string.added) + ":    " + treatment_text, mOnClickListener, mActivity);
+            final View.OnClickListener mOnClickListener = v -> showTreatmentOptionsDialog(timestamp, -1);
+                Home.snackBar(R.string.options, getString(R.string.added) + ":    " + treatment_text, mOnClickListener, mActivity);
             }
 
             if (Pref.getBooleanDefaultFalse("default_to_voice_notes")) {
