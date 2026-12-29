@@ -1756,7 +1756,7 @@ public class BgGraphBuilder {
                             pv.note = treatment.getBestShortText();
                         }
                           if (treatmentValues.size() > 0) {
-                             PointValue lastpv = treatmentValues.get(treatmentValues.size() - 1);
+                             PointValueExtended lastpv = (PointValueExtended) treatmentValues.get(treatmentValues.size() - 1);
                           if (Math.abs(lastpv.getX() - pv.getX()) < ((5 * 60 * 1000) / FUZZER)) {
                               if (d)
                                   Log.d(TAG, "Merge treatment difference: " + Double.toString(lastpv.getX() - pv.getX()));
