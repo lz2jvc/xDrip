@@ -1577,16 +1577,18 @@ tendtime = mytime + maxDurationMs;
         return null;
     }
 
-           public String getUserVisibleNote() {
+              public String getUserVisibleNote() {
         if (notes == null || notes.isEmpty()) return "";
-        if (notes.startsWith("PEN ")) {
-            int arrowIdx = notes.indexOf(" \u2192 ");
-            if (arrowIdx >= 0) {
-                return notes.substring(arrowIdx + 3).trim();
+        final String[] parts = notes.split(" \u2192 ");
+        final StringBuilder sb = new StringBuilder();
+        for (String part : parts) {
+            final String trimmed = part.trim();
+            if (!trimmed.isEmpty() && !trimmed.startsWith("PEN ")) {
+                if (sb.length() > 0) sb.append(" \u2192 ");
+                sb.append(trimmed);
             }
-            return "";
         }
-        return notes.trim();
+        return sb.toString();
     }
 
     public String getBestShortText() {
