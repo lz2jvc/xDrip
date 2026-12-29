@@ -9,6 +9,7 @@ import android.os.PowerManager;
 import com.eveningoutpost.dexdrip.Home;
 import com.eveningoutpost.dexdrip.importedlibraries.usbserial.util.HexDump;
 import com.eveningoutpost.dexdrip.models.BgReading;
+import com.eveningoutpost.dexdrip.models.Calibration;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.Prediction;
 import com.eveningoutpost.dexdrip.models.Sensor;
@@ -137,6 +138,8 @@ public class Ob1G5StateMachine {
     private static volatile boolean backup_loaded = false;
     private static final int OLDEST_RAW = 300 * 24 * 60 * 60; // 300 days
     private static volatile long relAutoSessionStartTime = HOUR_IN_MS * 3;
+    private static volatile int lastSentCalGlucose = 0;
+    private static volatile long lastSentCalTimestamp = 0;
 
     public static volatile long maxBackfillPeriod_MS = 0;
 
@@ -900,14 +903,19 @@ public class Ob1G5StateMachine {
                             }
                             break;
 
-
                         case CalibrateRxMessage:
                             final CalibrateRxMessage calibrate = (CalibrateRxMessage) data_packet.msg;
                             if (calibrate.accepted()) {
                                 parent.msg("Calibration accepted");
                                 UserError.Log.ueh(TAG, "Calibration accepted by transmitter");
                                 parent.lastSensorState = CalibrationState.CalibrationSent;
+                                if (lastSentCalGlucose > 0 && lastSentCalTimestamp > 0) {
+                                    Calibration.createNativeConfirmedMarker(lastSentCalGlucose, lastSentCalTimestamp);
+                                    lastSentCalGlucose = 0;
+                                    lastSentCalTimestamp = 0;
+                                }
                             } else {
+                        
                                 final String msg = "Calibration rejected: " + calibrate.message();
                                 UserError.Log.wtf(TAG, msg);
                                 parent.msg(msg);
@@ -963,9 +971,15 @@ public class Ob1G5StateMachine {
                             handleNonSensorRxState(parent, connection);
                             break;
 
-                        default:
+                                                default:
                             val hex = bytesToHex(bytes);
-                            if (!getBestCollectorHardwareName().equals("G7") || !hex.equals("34000100")) {
+                            if (hex.equals("34000100") && lastSentCalGlucose > 0 && lastSentCalTimestamp > 0) {
+                                parent.msg("Calibration accepted");
+                                UserError.Log.ueh(TAG, "Calibration accepted by G7/ONE+ transmitter");
+                                Calibration.createNativeConfirmedMarker(lastSentCalGlucose, lastSentCalTimestamp);
+                                lastSentCalGlucose = 0;
+                                lastSentCalTimestamp = 0;
+                            } else if (!getBestCollectorHardwareName().equals("G7") || !hex.equals("34000100")) {
                                 UserError.Log.e(TAG, "Got unknown packet rx: " + hex);
                             }
 
@@ -1483,6 +1497,8 @@ public class Ob1G5StateMachine {
             }
 
             UserError.Log.uel(TAG, "Queuing Calibration for transmitter: " + BgGraphBuilder.unitized_string_with_units_static(glucose) + " " + JoH.dateTimeText(timestamp));
+            lastSentCalGlucose = glucose;
+            lastSentCalTimestamp = timestamp;
 
             enqueueCommand(new CalibrateTxMessage(
                             glucose, DexTimeKeeper.getDexTime(getTransmitterID(), timestamp)),

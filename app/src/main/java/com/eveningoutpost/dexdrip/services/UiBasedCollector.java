@@ -150,7 +150,7 @@ public class UiBasedCollector extends NotificationListenerService {
         coOptedPackagesAll.add("com.glucotech.app.android");
         coOptedPackagesAll.add("com.diabeloop.dblg2");
         coOptedPackagesAll.add("com.mysugr.android.companion");
-        
+      
         companionAppIoBPackages.add("com.insulet.myblue.pdm");
         companionAppIoBPackages.add("com.medtronic.diabetes.minimedmobile.eu");
 

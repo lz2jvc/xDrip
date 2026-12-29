@@ -754,10 +754,35 @@ public class Calibration extends Model {
                     JoH.static_toast(context, "No close enough reading for Calib (15 min)", Toast.LENGTH_LONG);
                 }
             }
-        } else {
+                } else {
             Log.d("CALIBRATION", "No sensor, cant save!");
         }
         return Calibration.last();
+    }
+
+    public static void createNativeConfirmedMarker(final double bgMgdl, final long timestamp) {
+        try {
+            final Sensor sensor = Sensor.currentSensor();
+            if (sensor == null) return;
+            final Calibration calibration = new Calibration();
+            calibration.sensor = sensor;
+            calibration.sensor_uuid = sensor.uuid;
+            calibration.bg = bgMgdl;
+            calibration.timestamp = timestamp;
+            calibration.raw_timestamp = timestamp;
+            calibration.check_in = false;
+            calibration.sensor_confidence = 0;
+            calibration.slope_confidence = note_only_marker;
+            calibration.slope = 0;
+            calibration.intercept = 0;
+            calibration.sensor_age_at_time_of_estimation = timestamp - sensor.started_at;
+            calibration.uuid = UUID.randomUUID().toString();
+            calibration.save();
+            JoH.clearCache();
+            Home.staticRefreshBGChartsOnIdle();
+        } catch (Exception e) {
+            Log.e(TAG, "Error creating native confirmed calibration marker: " + e);
+        }
     }
 
     /**
