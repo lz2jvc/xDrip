@@ -3723,7 +3723,151 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         showNoteTextInputDialog(myitem, timestamp, -1);
     }
 
+        public void showTreatmentOptionsDialog(final long timestamp, final double position) {
+        final Treatments anchor = Treatments.byTimestamp(timestamp, (int) (5 * MINUTE_IN_MS));
+        if (anchor == null) {
+            showNoteTextInputDialog(null, timestamp, position);
+            return;
+        }
+        final boolean isBg = Locale.getDefault().getLanguage().equals("bg");
+        final long targetTs = anchor.timestamp;
+        final int clusterWindow = (int) (5 * MINUTE_IN_MS);
+        final boolean isBasalCluster = anchor.isBasalOnly();
+        final List<Treatments> foundList = Treatments.latestForGraph(50, targetTs - clusterWindow, targetTs + clusterWindow);
+
+        double sumCarbs = 0;
+        double sumInsulin = 0;
+        String existingNote = "";
+        final List<String> doseLabels = new ArrayList<>();
+        final List<String> doseUuids = new ArrayList<>();
+        final List<Integer> doseIndices = new ArrayList<>();
+        final List<String> carbLabels = new ArrayList<>();
+        final List<String> carbUuids = new ArrayList<>();
+
+        if (foundList != null) {
+            for (Treatments item : foundList) {
+                if (isBasalCluster != item.isBasalOnly()) continue;
+                sumCarbs += item.carbs;
+                if (item.carbs > 0) {
+                    carbLabels.add((JoH.qs(item.carbs, 1) + "g").replace(".0g", "g"));
+                    carbUuids.add(item.uuid);
+                }
+                sumInsulin += item.insulin;
+                if (item.noteHasContent()) {
+                    if (existingNote.length() > 0) existingNote += " \u2192 ";
+                    existingNote += item.notes;
+                }
+                final List<InsulinInjection> injs = item.getInsulinInjections();
+                if (injs != null && !injs.isEmpty()) {
+                    sumInsulin += 0.001;
+                    for (int idx = 0; idx < injs.size(); idx++) {
+                        final InsulinInjection inj = injs.get(idx);
+                        final String pName = inj.getProfile() != null ? inj.getProfile().getName() : "Insulin";
+                        doseLabels.add(pName + " " + JoH.qs(inj.getUnits(), 1) + "U");
+                        doseUuids.add(item.uuid);
+                        doseIndices.add(idx);
+                    }
+                }
+            }
+        }
+
+        final boolean hasCarbs = sumCarbs > 0;
+        final boolean hasInsulin = sumInsulin > 0;
+        final boolean hasNotes = existingNote.length() > 0;
+        final boolean isPureNoteOnly = !hasCarbs && !hasInsulin && hasNotes;
+        final boolean showIndividualDoses = doseLabels.size() >= 2 && doseLabels.size() <= 3;
+        final boolean showIndividualCarbs = carbLabels.size() >= 2 && carbLabels.size() <= 3;
+
+        final List<String> optionList = new ArrayList<>();
+        final List<Integer> actionCodes = new ArrayList<>();
+
+        if (hasNotes) {
+            optionList.add(isBg ? "Редактирай бележката" : "Edit note");
+            actionCodes.add(10);
+        } else {
+            optionList.add(isBg ? "Добави бележка" : "Add note");
+            actionCodes.add(11);
+        }
+
+        if (isPureNoteOnly) {
+            optionList.add(isBg ? "Изтрий бележката" : "Delete note");
+            actionCodes.add(3);
+        } else {
+            if (showIndividualDoses) {
+                for (int i = 0; i < doseLabels.size(); i++) {
+                    optionList.add(gs(R.string.delete) + ": " + doseLabels.get(i));
+                    actionCodes.add(100 + i);
+                }
+            } else if (hasInsulin) {
+                optionList.add(gs(R.string.delete_insulin_only));
+                actionCodes.add(1);
+            }
+
+            if (showIndividualCarbs) {
+                for (int i = 0; i < carbLabels.size(); i++) {
+                    optionList.add(gs(R.string.delete) + ": " + carbLabels.get(i));
+                    actionCodes.add(200 + i);
+                }
+            } else if (hasCarbs) {
+                optionList.add(gs(R.string.delete_carbs_only));
+                actionCodes.add(0);
+            }
+
+            if (hasNotes) {
+                optionList.add(isBg ? "Изтрий само бележката" : "Delete note only");
+                actionCodes.add(3);
+            }
+
+            int componentCount = (hasInsulin ? 1 : 0) + (hasCarbs ? 1 : 0) + (hasNotes ? 1 : 0);
+            if (componentCount > 1 || showIndividualDoses || showIndividualCarbs) {
+                optionList.add(gs(R.string.delete_entire_treatment));
+                actionCodes.add(2);
+            }
+        }
+
+        final String finalExistingNote = existingNote;
+        final String[] options = optionList.toArray(new String[0]);
+
+        new AlertDialog.Builder(this)
+                .setTitle(isBg ? "Опции за записа" : "Record options")
+                .setItems(options, (d, which) -> {
+                    d.dismiss();
+                    final int code = actionCodes.get(which);
+                    if (code == 10 || code == 11) {
+                        showNoteTextInputDialog(null, targetTs, position, code == 10 ? finalExistingNote : null);
+                    } else if (code >= 200) {
+                        final int carbIdx = code - 200;
+                        Treatments.removeSingleCarbsByUuid(carbUuids.get(carbIdx));
+                        staticRefreshBGCharts();
+                        JoH.static_toast_short(gs(R.string.deleted));
+                    } else if (code >= 100) {
+                        final int doseIdx = code - 100;
+                        Treatments.removeSingleInjectionByUuid(doseUuids.get(doseIdx), doseIndices.get(doseIdx));
+                        staticRefreshBGCharts();
+                        JoH.static_toast_short(gs(R.string.deleted));
+                    } else if (code == 0) {
+                        Treatments.clearPartByTimestamp(targetTs, clusterWindow, true, false, false, isBasalCluster);
+                        JoH.static_toast_short(gs(R.string.deleted));
+                    } else if (code == 1) {
+                        Treatments.clearPartByTimestamp(targetTs, clusterWindow, false, true, false, isBasalCluster);
+                        JoH.static_toast_short(gs(R.string.deleted));
+                    } else if (code == 3) {
+                        Treatments.clearPartByTimestamp(targetTs, clusterWindow, false, false, true, isBasalCluster);
+                        JoH.static_toast_short(gs(R.string.deleted));
+                    } else if (code == 2) {
+                        Treatments.clearPartByTimestamp(targetTs, clusterWindow, true, true, true, isBasalCluster);
+                        JoH.static_toast_short(gs(R.string.deleted));
+                    }
+                })
+                .setNegativeButton(getString(R.string.cancel), (d, w) -> d.dismiss())
+                .show();
+    }
+
     public void showNoteTextInputDialog(View myitem, final long timestamp, final double position) {
+        showNoteTextInputDialog(myitem, timestamp, position, null);
+    }
+
+    public void showNoteTextInputDialog(View myitem, final long timestamp, final double position, final String prefillNote) {
         Log.d(TAG, "showNoteTextInputDialog: ts:" + timestamp + " pos:" + position);
         AlertDialog.Builder dialogBuilder = new AlertDialog.Builder(this);
         LayoutInflater inflater = this.getLayoutInflater();
@@ -3734,31 +3878,36 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         final CheckBox cbx = (CheckBox) dialogView.findViewById(R.id.default_to_voice_input);
         cbx.setChecked(Pref.getBooleanDefaultFalse("default_to_voice_notes"));
 
+        if (prefillNote != null) {
+            edt.setText(prefillNote);
+            edt.setSelection(prefillNote.length());
+        }
+
         dialogBuilder.setTitle(R.string.treatment_note);
-        //dialogBuilder.setMessage("Enter text below");
         dialogBuilder.setPositiveButton(R.string.done, (dialog, whichButton) -> {
             String treatment_text = edt.getText().toString().trim();
             Log.d(TAG, "Got treatment note: " + treatment_text);
-            Treatments.create_note(treatment_text, timestamp, position); // timestamp?
+            if (prefillNote != null) {
+                Treatments.clearPartByTimestamp(timestamp, (int) (5 * MINUTE_IN_MS), false, false, true, false);
+                Treatments.clearPartByTimestamp(timestamp, (int) (5 * MINUTE_IN_MS), false, false, true, true);
+            }
+            if (treatment_text.length() > 0) {
+                Treatments.create_note(treatment_text, timestamp, position);
+            }
             Home.staticRefreshBGCharts();
 
             if (treatment_text.length() > 0) {
-                // display snackbar of the snackbar
-                final View.OnClickListener mOnClickListener = v -> Home.startHomeWithExtra(xdrip.getAppContext(), Home.CREATE_TREATMENT_NOTE, Long.toString(timestamp), "-1"); // Let's not enter a y position to avoid having to worry about BG units
-                Home.snackBar(R.string.add_note, getString(R.string.added) + ":    " + treatment_text, mOnClickListener, mActivity);
+                final View.OnClickListener mOnClickListener = v -> showTreatmentOptionsDialog(timestamp, -1);
+                boolean isBg = Locale.getDefault().getLanguage().equals("bg");
+                Home.snackBarWithText(isBg ? "Опции" : "Options", getString(R.string.added) + ":    " + treatment_text, mOnClickListener, mActivity);
             }
 
             if (Pref.getBooleanDefaultFalse("default_to_voice_notes")) {
                 showcasemenu(SHOWCASE_NOTE_LONG);
             }
         });
-        dialogBuilder.setNegativeButton(getString(R.string.cancel), (dialog, whichButton) -> {
-            if (Pref.getBooleanDefaultFalse("default_to_voice_notes")) {
-                showcasemenu(SHOWCASE_NOTE_LONG);
-            }
 
-        });
-                                            final Treatments anchor = Treatments.byTimestamp(timestamp, (int) (5 * MINUTE_IN_MS));
+     final Treatments anchor = Treatments.byTimestamp(timestamp, (int) (5 * MINUTE_IN_MS));
         if (anchor != null) {
             final long targetTs = anchor.timestamp;
             final int clusterWindow = (int) (5 * MINUTE_IN_MS);
@@ -3946,13 +4095,17 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         }
     }
 
-    public static void snackBar(int buttonString, String message, View.OnClickListener mOnClickListener, Activity activity) {
+       public static void snackBar(int buttonString, String message, View.OnClickListener mOnClickListener, Activity activity) {
+        snackBarWithText(activity.getString(buttonString), message, mOnClickListener, activity);
+    }
+
+    public static void snackBarWithText(String buttonText, String message, View.OnClickListener mOnClickListener, Activity activity) {
 
          // Store Snackbar in a variable
         Snackbar snackbar = Snackbar.make(
         activity.findViewById(android.R.id.content),
         message, 15000)
-        .setAction(buttonString, mOnClickListener);
+        .setAction(buttonText, mOnClickListener);
 
         // Disable ALL CAPS and add a clean rounded border to the action button
         Button b = snackbar.getView().findViewById(com.google.android.material.R.id.snackbar_action);
