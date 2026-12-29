@@ -744,7 +744,7 @@ public class Treatments extends Model {
             }
             t.insulin = newSum;
             t.setInsulinInjections(list);
-            if (t.carbs == 0 && t.insulin == 0 && emptyString(t.notes) && t.isEventTypeDefault()) {
+            if (t.carbs == 0 && t.insulin == 0 && emptyString(t.notes) && t.isEventTypeDefault() && !t.isPenSyncedDose()) {
                 delete_by_uuid(t.uuid, true);
             } else {
                 t.save();
