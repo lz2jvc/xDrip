@@ -2636,14 +2636,21 @@ public class BgGraphBuilder {
                     Home.snackBar(R.string.Dose, message,
                             v -> DoseAdjustDialog.show(callerActivity, fuuid), callerActivity);
                     break;
-                default:
-                    final View.OnClickListener mOnClickListener = new View.OnClickListener() {
-                        @Override
-                        public void onClick(View v) {
-                            Home.startHomeWithExtra(xdrip.getAppContext(), Home.CREATE_TREATMENT_NOTE, time.toString(), "-1"); // Let's not enter a y position to avoid having to worry about the BG units
+                                default:
+                    final boolean hasTreatmentHere = Treatments.byTimestamp(time, (int) (5 * Constants.MINUTE_IN_MS)) != null;
+                    final View.OnClickListener mOnClickListener = v -> {
+                        if (hasTreatmentHere && callerActivity instanceof Home) {
+                            ((Home) callerActivity).showTreatmentOptionsDialog(time, -1);
+                        } else {
+                            Home.startHomeWithExtra(xdrip.getAppContext(), Home.CREATE_TREATMENT_NOTE, time.toString(), "-1");
                         }
                     };
-                    Home.snackBar(R.string.add_note, message, mOnClickListener, callerActivity);
+                    if (hasTreatmentHere) {
+                        boolean isBg = Locale.getDefault().getLanguage().equals("bg");
+                        Home.snackBarWithText(isBg ? "Опции" : "Options", message, mOnClickListener, callerActivity);
+                    } else {
+                        Home.snackBar(R.string.add_note, message, mOnClickListener, callerActivity);
+                    }
                     break;
             }
         }
