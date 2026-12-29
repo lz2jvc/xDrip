@@ -1946,7 +1946,7 @@ public class BgGraphBuilder {
                                     }
                                 }
                                 if (fuzzed_timestamp > end_time) {
-                                    predictivehours = (int) (((fuzzed_timestamp - end_time) * FUZZER) / (1000 * 60 * 60)) + 1; // round up to nearest future hour - timestamps in minutes here
+                                    predictivehours = (int) (((fuzzed_timestamp - end_time) * FUZZER) / (1000 * 60 * 60)); // round up to nearest future hour - timestamps in minutes here
                                     if (d)
                                         Log.d(TAG, "Predictive hours updated to: " + predictivehours);
                                 } else {
