@@ -3892,42 +3892,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         optionsDialog.show();
         final int initialCode = actionCodes.get(0);
         final boolean initialIsDelete = (initialCode == 0 || initialCode == 1 || initialCode == 2 || initialCode == 3 || initialCode >= 100);
-        optionsDialog.getButton(AlertDialog.BUTTON_POSITIVE).setText(initialIsDelete ? gs(R.string.delete) : gs(R.string.ok));
-    }
-
-                    d.dismiss();
-                    final int code = actionCodes.get(selectedIndex[0]);
-                    if (code == 50 && finalPenSerial != null) {
-                        ChooseInsulinPenDialog.show(this, finalPenSerial);
-                    } else if (code == 10 || code == 11) {
-                        showNoteTextInputDialog(null, targetTs, position, code == 10 ? finalExistingNote : null);
-                    } else if (code >= 200) {
-                        final int carbIdx = code - 200;
-                        Treatments.removeSingleCarbsByUuid(carbUuids.get(carbIdx));
-                        staticRefreshBGCharts();
-                        JoH.static_toast_short(gs(R.string.deleted));
-                    } else if (code >= 100) {
-                        final int doseIdx = code - 100;
-                        Treatments.removeSingleInjectionByUuid(doseUuids.get(doseIdx), doseIndices.get(doseIdx));
-                        staticRefreshBGCharts();
-                        JoH.static_toast_short(gs(R.string.deleted));
-                    } else if (code == 0) {
-                        Treatments.clearPartByTimestamp(targetTs, clusterWindow, true, false, false, isBasalCluster);
-                        JoH.static_toast_short(gs(R.string.deleted));
-                    } else if (code == 1) {
-                        Treatments.clearPartByTimestamp(targetTs, clusterWindow, false, true, false, isBasalCluster);
-                        JoH.static_toast_short(gs(R.string.deleted));
-                    } else if (code == 3) {
-                        Treatments.clearPartByTimestamp(targetTs, clusterWindow, false, false, true, isBasalCluster);
-                        JoH.static_toast_short(gs(R.string.deleted));
-                    } else if (code == 2) {
-                        Treatments.clearPartByTimestamp(targetTs, clusterWindow, true, true, true, isBasalCluster);
-                        JoH.static_toast_short(gs(R.string.deleted));
-                    }
-                })
-                .setNegativeButton(getString(R.string.cancel), (d, w) -> d.dismiss())
-                .show();
-    }
+        optionsDialog.getButton(AlertDialog.BUTTON_POSITIVE).setText(initialIsDelete ? gs(R.string.delete) : gs(R.string.ok))
 
     public void showNoteTextInputDialog(View myitem, final long timestamp, final double position) {
         showNoteTextInputDialog(myitem, timestamp, position, null);
