@@ -111,17 +111,6 @@ public class SaveCompleted implements ICompleted {
         }
         val primeTime = dose.timestamp;
         val primeMax = primeTime + timeThreshold;
-        val primeMin = primeTime - timeThreshold;
-
-        // find earlier prime that could make this not a prime
-        for (val nextDose : cache) {
-            if ((nextDose.timestamp < primeTime)
-                    && nextDose.timestamp > primeMin
-                    && !nextDose.uuid.equals(dose.uuid)
-                    && nextDose.insulin == 0.0d) {
-                return false;
-            }
-        }
 
         // find real dose that could make this a prime
         for (val nextDose : cache) {
@@ -153,6 +142,7 @@ public class SaveCompleted implements ICompleted {
                 if (isPrimingDose(cache, dose, doseThreshold, timeThreshold)) {
                     dose.notes = PRIMING + " " + dose.insulin + "U" + "\n" + dose.notes;
                     dose.insulin = 0;
+                    dose.setInsulinInjections(new java.util.ArrayList<>());
                     dose.save();
                     UserError.Log.d(TAG, "Removed priming dose @ " + JoH.dateTimeText(dose.timestamp) + " " + dose.notes);
                 }
