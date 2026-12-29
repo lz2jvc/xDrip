@@ -315,10 +315,7 @@ public class Treatments extends Model {
                 }
             }
 
-            if (existing != null) {
-                if (carbs > 0) {
-                    existing.carbs += carbs;
-                }
+                if (existing != null && carbs == 0) {
                 if (insulinSum > 0) {
                     existing.insulin += insulinSum;
                     final List<InsulinInjection> combined = new ArrayList<>();
@@ -696,7 +693,7 @@ public class Treatments extends Model {
             Log.e(TAG, "Couldn't find a treatment near enough to " + JoH.dateTimeText(timestamp) + " to delete!");
         }
     }
-           public static void clearPartByTimestamp(long timestamp, int accuracy, boolean clearCarbs, boolean clearInsulin, boolean basalOnlyFilter) {
+               public static void clearPartByTimestamp(long timestamp, int accuracy, boolean clearCarbs, boolean clearInsulin, boolean clearNotes, boolean basalOnlyFilter) {
         final List<Treatments> list = new Select()
                 .from(Treatments.class)
                 .where("timestamp <= ? and timestamp >= ?", (timestamp + accuracy), (timestamp - accuracy))
@@ -713,6 +710,9 @@ public class Treatments extends Model {
                 t.insulin = 0;
                 t.setInsulinInjections(new ArrayList<>());
             }
+            if (clearNotes) {
+                t.notes = null;
+            }
             if (t.carbs == 0 && t.insulin == 0 && emptyString(t.notes) && t.isEventTypeDefault()) {
                 delete_by_uuid(t.uuid, true);
             } else {
@@ -724,8 +724,12 @@ public class Treatments extends Model {
         Home.staticRefreshBGCharts();
     }
 
+    public static void clearPartByTimestamp(long timestamp, int accuracy, boolean clearCarbs, boolean clearInsulin, boolean basalOnlyFilter) {
+        clearPartByTimestamp(timestamp, accuracy, clearCarbs, clearInsulin, false, basalOnlyFilter);
+    }
+
     public static void clearPartByTimestamp(long timestamp, int accuracy, boolean clearCarbs, boolean clearInsulin) {
-        clearPartByTimestamp(timestamp, accuracy, clearCarbs, clearInsulin, false);
+        clearPartByTimestamp(timestamp, accuracy, clearCarbs, clearInsulin, false, false);
     }
 
     public static void removeSingleInjectionByUuid(final String uuid, final int injectionIndex) {
@@ -748,6 +752,20 @@ public class Treatments extends Model {
                 pushTreatmentSync(t, false, null);
                 Home.staticRefreshBGCharts();
             }
+        }
+    }
+
+    public static void removeSingleCarbsByUuid(final String uuid) {
+        final Treatments t = byuuid(uuid);
+        if (t == null) return;
+        t.carbs = 0;
+        if (t.carbs == 0 && t.insulin == 0 && emptyString(t.notes) && t.isEventTypeDefault()) {
+            delete_by_uuid(t.uuid, true);
+        } else {
+            t.save();
+            com.eveningoutpost.dexdrip.tidepool.TidepoolUploader.rewriteRecentData(t.timestamp);
+            pushTreatmentSync(t, false, null);
+            Home.staticRefreshBGCharts();
         }
     }
     
