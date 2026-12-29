@@ -1570,15 +1570,18 @@ tendtime = mytime + maxDurationMs;
         return null;
     }
 
-    public String getBestShortText() {
+        public String getBestShortText() {
         if (!eventType.equals(DEFAULT_EVENT_TYPE)) {
             return eventType;
         } else {
+            final String carbsStr = (carbs > 0) ? ((JoH.qs(carbs, 1) + "g").replace(".0g", "g")) : "";
             if (hasInsulinInjections()) {
-                return getInsulinInjectionsShortString()
-                        + (noteHasContent() ? (" " + notes) : "");
+                return (getInsulinInjectionsShortString().trim()
+                        + (carbsStr.isEmpty() ? "" : ("  " + carbsStr))
+                        + (noteHasContent() ? ("  " + notes) : "")).trim();
             } else {
-                return noteHasContent() ? notes : "Treatment";
+                final String base = (carbsStr + (noteHasContent() ? ("  " + notes) : "")).trim();
+                return base.isEmpty() ? "Treatment" : base;
             }
         }
     }
