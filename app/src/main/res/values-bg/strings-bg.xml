@@ -1814,8 +1814,6 @@
     <string name="reschedule_with_new_timing">Пренасрочване с нов тайминг?</string>
     <string name="select_new_sound_source">Изберете нов източник на звук</string>
     <string name="snooze_done">← Отлагане / Готово →</string>
-    <string name="zero_value">Нулева стойност </string>
-    <string name="adjust_dose">Регулирай доза</string>
     <string name="Dose">Доза</string>
     <string name="choose_type">Избор на тип</string>
     <string name="invalid_serial">Невалиден сериен</string>
