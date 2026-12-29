@@ -140,7 +140,7 @@ public class Treatments extends Model {
         return sb.toString();
     }
 
-    private void setInsulinInjections(List<InsulinInjection> i) {
+    public void setInsulinInjections(List<InsulinInjection> i) {
         // TODO possiblity here to preserve null if Multiple Injections is not enabled
         if (i == null) {
             i = new ArrayList<>();
