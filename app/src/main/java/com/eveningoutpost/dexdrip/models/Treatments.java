@@ -1236,7 +1236,7 @@ public class Treatments extends Model {
 tendtime = mytime + maxDurationMs;
     
             if (tendtime > startTime + 30 * HOUR_IN_MS)
-                tendtime = startTime + 30 * HOUR_IN_MS;   // dont look more than 6h in future // TODO review time limit
+                tendtime = startTime + 30 * HOUR_IN_MS;   // look up to 24h in future
             if (thisTreatment.insulin > 0) {
                 // lay down insulin on board
                 do {

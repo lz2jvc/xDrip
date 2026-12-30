@@ -793,7 +793,7 @@ public class BgGraphBuilder {
                 lines.add(subLine); // iob line
             }
 
-            predictive_end_time = simple ? end_time : ((end_time * FUZZER) + (60000 * 10) + (Constants.HOUR_IN_MS * predictivehours)) / FUZZER; // used first in ideal/highline
+              predictive_end_time = simple ? end_time : ((end_time * FUZZER) + (60000 * 10) + (Constants.HOUR_IN_MS * (predictivehours + 1))) / FUZZER; // used first in ideal/highline
 //            predictive_end_time = (new Date().getTime() + (60000 * 10) + (1000 * 60 * 60 * predictivehours)) / FUZZER; // used first in ideal/highline
 
 
@@ -1946,7 +1946,7 @@ public class BgGraphBuilder {
                                     }
                                 }
                                 if (fuzzed_timestamp > end_time) {
-                                    predictivehours = (int) (((fuzzed_timestamp - end_time) * FUZZER) / (1000 * 60 * 60)) + 1; // round up to nearest future hour - timestamps in minutes here
+                                    predictivehours = (int) (((fuzzed_timestamp - end_time) * FUZZER) / (1000 * 60 * 60 + 1)); // round up to nearest future hour - timestamps in minutes here
                                     if (d)
                                         Log.d(TAG, "Predictive hours updated to: " + predictivehours);
                                 } else {
@@ -1975,6 +1975,15 @@ public class BgGraphBuilder {
 
                             }
                         }
+                        
+                            if (!iobValues.isEmpty()) {
+                            final long futureEnd = ((end_time * FUZZER) + (60000 * 10) + (Constants.HOUR_IN_MS * predictivehours)) / FUZZER;
+                            final PointValue lastIobPt = iobValues.get(iobValues.size() - 1);
+                            if (lastIobPt.getX() < futureEnd) {
+                                iobValues.add(new HPointValue((double) futureEnd, lastIobPt.getY()));
+                            }
+                        }
+
                         if (d)
                             Log.i(TAG, "Size of iob: " + Integer.toString(iobinfo.size()) + " Predictive hours: " + Integer.toString(predictivehours)
                                     + " Predicted end game change: " + JoH.qs(predictedbg - mylastbg.calculated_value_mmol())
@@ -2266,9 +2275,9 @@ public class BgGraphBuilder {
         if (calendar.getTimeInMillis() < (start_time * FUZZER)) {
             calendar.add(Calendar.HOUR, 1);
         }
-        while (calendar.getTimeInMillis() < ((end_time * FUZZER) + ((long) predictivehours * 60 * 60 * 1000))) {
-            xAxisValues.add(new AxisValue(((double)calendar.getTimeInMillis() / FUZZER), (timeFormat.format(calendar.getTimeInMillis())).toCharArray()));
-            calendar.add(Calendar.HOUR, 1);
+        while (calendar.getTimeInMillis() < ((end_time * FUZZER) + ((long) (predictivehours + 1) * 60 * 60 * 1000))) {
+               xAxisValues.add(new AxisValue(((double)calendar.getTimeInMillis() / FUZZER), (timeFormat.format(calendar.getTimeInMillis())).toCharArray()));
+               calendar.add(Calendar.HOUR, 1);
         }
 
         //for (int l = 0; l <= (24 + predictivehours); l++) {
