@@ -2215,6 +2215,8 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         chart.setViewportChangeListener(new MainChartViewPortListener());
         Viewport maxVp = new Viewport(chart.getMaximumViewport());
         maxVp.right = (float) bgGraphBuilder.predictive_end_time;
+        chart.setViewportCalculationEnabled(false);
+        previewChart.setViewportCalculationEnabled(false);
         chart.setMaximumViewport(maxVp);
         previewChart.setMaximumViewport(maxVp);
         updateStuff = true;
