@@ -1415,13 +1415,6 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
 
                 }
             }
-                if (companionAppSelector != null) {
-                if (collectionType == DexCollectionType.UiBased) {
-                    PreferenceGroups.add(collectionCategory, companionAppSelector);
-                   } else {
-                    collectionCategory.removePreference(companionAppSelector);
-                }
-            }
 
             final Preference companionAppSelector = findPreference("companion_app_selector");
             if (companionAppSelector != null) {
@@ -2627,6 +2620,14 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
                             PreferenceGroups.add(collectionCategory, li3SetupScreen);
                         } else {
                             collectionCategory.removePreference(li3SetupScreen);
+                        }
+                    }
+                    
+                    if (companionAppSelector != null) {
+                        if (collectionType == DexCollectionType.UiBased) {
+                            PreferenceGroups.add(collectionCategory, companionAppSelector);
+                        } else {
+                            collectionCategory.removePreference(companionAppSelector);
                         }
                     }
 
