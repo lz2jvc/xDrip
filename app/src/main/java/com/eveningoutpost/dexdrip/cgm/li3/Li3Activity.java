@@ -74,6 +74,9 @@ public class Li3Activity extends ActivityWithMenu {
     private TextView status;
     private Button download;
     private Button sensorApp;
+    private boolean nfcConfirmed = false;
+    private Button scanNfcButton;
+    private android.os.CountDownTimer nfcTimer;
     private boolean offeredDownload;
     private boolean offeredNfc;
     /** A download is running; a second tap would start another. */
@@ -106,6 +109,10 @@ public class Li3Activity extends ActivityWithMenu {
         sensorApp = new Button(this);
         sensorApp.setOnClickListener(v -> chooseApp());
         layout.addView(sensorApp);
+        scanNfcButton = new Button(this);
+        scanNfcButton.setText(R.string.li3_scan_nfc_button);
+        scanNfcButton.setOnClickListener(v -> showSafetyWarningDialog());
+        layout.addView(scanNfcButton);
 
         status = new TextView(this);
         status.setPadding(0, pad, 0, pad);
@@ -131,7 +138,9 @@ public class Li3Activity extends ActivityWithMenu {
     public void onResume() {
         super.onResume();
         // a scan on this screen is read here, so the start or takeover question is asked on it
-        NFControl.initNFC(this, false);
+        if (nfcConfirmed) {
+            NFControl.initNFC(this, false);
+        }
         handler.removeCallbacks(refresher);
         refresher.run();
         if (locationReady() && !offerDownload()) {
@@ -143,6 +152,16 @@ public class Li3Activity extends ActivityWithMenu {
     public void onPause() {
         super.onPause();
         handler.removeCallbacks(refresher);
+        if (nfcTimer != null) {
+            nfcTimer.cancel();
+            nfcTimer = null;
+        }
+        nfcConfirmed = false;
+        if (scanNfcButton != null) {
+            scanNfcButton.setText(R.string.li3_scan_nfc_button);
+            scanNfcButton.setEnabled(true);
+        }
+        
         NFControl.initNFC(this, true); // disables
     }
 
@@ -366,6 +385,72 @@ public class Li3Activity extends ActivityWithMenu {
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
+    }
+    
+    private void showSafetyWarningDialog() {
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(pad, pad, pad, pad);
+
+            TextView msg = new TextView(this);
+        msg.setText(android.text.Html.fromHtml(gs(R.string.li3_warning_dialog_message), android.text.Html.FROM_HTML_MODE_LEGACY));
+        msg.setTextSize(16f);
+        msg.setPadding(pad, pad, pad, pad);
+        msg.setBackgroundColor(android.graphics.Color.parseColor("#FFF3E0"));
+        msg.setTextColor(android.graphics.Color.BLACK);
+        root.addView(msg);
+
+        LinearLayout buttonsRow = new LinearLayout(this);
+        buttonsRow.setOrientation(LinearLayout.HORIZONTAL);
+        buttonsRow.setPadding(0, pad * 2, 0, 0);
+
+        Button cancelBtn = new Button(this);
+        cancelBtn.setText(R.string.li3_warning_cancel);
+
+        android.view.View spacer = new android.view.View(this);
+        LinearLayout.LayoutParams spacerParams = new LinearLayout.LayoutParams(0, 0, 1.0f);
+
+        Button continueBtn = new Button(this);
+        continueBtn.setText(R.string.li3_warning_continue);
+        buttonsRow.addView(cancelBtn);
+        buttonsRow.addView(spacer, spacerParams);
+        buttonsRow.addView(continueBtn);
+        root.addView(buttonsRow);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.li3_warning_dialog_title)
+                .setView(root)
+                .setCancelable(true)
+                .create();
+
+        cancelBtn.setOnClickListener(v -> dialog.dismiss());
+            continueBtn.setOnClickListener(v -> {
+            nfcConfirmed = true;
+            NFControl.initNFC(this, false);
+            scanNfcButton.setEnabled(false);
+            JoH.static_toast_long(gs(R.string.li3_nfc_active_toast));
+            dialog.dismiss();
+
+            if (nfcTimer != null) nfcTimer.cancel();
+            nfcTimer = new android.os.CountDownTimer(60_000, 1_000) {
+                @Override
+                public void onTick(long millisUntilFinished) {
+                    long sec = millisUntilFinished / 1000;
+                    scanNfcButton.setText(gs(R.string.li3_nfc_active_button) + " (" + sec + "s)");
+                }
+
+                @Override
+                public void onFinish() {
+                    nfcConfirmed = false;
+                    NFControl.initNFC(Li3Activity.this, true);
+                    scanNfcButton.setText(R.string.li3_scan_nfc_button);
+                    scanNfcButton.setEnabled(true);
+                }
+            }.start();
+        });
+
+        dialog.show();
     }
 
     @Override

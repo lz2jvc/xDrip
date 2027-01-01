@@ -57,6 +57,9 @@ public class UiBasedCollector extends NotificationListenerService {
     private static final String TAG = UiBasedCollector.class.getSimpleName();
     private static final String UI_BASED_STORE_LAST_VALUE = "UI_BASED_STORE_LAST_VALUE";
     private static final String UI_BASED_STORE_LAST_REPEAT = "UI_BASED_STORE_LAST_REPEAT";
+    private static final String UI_BASED_LOCKED_PACKAGE = "UI_BASED_LOCKED_PACKAGE";
+    private static final String UI_BASED_SEEN_PACKAGES = "UI_BASED_SEEN_PACKAGES";
+    private static final int COMPANION_CONFLICT_NOTIF_ID = 49123;
     private static final String COMPANION_APP_IOB_ENABLED_PREFERENCE_KEY = "fetch_iob_from_companion_app";
     private static final String ENABLED_NOTIFICATION_LISTENERS = "enabled_notification_listeners";
     private static final String ACTION_NOTIFICATION_LISTENER_SETTINGS = "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS";
@@ -173,10 +176,21 @@ public class UiBasedCollector extends NotificationListenerService {
     @Override
     public void onNotificationPosted(final StatusBarNotification sbn) {
         val fromPackage = sbn.getPackageName();
-        if (coOptedPackages.contains(fromPackage)) {
+            if (coOptedPackages.contains(fromPackage)) {
             if (getDexCollectionType() == UiBased) {
                 UserError.Log.d(TAG, "Notification from: " + fromPackage);
                 if (sbn.isOngoing() || coOptedPackagesAll.contains(fromPackage)) {
+                    rememberSeenPackage(fromPackage);
+                    String lockedPkg = PersistentStore.getString(UI_BASED_LOCKED_PACKAGE);
+                    if (lockedPkg == null || lockedPkg.isEmpty()) {
+                        lockedPkg = fromPackage;
+                        PersistentStore.setString(UI_BASED_LOCKED_PACKAGE, lockedPkg);
+                        UserError.Log.uel(TAG, "Companion App locked to: " + lockedPkg);
+                    } else if (!lockedPkg.equals(fromPackage)) {
+                        UserError.Log.uel(TAG, "Ignoring secondary Companion App: " + fromPackage + " (locked to " + lockedPkg + ")");
+                        notifyConflict(lockedPkg, fromPackage);
+                        return;
+                    }
                     lastPackage = fromPackage;
                     processNotification(sbn.getNotification());
                     BlueTails.immortality();
@@ -567,5 +581,65 @@ public class UiBasedCollector extends NotificationListenerService {
             }
         }
         return false;
+    }
+        private static void rememberSeenPackage(final String pkg) {
+        String seen = PersistentStore.getString(UI_BASED_SEEN_PACKAGES);
+        if (seen == null) seen = "";
+        for (String existing : seen.split(",")) {
+            if (existing.equals(pkg)) return;
+        }
+        seen = seen.isEmpty() ? pkg : seen + "," + pkg;
+        PersistentStore.setString(UI_BASED_SEEN_PACKAGES, seen);
+    }
+
+    private static String getAppLabel(final String pkg) {
+        try {
+            android.content.pm.PackageManager pm = xdrip.getAppContext().getPackageManager();
+            return pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString();
+        } catch (Exception e) {
+            return pkg;
+        }
+    }
+
+    private static void notifyConflict(final String lockedPkg, final String ignoredPkg) {
+        if (JoH.pratelimit("companion-conflict-notify", 3600)) {
+            android.content.Context ctx = xdrip.getAppContext();
+            Intent intent = new Intent(ctx, com.eveningoutpost.dexdrip.utils.Preferences.class);
+            android.app.PendingIntent pi = android.app.PendingIntent.getActivity(
+                    ctx, 0, intent, android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
+            String title = gs(R.string.companion_conflict_notif_title);
+            String body = xdrip.gs(R.string.companion_conflict_notif_text, getAppLabel(lockedPkg), getAppLabel(ignoredPkg));
+            JoH.showNotification(title, body, pi, COMPANION_CONFLICT_NOTIF_ID, false, false, false);
+        }
+    }
+
+    public static void showAppSelectionDialog(final Activity activity) {
+        if (activity == null) return;
+        String seen = PersistentStore.getString(UI_BASED_SEEN_PACKAGES);
+        if (seen == null || seen.trim().isEmpty()) {
+            JoH.static_toast_long(gs(R.string.companion_no_apps_detected));
+            return;
+        }
+        final String[] pkgs = seen.split(",");
+        final String lockedPkg = PersistentStore.getString(UI_BASED_LOCKED_PACKAGE);
+        final String[] labels = new String[pkgs.length];
+        int checkedIndex = 0;
+        for (int i = 0; i < pkgs.length; i++) {
+                labels[i] = getAppLabel(pkgs[i]);
+            if (pkgs[i].equals(lockedPkg)) {
+                checkedIndex = i;
+            }
+        }
+        new android.app.AlertDialog.Builder(activity)
+                .setTitle(R.string.companion_select_app_title)
+                .setSingleChoiceItems(labels, checkedIndex, (dialog, which) -> {
+                    String chosen = pkgs[which];
+                    PersistentStore.setString(UI_BASED_LOCKED_PACKAGE, chosen);
+                    JoH.cancelNotification(COMPANION_CONFLICT_NOTIF_ID);
+                    JoH.static_toast_long(xdrip.gs(R.string.companion_switched_toast, getAppLabel(chosen)));
+                    dialog.dismiss();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 }

@@ -72,6 +72,7 @@ import com.eveningoutpost.dexdrip.cgm.carelinkfollow.CareLinkFollowService;
 import com.eveningoutpost.dexdrip.cgm.carelinkfollow.auth.CareLinkAuthType;
 import com.eveningoutpost.dexdrip.cgm.dex.TxIdHelper;
 import com.eveningoutpost.dexdrip.cgm.li3.Li3Nfc;
+import com.eveningoutpost.dexdrip.cgm.li3.Li3Activity;
 import com.eveningoutpost.dexdrip.cgm.nsfollow.NightscoutFollow;
 import com.eveningoutpost.dexdrip.cgm.sharefollow.ShareFollowService;
 import com.eveningoutpost.dexdrip.cgm.webfollow.Cpref;
@@ -1403,6 +1404,29 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
             final ListPreference currentCalibrationPlugin = (ListPreference)findPreference("current_calibration_plugin");
             final PreferenceCategory collectionCategory = (PreferenceCategory) findPreference("collection_category");
 
+            final Preference li3SetupScreen = findPreference("li3_setup_screen");
+            if (li3SetupScreen != null) {
+                li3SetupScreen.setOnPreferenceClickListener(preference -> {
+                    startActivity(new Intent(getActivity(), Li3Activity.class));
+                    return true;
+                });
+                if (collectionType != DexCollectionType.Li3) {
+                    collectionCategory.removePreference(li3SetupScreen);
+
+                }
+            }
+
+            final Preference companionAppSelector = findPreference("companion_app_selector");
+            if (companionAppSelector != null) {
+                companionAppSelector.setOnPreferenceClickListener(preference -> {
+                    UiBasedCollector.showAppSelectionDialog(getActivity());
+                    return true;
+                });
+                if (collectionType != DexCollectionType.UiBased) {
+                    collectionCategory.removePreference(companionAppSelector);
+                }
+            }
+
             final Preference shareKey = findPreference("share_key");
             shareKey.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
                 @Override
@@ -2590,6 +2614,22 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
                         alertsCategory.removePreference(calibrationAlertsScreen);
                         AllPrefsFragment.this.prefs.edit().putBoolean("calibration_notifications", false).apply();
                     }
+                    
+                    if (li3SetupScreen != null) {
+                        if (collectionType == DexCollectionType.Li3) {
+                            PreferenceGroups.add(collectionCategory, li3SetupScreen);
+                        } else {
+                            collectionCategory.removePreference(li3SetupScreen);
+                        }
+                    }
+                    
+                    if (companionAppSelector != null) {
+                        if (collectionType == DexCollectionType.UiBased) {
+                            PreferenceGroups.add(collectionCategory, companionAppSelector);
+                        } else {
+                            collectionCategory.removePreference(companionAppSelector);
+                        }
+                    }
 
                     if (DexCollectionType.hasNfcScan(collectionType)) {
                         PreferenceGroups.add(collectionCategory, nfcSettings);
@@ -2855,6 +2895,16 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
         private void show_nfc_settings_for(DexCollectionType collectionType) {
             try {
                 final PreferenceScreen nfcScreen = (PreferenceScreen) findPreference("xdrip_plus_nfc_settings");
+                if (collectionType == DexCollectionType.Li3) {
+                    nfcScreen.setTitle(R.string.li3_graph_settings_title);
+                    nfcScreen.setSummary(R.string.li3_graph_settings_summary);
+                    nfcScreen.setIcon(android.R.drawable.ic_menu_sort_by_size);
+                } else {
+                    nfcScreen.setTitle(R.string.nfc_scan_features);
+                    nfcScreen.setSummary(R.string.nfc_options);
+                    nfcScreen.setIcon(R.drawable.ic_nfc_grey600_48dp);
+                }
+
                 final List<String> unused = Li3Nfc.unusedNfcSettings(collectionType);
                 for (final String key : Li3Nfc.unusedNfcSettings(DexCollectionType.Li3)) {
                     // the expiry days may already be off the screen, so that one comes from its field

@@ -2273,5 +2273,24 @@
     <string name="options">Опции</string>
     <string name="delete_note">Изтрий бележката</string>
     <string name="delete_note_only">Изтрий само бележката</string>
+    <!-- Libre 3 Setup & Safety Warning -->
+    <string name="li3_setup_screen_title">Настройка и свързване на Libre 3</string>
+    <string name="li3_setup_screen_summary">Свързване, Account ID и статус на сензора</string>
+    <string name="li3_graph_settings_title">Настройки на графиката (Libre 3)</string>
+    <string name="li3_graph_settings_summary">Изглаждане на данните и NFC превключвател</string>
+    <string name="li3_scan_nfc_button">Сканиране и свързване на сензор (NFC)</string>
+    <string name="li3_nfc_active_button">✓ NFC е активно — доближете сензора</string>
+    <string name="li3_nfc_active_toast">NFC е активно. Доближете телефона до сензора.</string>
+    <string name="li3_warning_dialog_title">⚠️ ВНИМАНИЕ ПРЕДИ NFC СКАНИРАНЕ</string>
+    <string name="li3_warning_dialog_message"><![CDATA[<b>Можете да продължите САМО ако сензорът е:</b><br/><br/><b>1. Чисто нов</b> (още не е стартиран никъде).<br/><b>2. Активиран с официалното приложение на Abbott</b> — след като е въведен Account ID.<br/><br/><b>⛔ Във всички останали случаи (Juggluco, четец/Reader или друго приложение):</b><br/>Прехвърлянето <b>НЕ</b> се поддържа! Ако сканирате сензора, той ще прекъсне връзката и ще го загубите напълно.]]></string>
+    <string name="li3_warning_cancel">ОТКАЗ</string>
+    <string name="li3_warning_continue">ПРОДЪЛЖИ</string>
+    <!-- Companion App Conflict Protection -->
+    <string name="companion_select_app_title">Избор на Companion приложение</string>
+    <string name="companion_select_app_summary">Изберете от кое приложение да се четат известията за кръвна захар</string>
+    <string name="companion_conflict_notif_title">Открити са две Companion приложения</string>
+    <string name="companion_conflict_notif_text">Продължаваме с %1$s (игнорираме %2$s). Натиснете тук за смяна.</string>
+    <string name="companion_no_apps_detected">Все още не са засечени известия от Companion приложение. Уверете се, че приложението на сензора работи.</string>
+    <string name="companion_switched_toast">Източникът е превключен към: %1$s</string>
 
 </resources>
