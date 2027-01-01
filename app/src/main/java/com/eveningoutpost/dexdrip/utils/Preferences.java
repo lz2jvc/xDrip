@@ -2878,7 +2878,7 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
                 if (collectionType == DexCollectionType.Li3) {
                     nfcScreen.setTitle(R.string.li3_graph_settings_title);
                     nfcScreen.setSummary(R.string.li3_graph_settings_summary);
-                    nfcScreen.setIcon(null);
+                    nfcScreen.setIcon(R.drawable.ic_timeline_grey600_48dp);
                 } else {
                     nfcScreen.setTitle(R.string.nfc_scan_features);
                     nfcScreen.setSummary(R.string.nfc_options);
