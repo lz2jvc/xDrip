@@ -72,6 +72,7 @@ import com.eveningoutpost.dexdrip.cgm.carelinkfollow.CareLinkFollowService;
 import com.eveningoutpost.dexdrip.cgm.carelinkfollow.auth.CareLinkAuthType;
 import com.eveningoutpost.dexdrip.cgm.dex.TxIdHelper;
 import com.eveningoutpost.dexdrip.cgm.li3.Li3Nfc;
+import com.eveningoutpost.dexdrip.cgm.li3.Li3Activity;
 import com.eveningoutpost.dexdrip.cgm.nsfollow.NightscoutFollow;
 import com.eveningoutpost.dexdrip.cgm.sharefollow.ShareFollowService;
 import com.eveningoutpost.dexdrip.cgm.webfollow.Cpref;
@@ -2590,6 +2591,14 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
                         alertsCategory.removePreference(calibrationAlertsScreen);
                         AllPrefsFragment.this.prefs.edit().putBoolean("calibration_notifications", false).apply();
                     }
+                    
+                    if (li3SetupScreen != null) {
+                        if (collectionType == DexCollectionType.Li3) {
+                            PreferenceGroups.add(collectionCategory, li3SetupScreen);
+                        } else {
+                            collectionCategory.removePreference(li3SetupScreen);
+                        }
+                    }
 
                     if (DexCollectionType.hasNfcScan(collectionType)) {
                         PreferenceGroups.add(collectionCategory, nfcSettings);
@@ -2855,6 +2864,13 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
         private void show_nfc_settings_for(DexCollectionType collectionType) {
             try {
                 final PreferenceScreen nfcScreen = (PreferenceScreen) findPreference("xdrip_plus_nfc_settings");
+                if (collectionType == DexCollectionType.Li3) {
+                   nfcScreen.setTitle(R.string.li3_graph_settings_title);
+                   nfcScreen.setSummary(R.string.li3_graph_settings_summary);
+          } else {
+                   nfcScreen.setTitle(R.string.nfc_scan_features);
+                   nfcScreen.setSummary(R.string.nfc_options);
+                }
                 final List<String> unused = Li3Nfc.unusedNfcSettings(collectionType);
                 for (final String key : Li3Nfc.unusedNfcSettings(DexCollectionType.Li3)) {
                     // the expiry days may already be off the screen, so that one comes from its field
