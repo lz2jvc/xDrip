@@ -382,8 +382,8 @@ public class Li3Activity extends ActivityWithMenu {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(pad, pad, pad, pad);
 
-        TextView msg = new TextView(this);
-        msg.setText(R.string.li3_warning_dialog_message);
+            TextView msg = new TextView(this);
+        msg.setText(android.text.Html.fromHtml(gs(R.string.li3_warning_dialog_message_html), android.text.Html.FROM_HTML_MODE_LEGACY));
         msg.setTextSize(16f);
         msg.setPadding(pad, pad, pad, pad);
         msg.setBackgroundColor(android.graphics.Color.parseColor("#FFF3E0"));
@@ -409,7 +409,6 @@ public class Li3Activity extends ActivityWithMenu {
 
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(R.string.li3_warning_dialog_title)
-                .setIcon(android.R.drawable.ic_dialog_alert)
                 .setView(root)
                 .setCancelable(true)
                 .create();
