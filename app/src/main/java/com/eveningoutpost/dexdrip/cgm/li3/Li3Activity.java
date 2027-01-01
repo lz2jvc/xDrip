@@ -394,7 +394,7 @@ public class Li3Activity extends ActivityWithMenu {
         root.setPadding(pad, pad, pad, pad);
 
             TextView msg = new TextView(this);
-        msg.setText(android.text.Html.fromHtml(gs(R.string.li3_warning_dialog_message_html), android.text.Html.FROM_HTML_MODE_LEGACY));
+        msg.setText(android.text.Html.fromHtml(gs(R.string.li3_warning_dialog_message), android.text.Html.FROM_HTML_MODE_LEGACY));
         msg.setTextSize(16f);
         msg.setPadding(pad, pad, pad, pad);
         msg.setBackgroundColor(android.graphics.Color.parseColor("#FFF3E0"));
