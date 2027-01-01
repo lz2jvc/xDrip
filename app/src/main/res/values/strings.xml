@@ -2338,5 +2338,12 @@
     <string name="li3_warning_dialog_message"><![CDATA[<b>Proceed ONLY if the sensor is:</b><br/><br/><b>1. Brand new</b> (never started anywhere).<br/><b>2. Started with the official Abbott app</b> — after your Account ID has been entered.<br/><br/><b>⛔ In all other cases (Juggluco, Reader, or another app):</b><br/>Transfer is <b>NOT</b> supported! Scanning the sensor will break its connection and you will lose it permanently.]]></string>
     <string name="li3_warning_cancel">CANCEL</string>
     <string name="li3_warning_continue">CONTINUE</string>
-    
+        <!-- Companion App Conflict Protection -->
+    <string name="companion_select_app_title">Select Companion App Source</string>
+    <string name="companion_select_app_summary">Choose which app xDrip should read glucose notifications from</string>
+    <string name="companion_conflict_notif_title">Multiple Companion Apps Detected</string>
+    <string name="companion_conflict_notif_text">Continuing with %1$s (ignoring %2$s). Tap here to switch source.</string>
+    <string name="companion_no_apps_detected">No companion app notifications detected yet. Keep your sensor app running and check back.</string>
+    <string name="companion_switched_toast">Companion source switched to: %1$s</string>
+
 </resources>
