@@ -2335,8 +2335,8 @@
     <string name="li3_nfc_active_button">✓ NFC Active — Hold phone near sensor</string>
     <string name="li3_nfc_active_toast">NFC is active. Hold your phone near the sensor.</string>
     <string name="li3_warning_dialog_title">⚠️ WARNING BEFORE NFC SCAN</string>
-    <string name="li3_warning_dialog_message">Proceed ONLY if the sensor is:\n1. Brand new (never started anywhere).\n2. Active in the official Abbott app — after entering your Account ID.\n\n⛔ In all other cases (Juggluco, Reader, or another app):\nTransfer is NOT supported! Scanning the sensor will break its connection and you will lose it permanently.</string>
+    <string name="li3_warning_dialog_message"><![CDATA[<b>Proceed ONLY if the sensor is:</b><br/><br/><b>1. Brand new</b> (never started anywhere).<br/><b>2. Active in the official Abbott app</b> — after entering your Account ID.<br/><br/><b>⛔ In all other cases (Juggluco, Reader, or another app):</b><br/>Transfer is <b>NOT</b> supported! Scanning the sensor will break its connection and you will lose it permanently.]]></string>
     <string name="li3_warning_cancel">CANCEL</string>
     <string name="li3_warning_continue">CONTINUE</string>
-
+    
 </resources>
