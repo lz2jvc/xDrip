@@ -74,6 +74,8 @@ public class Li3Activity extends ActivityWithMenu {
     private TextView status;
     private Button download;
     private Button sensorApp;
+    private boolean nfcConfirmed = false;
+    private Button scanNfcButton;
     private boolean offeredDownload;
     private boolean offeredNfc;
     /** A download is running; a second tap would start another. */
@@ -106,6 +108,10 @@ public class Li3Activity extends ActivityWithMenu {
         sensorApp = new Button(this);
         sensorApp.setOnClickListener(v -> chooseApp());
         layout.addView(sensorApp);
+        scanNfcButton = new Button(this);
+        scanNfcButton.setText(R.string.li3_scan_nfc_button);
+        scanNfcButton.setOnClickListener(v -> showSafetyWarningDialog());
+        layout.addView(scanNfcButton);
 
         status = new TextView(this);
         status.setPadding(0, pad, 0, pad);
@@ -131,7 +137,9 @@ public class Li3Activity extends ActivityWithMenu {
     public void onResume() {
         super.onResume();
         // a scan on this screen is read here, so the start or takeover question is asked on it
-        NFControl.initNFC(this, false);
+        if (nfcConfirmed || Li3Store.loadState() != null) {
+            NFControl.initNFC(this, false);
+        }
         handler.removeCallbacks(refresher);
         refresher.run();
         if (locationReady() && !offerDownload()) {
@@ -366,6 +374,53 @@ public class Li3Activity extends ActivityWithMenu {
                 })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
+    }
+    
+    private void showSafetyWarningDialog() {
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(pad, pad, pad, pad);
+
+        TextView msg = new TextView(this);
+        msg.setText(R.string.li3_warning_dialog_message);
+        root.addView(msg);
+
+        LinearLayout buttonsRow = new LinearLayout(this);
+        buttonsRow.setOrientation(LinearLayout.HORIZONTAL);
+        buttonsRow.setPadding(0, pad * 2, 0, 0);
+
+        Button cancelBtn = new Button(this);
+        cancelBtn.setText(R.string.li3_warning_cancel);
+
+        android.view.View spacer = new android.view.View(this);
+        LinearLayout.LayoutParams spacerParams = new LinearLayout.LayoutParams(0, 0, 1.0f);
+
+        Button continueBtn = new Button(this);
+        continueBtn.setText(R.string.li3_warning_continue);
+        continueBtn.setTextColor(android.graphics.Color.parseColor("#D32F2F"));
+
+        buttonsRow.addView(cancelBtn);
+        buttonsRow.addView(spacer, spacerParams);
+        buttonsRow.addView(continueBtn);
+        root.addView(buttonsRow);
+
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.li3_warning_dialog_title)
+                .setView(root)
+                .setCancelable(true)
+                .create();
+
+        cancelBtn.setOnClickListener(v -> dialog.dismiss());
+        continueBtn.setOnClickListener(v -> {
+            nfcConfirmed = true;
+            NFControl.initNFC(this, false);
+            scanNfcButton.setText(R.string.li3_nfc_active_button);
+            scanNfcButton.setEnabled(false);
+            JoH.static_toast_long(gs(R.string.li3_nfc_active_toast));
+            dialog.dismiss();
+        });
+        dialog.show();
     }
 
     @Override
