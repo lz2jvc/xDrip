@@ -1412,6 +1412,17 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
                 });
                 if (collectionType != DexCollectionType.Li3) {
                     collectionCategory.removePreference(li3SetupScreen);
+
+                }
+            }
+            final Preference companionAppSelector = findPreference("companion_app_selector");
+            if (companionAppSelector != null) {
+                companionAppSelector.setOnPreferenceClickListener(preference -> {
+                    UiBasedCollector.showAppSelectionDialog(getActivity());
+                    return true;
+                });
+                if (collectionType != DexCollectionType.UiBased) {
+                    collectionCategory.removePreference(companionAppSelector);
                 }
             }
 
