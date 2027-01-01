@@ -2285,5 +2285,12 @@
     <string name="li3_warning_dialog_message"><![CDATA[<b>Можете да продължите САМО ако сензорът е:</b><br/><br/><b>1. Чисто нов</b> (още не е стартиран никъде).<br/><b>2. Активиран с официалното приложение на Abbott</b> — след като е въведен Account ID.<br/><br/><b>⛔ Във всички останали случаи (Juggluco, четец/Reader или друго приложение):</b><br/>Прехвърлянето <b>НЕ</b> се поддържа! Ако сканирате сензора, той ще прекъсне връзката и ще го загубите напълно.]]></string>
     <string name="li3_warning_cancel">ОТКАЗ</string>
     <string name="li3_warning_continue">ПРОДЪЛЖИ</string>
+    <!-- Companion App Conflict Protection -->
+    <string name="companion_select_app_title">Избор на Companion приложение</string>
+    <string name="companion_select_app_summary">Изберете от кое приложение да се четат известията за кръвна захар</string>
+    <string name="companion_conflict_notif_title">Открити са две Companion приложения</string>
+    <string name="companion_conflict_notif_text">Продължаваме с %1$s (игнорираме %2$s). Натиснете тук за смяна.</string>
+    <string name="companion_no_apps_detected">Все още не са засечени известия от Companion приложение. Уверете се, че приложението на сензора работи.</string>
+    <string name="companion_switched_toast">Източникът е превключен към: %1$s</string>
 
 </resources>
