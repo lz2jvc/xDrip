@@ -2876,12 +2876,15 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
             try {
                 final PreferenceScreen nfcScreen = (PreferenceScreen) findPreference("xdrip_plus_nfc_settings");
                 if (collectionType == DexCollectionType.Li3) {
-                   nfcScreen.setTitle(R.string.li3_graph_settings_title);
-                   nfcScreen.setSummary(R.string.li3_graph_settings_summary);
-          } else {
-                   nfcScreen.setTitle(R.string.nfc_scan_features);
-                   nfcScreen.setSummary(R.string.nfc_options);
+                    nfcScreen.setTitle(R.string.li3_graph_settings_title);
+                    nfcScreen.setSummary(R.string.li3_graph_settings_summary);
+                    nfcScreen.setIcon(null);
+                } else {
+                    nfcScreen.setTitle(R.string.nfc_scan_features);
+                    nfcScreen.setSummary(R.string.nfc_options);
+                    nfcScreen.setIcon(R.drawable.ic_nfc_grey600_48dp);
                 }
+
                 final List<String> unused = Li3Nfc.unusedNfcSettings(collectionType);
                 for (final String key : Li3Nfc.unusedNfcSettings(DexCollectionType.Li3)) {
                     // the expiry days may already be off the screen, so that one comes from its field
