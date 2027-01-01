@@ -18,6 +18,11 @@
             android:key="li3_setup_screen"
             android:summary="@string/li3_setup_screen_summary"
             android:title="@string/li3_setup_screen_title" />
+		       
+		<Preference
+            android:key="companion_app_selector"
+            android:summary="@string/companion_select_app_summary"
+            android:title="@string/companion_select_app_title" />
 
         <PreferenceScreen
             android:key="xdrip_plus_web_follow_settings"
