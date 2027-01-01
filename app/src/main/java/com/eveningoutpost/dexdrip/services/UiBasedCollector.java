@@ -625,7 +625,7 @@ public class UiBasedCollector extends NotificationListenerService {
         final String[] labels = new String[pkgs.length];
         int checkedIndex = 0;
         for (int i = 0; i < pkgs.length; i++) {
-            labels[i] = getAppLabel(pkgs[i]) + " (" + pkgs[i] + ")";
+                labels[i] = getAppLabel(pkgs[i]);
             if (pkgs[i].equals(lockedPkg)) {
                 checkedIndex = i;
             }
