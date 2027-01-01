@@ -2326,5 +2326,17 @@
     <string name="options">Options</string>
     <string name="delete_note">Delete note</string>
     <string name="delete_note_only">Delete note only</string>
+    <!-- Libre 3 Setup & Safety Warning -->
+    <string name="li3_setup_screen_title">Libre 3 Setup &amp; Connection</string>
+    <string name="li3_setup_screen_summary">Sensor pairing, Account ID, and connection status</string>
+    <string name="li3_graph_settings_title">Libre 3 Graph Settings</string>
+    <string name="li3_graph_settings_summary">Data smoothing and NFC toggle</string>
+    <string name="li3_scan_nfc_button">Scan &amp; Connect Sensor (NFC)</string>
+    <string name="li3_nfc_active_button">✓ NFC Active — Hold phone near sensor</string>
+    <string name="li3_nfc_active_toast">NFC is active. Hold your phone near the sensor.</string>
+    <string name="li3_warning_dialog_title">⚠️ WARNING BEFORE NFC SCAN</string>
+    <string name="li3_warning_dialog_message">Proceed ONLY if the sensor is:\n1. Brand new (never started anywhere).\n2. Active in the official Abbott app — after entering your Account ID.\n\n⛔ In all other cases (Juggluco, Reader, or another app):\nTransfer is NOT supported! Scanning the sensor will break its connection and you will lose it permanently.</string>
+    <string name="li3_warning_cancel">CANCEL</string>
+    <string name="li3_warning_continue">CONTINUE</string>
 
 </resources>
