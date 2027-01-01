@@ -1404,6 +1404,17 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
             final ListPreference currentCalibrationPlugin = (ListPreference)findPreference("current_calibration_plugin");
             final PreferenceCategory collectionCategory = (PreferenceCategory) findPreference("collection_category");
 
+            final Preference li3SetupScreen = findPreference("li3_setup_screen");
+            if (li3SetupScreen != null) {
+                li3SetupScreen.setOnPreferenceClickListener(preference -> {
+                    startActivity(new Intent(getActivity(), Li3Activity.class));
+                    return true;
+                });
+                if (collectionType != DexCollectionType.Li3) {
+                    collectionCategory.removePreference(li3SetupScreen);
+                }
+            }
+
             final Preference shareKey = findPreference("share_key");
             shareKey.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
                 @Override
