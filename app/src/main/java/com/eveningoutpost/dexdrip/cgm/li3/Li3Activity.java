@@ -76,6 +76,7 @@ public class Li3Activity extends ActivityWithMenu {
     private Button sensorApp;
     private boolean nfcConfirmed = false;
     private Button scanNfcButton;
+    private android.os.CountDownTimer nfcTimer;
     private boolean offeredDownload;
     private boolean offeredNfc;
     /** A download is running; a second tap would start another. */
@@ -137,7 +138,7 @@ public class Li3Activity extends ActivityWithMenu {
     public void onResume() {
         super.onResume();
         // a scan on this screen is read here, so the start or takeover question is asked on it
-        if (nfcConfirmed || Li3Store.loadState() != null) {
+        if (nfcConfirmed) {
             NFControl.initNFC(this, false);
         }
         handler.removeCallbacks(refresher);
@@ -151,6 +152,16 @@ public class Li3Activity extends ActivityWithMenu {
     public void onPause() {
         super.onPause();
         handler.removeCallbacks(refresher);
+        if (nfcTimer != null) {
+            nfcTimer.cancel();
+            nfcTimer = null;
+        }
+        nfcConfirmed = false;
+        if (scanNfcButton != null) {
+            scanNfcButton.setText(R.string.li3_scan_nfc_button);
+            scanNfcButton.setEnabled(true);
+        }
+        
         NFControl.initNFC(this, true); // disables
     }
 
@@ -414,14 +425,31 @@ public class Li3Activity extends ActivityWithMenu {
                 .create();
 
         cancelBtn.setOnClickListener(v -> dialog.dismiss());
-        continueBtn.setOnClickListener(v -> {
+            continueBtn.setOnClickListener(v -> {
             nfcConfirmed = true;
             NFControl.initNFC(this, false);
-            scanNfcButton.setText(R.string.li3_nfc_active_button);
             scanNfcButton.setEnabled(false);
             JoH.static_toast_long(gs(R.string.li3_nfc_active_toast));
             dialog.dismiss();
+
+            if (nfcTimer != null) nfcTimer.cancel();
+            nfcTimer = new android.os.CountDownTimer(60_000, 1_000) {
+                @Override
+                public void onTick(long millisUntilFinished) {
+                    long sec = millisUntilFinished / 1000;
+                    scanNfcButton.setText(gs(R.string.li3_nfc_active_button) + " (" + sec + "s)");
+                }
+
+                @Override
+                public void onFinish() {
+                    nfcConfirmed = false;
+                    NFControl.initNFC(Li3Activity.this, true);
+                    scanNfcButton.setText(R.string.li3_scan_nfc_button);
+                    scanNfcButton.setEnabled(true);
+                }
+            }.start();
         });
+
         dialog.show();
     }
 
