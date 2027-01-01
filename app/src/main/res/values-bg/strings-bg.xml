@@ -2282,7 +2282,7 @@
     <string name="li3_nfc_active_button">✓ NFC е активно — доближете сензора</string>
     <string name="li3_nfc_active_toast">NFC е активно. Доближете телефона до сензора.</string>
     <string name="li3_warning_dialog_title">⚠️ ВНИМАНИЕ ПРЕДИ NFC СКАНИРАНЕ</string>
-    <string name="li3_warning_dialog_message">Можете да продължите САМО ако сензорът е:\n1. Чисто нов (още не е стартиран никъде).\n2. Активен в официалното приложение на Abbott — след въведено Account ID.\n\n⛔ Във всички останали случаи (Juggluco, четец/Reader или друго приложение):\nПрехвърлянето НЕ се поддържа! Ако сканирате сензора, той ще прекъсне връзката и ще го загубите напълно.</string>
+    <string name="li3_warning_dialog_message"><![CDATA[<b>Можете да продължите САМО ако сензорът е:</b><br/><br/><b>1. Чисто нов</b> (още не е стартиран никъде).<br/><b>2. Активен в официалното приложение на Abbott</b> — след въведено Account ID.<br/><br/><b>⛔ Във всички останали случаи (Juggluco, четец/Reader или друго приложение):</b><br/>Прехвърлянето <b>НЕ</b> се поддържа! Ако сканирате сензора, той ще прекъсне връзката и ще го загубите напълно.]]></string>
     <string name="li3_warning_cancel">ОТКАЗ</string>
     <string name="li3_warning_continue">ПРОДЪЛЖИ</string>
 
