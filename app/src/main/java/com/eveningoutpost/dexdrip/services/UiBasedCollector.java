@@ -124,6 +124,10 @@ public class UiBasedCollector extends NotificationListenerService {
         coOptedPackages.add("com.glucotech.app.android");
         coOptedPackages.add("com.diabeloop.dblg2");
         coOptedPackages.add("com.mysugr.android.companion");
+        coOptedPackages.add("com.hippodiabetes.android.user.eu"); // HiPPO H1 CGM (EU/BG)
+        coOptedPackages.add("com.hippodiabetes.android.link.eu"); // H-Link H1 Follower (EU/BG)
+        coOptedPackages.add("com.sisensing.gs3");                 // SIBIONICS GS3
+        coOptedPackages.add("com.yuwell.cgm.oversea");            // Yuwell Anytime CGM (EU)
 
         coOptedPackagesAll.add("com.dexcom.dexcomone");
         coOptedPackagesAll.add("com.dexcom.d1plus");
@@ -153,7 +157,11 @@ public class UiBasedCollector extends NotificationListenerService {
         coOptedPackagesAll.add("com.glucotech.app.android");
         coOptedPackagesAll.add("com.diabeloop.dblg2");
         coOptedPackagesAll.add("com.mysugr.android.companion");
-      
+        coOptedPackagesAll.add("com.hippodiabetes.android.user.eu");
+        coOptedPackagesAll.add("com.hippodiabetes.android.link.eu");
+        coOptedPackagesAll.add("com.sisensing.gs3");
+        coOptedPackagesAll.add("com.yuwell.cgm.oversea");
+
         companionAppIoBPackages.add("com.insulet.myblue.pdm");
         companionAppIoBPackages.add("com.medtronic.diabetes.minimedmobile.eu");
 
