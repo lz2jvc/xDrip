@@ -384,6 +384,10 @@ public class Li3Activity extends ActivityWithMenu {
 
         TextView msg = new TextView(this);
         msg.setText(R.string.li3_warning_dialog_message);
+        msg.setTextSize(16f);
+        msg.setPadding(pad, pad, pad, pad);
+        msg.setBackgroundColor(android.graphics.Color.parseColor("#FFF3E0"));
+        msg.setTextColor(android.graphics.Color.BLACK);
         root.addView(msg);
 
         LinearLayout buttonsRow = new LinearLayout(this);
@@ -398,8 +402,6 @@ public class Li3Activity extends ActivityWithMenu {
 
         Button continueBtn = new Button(this);
         continueBtn.setText(R.string.li3_warning_continue);
-        continueBtn.setTextColor(android.graphics.Color.parseColor("#D32F2F"));
-
         buttonsRow.addView(cancelBtn);
         buttonsRow.addView(spacer, spacerParams);
         buttonsRow.addView(continueBtn);
@@ -407,6 +409,7 @@ public class Li3Activity extends ActivityWithMenu {
 
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(R.string.li3_warning_dialog_title)
+                .setIcon(android.R.drawable.ic_dialog_alert)
                 .setView(root)
                 .setCancelable(true)
                 .create();
