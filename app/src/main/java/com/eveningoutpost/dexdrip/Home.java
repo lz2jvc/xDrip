@@ -3971,6 +3971,15 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
             UpdateActivity.checkForAnUpdate(this, true);
         }
     }
+   
+    public void openChangeLog(MenuItem myitem) {
+        final String url = "https://lz2jvc.github.io/xDrip/";
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (Exception e) {
+            static_toast_long("Unable to open web browser for " + url);
+        }
+    }
 
     public void toggleSpeakReadings(MenuItem myitem) {
         Pref.toggleBoolean("bg_to_speech");
