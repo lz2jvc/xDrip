@@ -163,6 +163,13 @@
         android:orderInCategory="1"
         android:onClick="checkForUpdate"
         android:showAsAction="never"/>
+   
+    <item android:id="@+id/changelog"
+        android:title="@string/menu_changelog"
+        android:checkable="false"
+        android:orderInCategory="1"
+        android:onClick="openChangeLog"
+        android:showAsAction="never"/>
 
     <item android:id="@+id/sendfeedback"
         android:title="@string/send_feedback_to_developer"
