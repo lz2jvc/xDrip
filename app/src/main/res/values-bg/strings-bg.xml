@@ -2292,5 +2292,6 @@
     <string name="companion_conflict_notif_text">Продължаваме с %1$s (игнорираме %2$s). Натиснете тук за смяна.</string>
     <string name="companion_no_apps_detected">Все още не са засечени известия от Companion приложение. Уверете се, че приложението на сензора работи.</string>
     <string name="companion_switched_toast">Източникът е превключен към: %1$s</string>
+    <string name="menu_changelog">Какво ново (Списък с промени)</string>
 
 </resources>
