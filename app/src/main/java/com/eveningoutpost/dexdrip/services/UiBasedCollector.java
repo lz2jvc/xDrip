@@ -130,6 +130,7 @@ public class UiBasedCollector extends NotificationListenerService {
         coOptedPackages.add("com.yuwell.cgm.oversea");            // Yuwell Anytime CGM (EU)
         coOptedPackages.add("com.microtechmd.cgms.medmmoltrust.mmol"); // Wellion AiDEX SENSOR (mmol/L)
         coOptedPackages.add("com.microtechmd.cgms.medmgtrust.mg");     // Wellion AiDEX SENSOR (mg/dL)
+        coOptedPackages.add("tk.glucodata"); // Juggluco
 
         coOptedPackagesAll.add("com.dexcom.dexcomone");
         coOptedPackagesAll.add("com.dexcom.d1plus");
@@ -165,6 +166,7 @@ public class UiBasedCollector extends NotificationListenerService {
         coOptedPackagesAll.add("com.yuwell.cgm.oversea");
         coOptedPackagesAll.add("com.microtechmd.cgms.medmmoltrust.mmol");
         coOptedPackagesAll.add("com.microtechmd.cgms.medmgtrust.mg");
+        coOptedPackagesAll.add("tk.glucodata");
 
         companionAppIoBPackages.add("com.insulet.myblue.pdm");
         companionAppIoBPackages.add("com.medtronic.diabetes.minimedmobile.eu");
